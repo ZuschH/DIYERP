@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import IntEnum
 from datetime import datetime
 from django.utils import timezone
+from django.urls import reverse
 
 
 class DashboardSeverity(IntEnum):
@@ -90,3 +91,24 @@ def status_css(status: DashboardStatus) -> str:
         DashboardSeverity.WARNING: "warning",
         DashboardSeverity.ERROR: "danger",
     }[status.severity]
+
+
+def get_translation_review_status(user):
+    """Return the System-module status for pending translation reviews."""
+    if not user.has_perm("core.view_translationsuggestion"):
+        return OK_STATUS
+    from .models import TranslationSuggestion
+
+    pending = TranslationSuggestion.objects.filter(status="pending")
+    count = pending.count()
+    if not count:
+        return OK_STATUS
+    oldest = pending.order_by("created_at").first()
+    age_hours = (timezone.now() - oldest.created_at).total_seconds() / 3600
+    target = reverse("translation-list")
+    message = f"{count} translation suggestion(s) awaiting review."
+    if age_hours >= 48:
+        return DashboardStatus(DashboardSeverity.ERROR, "Review overdue", message, count, target, priority=3)
+    if age_hours >= 24:
+        return DashboardStatus(DashboardSeverity.WARNING, "Review due", message, count, target, priority=2)
+    return DashboardStatus(DashboardSeverity.INFO, "New suggestion", message, count, target, priority=1)
