@@ -9,6 +9,7 @@ Group=erp
 WorkingDirectory=/opt/erp-framework
 EnvironmentFile=/opt/erp-framework/.env
 ExecStart=/opt/erp-framework/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --access-logfile - --error-logfile -
+ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=5
 PrivateTmp=true
