@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for ERP translation catalog changes
+
+[Path]
+PathModified=/opt/erp-framework/var/translation-reload.trigger
+Unit=erp-framework-reload.service
+
+[Install]
+WantedBy=multi-user.target

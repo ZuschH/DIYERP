@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload ERP Framework after translation catalog changes
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload erp-framework.service
