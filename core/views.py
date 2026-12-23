@@ -15,6 +15,7 @@ from .models import AuditLog, TranslationSuggestion, User
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, status_css
 from .modules import get_registered_modules
+from .translation_catalogs import write_translation
 
 
 @login_required
@@ -173,6 +174,14 @@ def translation_review(request, pk):
         suggestion.reviewed_by = request.user
         suggestion.reviewed_at = timezone.now()
         suggestion.save()
+        if suggestion.status == "approved":
+            write_translation(
+                suggestion.source_language,
+                suggestion.target_language,
+                suggestion.source_text,
+                suggestion.reviewed_text or suggestion.suggested_text,
+                suggestion.context_key,
+            )
         record(request.user, "update", suggestion, f"Translation {suggestion.status}: {suggestion.context_key or suggestion.target_language}")
         return redirect("translation-list")
     return render(request, "core/translations/review.html", {"suggestion": suggestion, "form": form})
