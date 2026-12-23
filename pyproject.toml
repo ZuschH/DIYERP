@@ -11,6 +11,9 @@ dependencies = [
 [project.optional-dependencies]
 mysql = ["mysqlclient>=2.2,<3.0"]
 
+[tool.setuptools]
+packages = ["config", "core", "customers", "products"]
+
 [tool.ruff]
 line-length = 100
 
