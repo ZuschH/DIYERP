@@ -37,7 +37,7 @@ runuser -u "${APP_USER}" -- "${PYTHON_BIN}" -m venv "${VENV_DIR}"
 runuser -u "${APP_USER}" -- "${VENV_DIR}/bin/python" -m pip install --upgrade pip wheel
 runuser -u "${APP_USER}" -- "${VENV_DIR}/bin/pip" install -e "${APP_DIR}"
 
-install -d -o "${APP_USER}" -g "${APP_GROUP}" "${APP_DIR}/locale" "${APP_DIR}/staticfiles"
+install -d -o "${APP_USER}" -g "${APP_GROUP}" "${APP_DIR}/locale" "${APP_DIR}/staticfiles" "${APP_DIR}/var"
 if [[ -f "${APP_DIR}/.env.example" && ! -f "${APP_DIR}/.env" ]]; then
   install -o "${APP_USER}" -g "${APP_GROUP}" -m 0600 "${APP_DIR}/.env.example" "${APP_DIR}/.env"
   echo "Review ${APP_DIR}/.env before starting the service."
@@ -49,6 +49,9 @@ runuser -u "${APP_USER}" -- env DJANGO_SETTINGS_MODULE=config.settings "${VENV_D
 runuser -u "${APP_USER}" -- env DJANGO_SETTINGS_MODULE=config.settings "${VENV_DIR}/bin/python" "${APP_DIR}/manage.py" compilemessages
 
 install -m 0644 "${APP_DIR}/deployment/${APP_NAME}.service" "/etc/systemd/system/${APP_NAME}.service"
+install -m 0644 "${APP_DIR}/deployment/${APP_NAME}-reload.service" "/etc/systemd/system/${APP_NAME}-reload.service"
+install -m 0644 "${APP_DIR}/deployment/${APP_NAME}-reload.path" "/etc/systemd/system/${APP_NAME}-reload.path"
 systemctl daemon-reload
 systemctl enable "${APP_NAME}.service"
+systemctl enable "${APP_NAME}-reload.path"
 echo "Installation prepared. Configure ${APP_DIR}/.env, then run: systemctl start ${APP_NAME}.service"

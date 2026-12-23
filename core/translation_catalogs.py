@@ -22,3 +22,6 @@ def write_translation(source_language, target_language, source_text, translated_
         entry.msgstr = translated_text
     catalog.save(str(path))
     call_command("compilemessages", verbosity=0)
+    trigger = Path(settings.BASE_DIR) / "var" / "translation-reload.trigger"
+    trigger.parent.mkdir(parents=True, exist_ok=True)
+    trigger.touch()
