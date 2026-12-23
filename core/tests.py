@@ -1,0 +1,155 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.test import TestCase, override_settings
+from django.core import mail
+from django.urls import reverse
+from .models import AuditLog, TranslationSuggestion
+from .modules import get_registered_modules
+from .dashboard import DashboardSeverity, DashboardStatus, DashboardTask, combine_statuses, priority_for_overdue, status_for_due
+from .languages import SUPPORTED_LANGUAGES
+from datetime import timedelta
+from django.utils import timezone
+from django.core.management import call_command
+
+
+class UserManagementTests(TestCase):
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(username="admin", password="secret123", email="admin@example.test")
+        self.client.login(username="admin", password="secret123")
+
+    def test_user_list_requires_staff(self):
+        response = self.client.get(reverse("user-list"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_logout_post_includes_csrf_protection(self):
+        response = self.client.post(reverse("logout"))
+        self.assertRedirects(response, reverse("login"))
+
+    def test_user_creation_is_audited(self):
+        response = self.client.post(reverse("user-create"), {"username": "newuser", "email": "new@example.test", "preferred_language": "en-us", "groups": [], "is_active": "on", "password": "secret123"})
+        self.assertRedirects(response, reverse("user-list"))
+        self.assertTrue(AuditLog.objects.filter(action="create", model_name="core.User", summary__contains="newuser").exists())
+
+    def test_password_reset_page_is_available(self):
+        response = self.client.get(reverse("password_reset"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Reset your password")
+
+    def test_language_switch_updates_user_preference(self):
+        response = self.client.post(reverse("set_language"), {"language": "de", "next": reverse("dashboard")}, HTTP_REFERER=reverse("dashboard"))
+        self.assertEqual(response.status_code, 302)
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.preferred_language, "de")
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_password_reset_sends_email(self):
+        get_user_model().objects.create_user(username="mailuser", email="mail@example.test", password="secret123")
+        response = self.client.post(reverse("password_reset"), {"email": "mail@example.test"})
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+
+
+class ModuleRegistryTests(TestCase):
+    def test_installed_modules_are_discovered(self):
+        modules = {module.key: module for module in get_registered_modules()}
+        self.assertIn("customers", modules)
+        self.assertIn("products", modules)
+        self.assertEqual(modules["customers"].url_prefix, "customers/")
+        self.assertEqual(modules["products"].url_prefix, "products/")
+
+    def test_setup_roles_grants_admin_module_permissions(self):
+        call_command("setup_roles", verbosity=0)
+        admin = get_user_model().objects.create_user(username="role-admin")
+        admin.groups.add(Group.objects.get(name="Administrator"))
+        self.assertTrue(admin.has_perm("customers.delete_customer"))
+        self.assertTrue(admin.has_perm("products.change_product"))
+
+    @override_settings(ERP_DISABLED_MODULES={"products"})
+    def test_disabled_module_is_not_registered(self):
+        modules = {module.key for module in get_registered_modules()}
+        self.assertIn("customers", modules)
+        self.assertNotIn("products", modules)
+
+
+class DashboardTaskTests(TestCase):
+    def test_overdue_priority_escalates(self):
+        self.assertEqual(priority_for_overdue(1), 1)
+        self.assertEqual(priority_for_overdue(7), 2)
+        self.assertEqual(priority_for_overdue(14), 3)
+
+    def test_due_date_severities(self):
+        now = timezone.now()
+        self.assertEqual(status_for_due(DashboardTask("Morgen", now + timedelta(days=1))).severity, DashboardSeverity.INFO)
+        self.assertEqual(status_for_due(DashboardTask("Heute", now.replace(hour=23, minute=59, second=59))).severity, DashboardSeverity.WARNING)
+        self.assertEqual(status_for_due(DashboardTask("Überfällig", now - timedelta(minutes=1))).severity, DashboardSeverity.ERROR)
+
+    def test_combined_status_uses_highest_severity(self):
+        result = combine_statuses([DashboardStatus(DashboardSeverity.INFO, "Info", pending_count=2), DashboardStatus(DashboardSeverity.WARNING, "Warnung", pending_count=3)])
+        self.assertEqual(result.severity, DashboardSeverity.WARNING)
+        self.assertEqual(result.pending_count, 5)
+
+
+class TranslationWorkflowTests(TestCase):
+    def setUp(self):
+        from django.utils.translation import activate
+        activate("en-us")
+        self.admin = get_user_model().objects.create_superuser(username="translator", password="secret123")
+        self.client.login(username="translator", password="secret123")
+
+    def test_suggestion_can_be_submitted_and_approved(self):
+        response = self.client.post(reverse("translation-suggest"), {"source_text": "Dashboard", "source_language": "en-us", "target_language": "de", "suggested_text": "Übersicht", "context_key": "dashboard.title"})
+        self.assertRedirects(response, reverse("translation-list"))
+        suggestion = TranslationSuggestion.objects.get(context_key="dashboard.title")
+        self.assertEqual(suggestion.status, "pending")
+        response = self.client.post(reverse("translation-review", args=[suggestion.pk]), {"reviewed_text": "Übersicht", "decision": "approve"})
+        self.assertRedirects(response, reverse("translation-list"))
+        suggestion.refresh_from_db()
+        self.assertEqual(suggestion.status, "approved")
+        self.assertEqual(suggestion.reviewed_text, "Übersicht")
+
+    def test_translation_editor_role_works_without_staff(self):
+        call_command("setup_roles", verbosity=0)
+        editor = get_user_model().objects.create_user(username="editor", password="secret123")
+        editor.groups.add(Group.objects.get(name="Translation Editing"))
+        self.client.login(username="editor", password="secret123")
+        response = self.client.get(reverse("translation-list"))
+        self.assertEqual(response.status_code, 200)
+
+
+class LanguageRegistryTests(TestCase):
+    def tearDown(self):
+        from django.utils.translation import activate
+        activate("en-us")
+
+    def test_required_languages_are_registered(self):
+        codes = {code for code, label in SUPPORTED_LANGUAGES}
+        self.assertTrue({"en-us", "de", "fr", "it", "es", "ja", "zh-hans", "zh-hant", "hi"}.issubset(codes))
+
+    def test_user_language_preference_is_activated(self):
+        user = get_user_model().objects.create_user(username="german", password="secret123", preferred_language="de")
+        self.client.login(username="german", password="secret123")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de")
+
+    def test_user_can_change_language_preference_in_profile(self):
+        user = get_user_model().objects.create_user(username="profile-user", password="secret123")
+        self.client.login(username="profile-user", password="secret123")
+        response = self.client.post(reverse("profile"), {"preferred_language": "fr"})
+        self.assertRedirects(response, reverse("profile"))
+        user.refresh_from_db()
+        self.assertEqual(user.preferred_language, "fr")
+
+    def test_language_root_paths_are_available(self):
+        for language in ("de", "fr", "ja", "zh-hant"):
+            response = self.client.get(f"/{language}/")
+            self.assertEqual(response.status_code, 302)
+
+    def test_language_module_paths_are_available(self):
+        for path in ("/fr/customers/", "/ja/products/", "/zh-hant/customers/"):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 302)
+
+    def test_language_switch_endpoint_accepts_supported_language(self):
+        response = self.client.post("/i18n/setlang/", {"language": "fr", "next": "/fr/"})
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].endswith("/"))

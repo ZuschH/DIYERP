@@ -1,0 +1,67 @@
+from .modules import get_registered_modules
+from django.conf import settings
+from django.utils.translation import gettext as _
+from django.core.exceptions import ObjectDoesNotExist
+
+
+def navigation(request):
+    modules = []
+    if request.user.is_authenticated:
+        for module in get_registered_modules():
+            if module.key == "core" and request.user.is_staff:
+                modules.append(module)
+            elif module.permission and request.user.has_perm(module.permission):
+                modules.append(module)
+    selected = _("Dashboard")
+    path = request.path_info.strip("/").split("/")
+    if path and path[0] in {code for code, _name in settings.LANGUAGES}:
+        path = path[1:]
+    if path:
+        for module in modules:
+            if module.url_prefix and module.url_prefix.rstrip("/") == path[0]:
+                selected = module.label
+                break
+        if path[0] in {"system", "users", "audit", "translations", "profile", "password-reset"}:
+            selected = _("System")
+    return {"navigation_modules": modules, "selected_navigation_label": selected, "breadcrumb_items": _breadcrumbs(request)}
+
+
+def _breadcrumbs(request):
+    path = request.path_info.strip("/")
+    if not path:
+        return []
+    parts = path.split("/")
+    language_codes = {code for code, _name in settings.LANGUAGES}
+    prefix = ""
+    if parts and parts[0] in language_codes:
+        prefix = f"/{parts.pop(0)}"
+    module_segment = parts[0] if parts else ""
+    labels = {"users": _("Users"), "new": _("New"), "edit": _("Edit"), "profile": _("Profile"), "audit": _("Audit"), "translations": _("Translations"), "suggestion": _("Suggestion"), "customers": _("Customers"), "products": _("Products"), "password-reset": _("Password reset"), "done": _("Done"), "login": _("Sign in"), "logout": _("Log out")}
+    detail_label = None
+    match = getattr(request, "resolver_match", None)
+    if match and match.kwargs.get("pk"):
+        try:
+            if match.url_name in {"detail", "edit", "delete"} and module_segment == "products":
+                from products.models import Product
+                detail_label = str(Product.objects.get(pk=match.kwargs["pk"]))
+            elif match.url_name in {"detail", "edit", "delete"} and module_segment == "customers":
+                from customers.models import Customer
+                detail_label = str(Customer.objects.get(pk=match.kwargs["pk"]))
+            elif match.url_name == "user-edit":
+                from .models import User
+                detail_label = str(User.objects.get(pk=match.kwargs["pk"]))
+        except ObjectDoesNotExist:
+            detail_label = None
+    items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
+    system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
+    if parts and parts[0] in system_categories:
+        items.append({"label": _("System"), "url": f"{prefix}/system/"})
+        if parts[0] == "system":
+            parts = parts[1:]
+    current = ""
+    for part in parts:
+        current += f"/{part}"
+        label = detail_label if part.isdigit() and detail_label else labels.get(part, part.replace("-", " ").title())
+        items.append({"label": label, "url": f"{prefix}{current}"})
+    items[-1]["current"] = True
+    return items

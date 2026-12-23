@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if customer %}{% translate "Edit customer" %}{% else %}{% translate "New customer" %}{% endif %} · ERP{% endblock %}
+{% block content %}<h1 class="mb-4">{% if customer %}{% translate "Edit customer" %}{% else %}{% translate "New customer" %}{% endif %}</h1><form method="post" class="card card-body shadow-sm">{% csrf_token %}{{ form.as_p }}<div><button class="btn btn-primary">{% translate "Save" %}</button> <a class="btn btn-outline-secondary" href="{% url 'customers:list' %}">{% translate "Cancel" %}</a></div></form>{% endblock %}

@@ -1,0 +1,5 @@
+from core.modules import ModuleDefinition
+from .dashboard import get_dashboard_status
+from django.utils.translation import gettext_lazy as _
+
+MODULE = ModuleDefinition("products", _("Products"), _("Product master data and stock"), "products:list", "products.view_product", 30, "products/", "products.urls", get_dashboard_status)

@@ -1,0 +1,16 @@
+[project]
+name = "erp-framework"
+version = "0.1.0"
+description = "Modular ERP foundation"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=6.1,<6.2",
+    "psycopg[binary]>=3.2,<4.0",
+]
+
+[project.optional-dependencies]
+mysql = ["mysqlclient>=2.2,<3.0"]
+
+[tool.ruff]
+line-length = 100
+

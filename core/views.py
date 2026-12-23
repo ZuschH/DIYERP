@@ -1,0 +1,198 @@
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import get_object_or_404, redirect, render
+from pathlib import Path
+from html import escape
+import re
+from django.conf import settings
+from django.http import JsonResponse, HttpResponseRedirect
+from django.db import connection
+from django.utils import timezone
+from django.utils import translation
+from django.conf import settings
+from .forms import LanguagePreferenceForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
+from .models import AuditLog, TranslationSuggestion, User
+from .audit import record
+from .dashboard import OK_STATUS, combine_statuses, status_css
+from .modules import get_registered_modules
+
+
+@login_required
+def dashboard(request):
+    visible_modules = []
+    for module in get_registered_modules():
+        if module.permission and request.user.has_perm(module.permission):
+            visible_modules.append(module)
+        elif module.key == "core" and request.user.is_staff:
+            visible_modules.append(module)
+    module_cards = []
+    for module in visible_modules:
+        status = module.status_provider(request.user) if module.status_provider else OK_STATUS
+        module_cards.append({"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3})
+    overall_status = combine_statuses([card["status"] for card in module_cards])
+    overall_source = next((card["module"].label for card in module_cards if card["status"].severity == overall_status.severity and card["status"].message), "")
+    return render(request, "core/dashboard.html", {"modules": module_cards, "overall_status": overall_status, "overall_source": overall_source})
+
+
+def health(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return JsonResponse({"status": "ok", "database": "ok"})
+    except Exception:
+        return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
+
+
+@login_required
+def set_language(request):
+    if request.method == "POST":
+        language = request.POST.get("language", "")
+        if language in {code for code, _name in settings.LANGUAGES}:
+            request.user.preferred_language = language
+            request.user.save(update_fields=["preferred_language"])
+            translation.activate(language)
+    return HttpResponseRedirect(request.META.get("HTTP_REFERER", "/"))
+
+
+@login_required
+def profile(request):
+    form = LanguagePreferenceForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        record(request.user, "update", user, f"Language preference changed: {user.preferred_language}")
+        return redirect("profile")
+    return render(request, "core/profile.html", {"form": form})
+
+
+@staff_member_required
+def system_overview(request):
+    return render(request, "core/system/overview.html")
+
+
+def _documentation_files():
+    docs_dir = Path(settings.BASE_DIR) / "docs"
+    return sorted(docs_dir.glob("*.md"))
+
+
+@login_required
+def documentation_list(request):
+    documents = [{"name": path.stem.lower(), "title": path.stem.replace("_", " ").replace("-", " ").title()} for path in _documentation_files()]
+    return render(request, "core/system/documentation_list.html", {"documents": documents})
+
+
+@login_required
+def documentation_detail(request, name):
+    document = next((path for path in _documentation_files() if path.stem.casefold() == name.casefold()), None)
+    if document is None:
+        from django.http import Http404
+        raise Http404
+    return render(request, "core/system/documentation_detail.html", {"document_title": document.stem.replace("_", " ").replace("-", " ").title(), "document_html": _render_markdown(document.read_text(encoding="utf-8"))})
+
+
+@login_required
+def documentation_short_list(request):
+    return redirect("documentation-list")
+
+
+@login_required
+def documentation_short_detail(request, name):
+    return redirect("documentation-detail", name=name)
+
+
+def _render_markdown(source):
+    output, in_code = [], False
+    for line in source.splitlines():
+        if line.startswith("```"):
+            output.append("</code></pre>" if in_code else "<pre><code>"); in_code = not in_code
+        elif in_code: output.append(escape(line) + "\n")
+        elif line.startswith("# "): output.append(f"<h1>{escape(line[2:])}</h1>")
+        elif line.startswith("## "): output.append(f"<h2>{escape(line[3:])}</h2>")
+        elif line.startswith("- "): output.append(f"<li>{escape(line[2:])}</li>")
+        elif line.strip(): output.append(f"<p>{escape(line)}</p>")
+    if in_code: output.append("</code></pre>")
+    return "\n".join(output)
+
+
+@staff_member_required
+def user_list(request):
+    return render(request, "core/users/list.html", {"users": User.objects.order_by("username")})
+
+
+@staff_member_required
+def user_create(request):
+    form = UserForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        record(request.user, "create", user, f"User created: {user.username}")
+        return redirect("user-list")
+    return render(request, "core/users/form.html", {"form": form})
+
+
+@staff_member_required
+def user_edit(request, pk):
+    user = get_object_or_404(User, pk=pk)
+    form = UserForm(request.POST or None, instance=user)
+    if request.method == "POST" and form.is_valid():
+        if user.pk == request.user.pk and not form.cleaned_data["is_active"]:
+            form.add_error("is_active", "The currently signed-in user cannot deactivate their own account.")
+        else:
+            user = form.save()
+            record(request.user, "update", user, f"User updated: {user.username}")
+            return redirect("user-list")
+    return render(request, "core/users/form.html", {"form": form, "edited_user": user})
+
+@staff_member_required
+def audit_list(request):
+    query = request.GET.get("q", "").strip()
+    action = request.GET.get("action", "")
+    entries = AuditLog.objects.select_related("actor")
+    if query:
+        from django.db.models import Q
+        entries = entries.filter(Q(summary__icontains=query) | Q(model_name__icontains=query) | Q(object_id__icontains=query))
+    if action in {"create", "update", "delete"}:
+        entries = entries.filter(action=action)
+    from django.core.paginator import Paginator
+    page = Paginator(entries, 50).get_page(request.GET.get("page"))
+    return render(request, "core/audit/list.html", {"entries": page, "page_obj": page, "query": query, "action": action})
+
+
+@login_required
+@permission_required("core.view_translationsuggestion", raise_exception=True)
+def translation_list(request):
+    return render(request, "core/translations/list.html", {"suggestions": TranslationSuggestion.objects.select_related("submitted_by")})
+
+
+@login_required
+@permission_required("core.change_translationsuggestion", raise_exception=True)
+def translation_review(request, pk):
+    suggestion = get_object_or_404(TranslationSuggestion, pk=pk)
+    form = TranslationReviewForm(request.POST or None, instance=suggestion)
+    if request.method == "POST" and form.is_valid():
+        suggestion = form.save(commit=False)
+        suggestion.status = "approved" if request.POST.get("decision") == "approve" else "rejected"
+        suggestion.reviewed_by = request.user
+        suggestion.reviewed_at = timezone.now()
+        suggestion.save()
+        record(request.user, "update", suggestion, f"Translation {suggestion.status}: {suggestion.context_key or suggestion.target_language}")
+        return redirect("translation-list")
+    return render(request, "core/translations/review.html", {"suggestion": suggestion, "form": form})
+
+
+@login_required
+@permission_required("core.add_translationsuggestion", raise_exception=True)
+def translation_suggest(request):
+    initial = {
+        "context_key": request.GET.get("key", ""),
+        "source_text": request.GET.get("text", ""),
+        "source_language": request.GET.get("source", "en-us"),
+        "target_language": request.GET.get("target", ""),
+    }
+    form = TranslationSuggestionForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        suggestion = form.save(commit=False)
+        suggestion.submitted_by = request.user
+        suggestion.save()
+        record(request.user, "create", suggestion, f"Translation suggestion: {suggestion.context_key}")
+        return redirect("translation-list")
+    return render(request, "core/translations/suggest.html", {"form": form})
+

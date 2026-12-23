@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Access denied" %} · ERP{% endblock %}
+{% block content %}<div class="text-center py-5"><h1 class="display-5">403</h1><h2 class="h4">{% translate "Access denied" %}</h2><p class="text-muted">{% translate "You do not have the required permissions for this function." %}</p><a class="btn btn-primary" href="{% url 'dashboard' %}">{% translate "Back to dashboard" %}</a></div>{% endblock %}

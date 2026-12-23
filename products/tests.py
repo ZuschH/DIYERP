@@ -1,0 +1,38 @@
+from decimal import Decimal
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.test import TestCase
+from django.urls import reverse
+from core.models import AuditLog
+from .models import Product
+
+
+class ProductViewsTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="warehouse", password="secret123")
+        self.user.user_permissions.set(Permission.objects.filter(content_type__app_label="products"))
+        self.client.login(username="warehouse", password="secret123")
+
+    def test_product_can_be_created_and_is_audited(self):
+        response = self.client.post(reverse("products:create"), {"sku": "A-100", "name": "Testartikel", "product_type": "stock", "unit": "piece", "price": "12.50", "stock_quantity": "4", "minimum_stock": "1", "tax_rate": "19", "is_active": "on"})
+        self.assertRedirects(response, reverse("products:list"))
+        product = Product.objects.get(sku="A-100")
+        self.assertEqual(product.price, Decimal("12.50"))
+        self.assertTrue(AuditLog.objects.filter(action="create", object_id=str(product.pk)).exists())
+
+    def test_tax_rate_above_100_is_rejected(self):
+        response = self.client.post(reverse("products:create"), {"sku": "A-101", "name": "Ungültig", "product_type": "stock", "unit": "piece", "price": "1", "stock_quantity": "0", "minimum_stock": "0", "tax_rate": "101", "is_active": "on"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Product.objects.filter(sku="A-101").exists())
+
+    def test_low_stock_is_reported_on_dashboard(self):
+        Product.objects.create(sku="A-102", name="Kritischer Artikel", stock_quantity=1, minimum_stock=5)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Review required")
+        self.assertContains(response, "1 products are below minimum stock.")
+
+    def test_empty_stock_is_reported_as_error(self):
+        Product.objects.create(sku="A-103", name="Nicht verfügbar", stock_quantity=0, minimum_stock=5)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Error")
+        self.assertContains(response, "1 active products are out of stock.")

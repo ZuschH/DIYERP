@@ -1,0 +1,92 @@
+from dataclasses import dataclass
+from enum import IntEnum
+from datetime import datetime
+from django.utils import timezone
+
+
+class DashboardSeverity(IntEnum):
+    OK = 0
+    INFO = 1
+    WARNING = 2
+    ERROR = 3
+
+
+@dataclass(frozen=True)
+class DashboardMessage:
+    text: str
+    target_url: str = ""
+    severity: DashboardSeverity | None = None
+    priority: int = 0
+    due_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class DashboardStatus:
+    severity: DashboardSeverity
+    title: str
+    message: str = ""
+    pending_count: int = 0
+    target_url: str = ""
+    messages: tuple[DashboardMessage, ...] = ()
+    priority: int = 0
+
+    @property
+    def effective_messages(self):
+        messages = self.messages or ((DashboardMessage(self.message, self.target_url, self.severity, self.priority),) if self.message else ())
+        return tuple(sorted(messages, key=lambda item: item.priority, reverse=True))
+
+
+@dataclass(frozen=True)
+class DashboardTask:
+    title: str
+    due_at: datetime
+    url: str = ""
+    module_key: str = ""
+
+
+def priority_for_overdue(days: int) -> int:
+    """Shared escalation scale for AddOns: 0 normal, 3 highest."""
+    if days >= 14:
+        return 3
+    if days >= 7:
+        return 2
+    if days >= 1:
+        return 1
+    return 0
+
+
+def status_for_due(task: DashboardTask, now=None) -> DashboardStatus:
+    now = now or timezone.now()
+    if task.due_at < now:
+        overdue_days = max(1, (now.date() - task.due_at.date()).days)
+        return DashboardStatus(DashboardSeverity.ERROR, "Overdue", f"{task.title} has been overdue for {overdue_days} day(s).", 1, task.url, priority=priority_for_overdue(overdue_days))
+    if task.due_at.date() == now.date():
+        return DashboardStatus(DashboardSeverity.WARNING, "Due today", f"{task.title} is due today.", 1, task.url, priority=1, messages=(DashboardMessage(f"{task.title} is due today.", task.url, DashboardSeverity.WARNING, 1, task.due_at),))
+    return DashboardStatus(DashboardSeverity.INFO, "Upcoming", f"{task.title} is upcoming.", 1, task.url, priority=0, messages=(DashboardMessage(f"{task.title} is upcoming.", task.url, DashboardSeverity.INFO, 0, task.due_at),))
+
+
+def combine_statuses(statuses):
+    statuses = list(statuses)
+    if not statuses:
+        return OK_STATUS
+    highest = max(statuses, key=lambda status: status.severity)
+    return DashboardStatus(
+        highest.severity,
+        highest.title,
+        highest.message,
+        sum(status.pending_count for status in statuses),
+        highest.target_url,
+        priority=max(status.priority for status in statuses),
+    )
+
+
+OK_STATUS = DashboardStatus(DashboardSeverity.OK, "OK")
+
+
+def status_css(status: DashboardStatus) -> str:
+    return {
+        DashboardSeverity.OK: "",
+        DashboardSeverity.INFO: "primary",
+        DashboardSeverity.WARNING: "warning",
+        DashboardSeverity.ERROR: "danger",
+    }[status.severity]
