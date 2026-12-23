@@ -1,0 +1,533 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 17:28+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+#: core/context_processors.py:15 core/context_processors.py:55
+#: templates/base.html:2 templates/core/dashboard.html:1
+msgid "Dashboard"
+msgstr ""
+
+#: core/context_processors.py:25 core/context_processors.py:58 core/module.py:4
+#: templates/core/system/overview.html:1
+msgid "System"
+msgstr ""
+
+#: core/context_processors.py:39 templates/core/system/overview.html:1
+#: templates/core/users/list.html:2 templates/core/users/list.html:3
+msgid "Users"
+msgstr ""
+
+#: core/context_processors.py:39
+msgid "New"
+msgstr ""
+
+#: core/context_processors.py:39 templates/core/users/list.html:3
+#: templates/customers/detail.html:3 templates/products/detail.html:3
+msgid "Edit"
+msgstr ""
+
+#: core/context_processors.py:39 templates/core/profile.html:2
+#: templates/core/profile.html:3
+msgid "Profile"
+msgstr ""
+
+#: core/context_processors.py:39 templates/core/system/overview.html:1
+msgid "Audit"
+msgstr ""
+
+#: core/context_processors.py:39 templates/core/system/overview.html:1
+msgid "Translations"
+msgstr ""
+
+#: core/context_processors.py:39 templates/core/translations/list.html:3
+msgid "Suggestion"
+msgstr ""
+
+#: core/context_processors.py:39 customers/apps.py:8 customers/models.py:17
+#: customers/module.py:4 templates/customers/list.html:2
+#: templates/customers/list.html:3
+msgid "Customers"
+msgstr ""
+
+#: core/context_processors.py:39 products/apps.py:8 products/models.py:34
+#: products/module.py:5 templates/products/list.html:2
+#: templates/products/list.html:3
+msgid "Products"
+msgstr ""
+
+#: core/context_processors.py:39
+msgid "Password reset"
+msgstr ""
+
+#: core/context_processors.py:39
+msgid "Done"
+msgstr ""
+
+#: core/context_processors.py:39 templates/registration/login.html:2
+#: templates/registration/login.html:3
+#: templates/registration/password_reset_complete.html:1
+msgid "Sign in"
+msgstr ""
+
+#: core/context_processors.py:39 templates/base.html:2
+msgid "Log out"
+msgstr ""
+
+#: core/module.py:4
+msgid "Users, roles and system settings"
+msgstr ""
+
+#: customers/models.py:16
+msgid "Customer"
+msgstr ""
+
+#: customers/module.py:4
+msgid "Customer master data and contacts"
+msgstr ""
+
+#: products/dashboard.py:15
+msgid "Error"
+msgstr ""
+
+#: products/dashboard.py:15
+#, python-format
+msgid "%(count)s active products are out of stock."
+msgstr ""
+
+#: products/dashboard.py:19
+msgid "Review required"
+msgstr ""
+
+#: products/dashboard.py:19
+#, python-format
+msgid "%(count)s products are below minimum stock."
+msgstr ""
+
+#: products/models.py:33
+msgid "Product"
+msgstr ""
+
+#: products/module.py:5
+msgid "Product master data and stock"
+msgstr ""
+
+#: templates/403.html:2 templates/403.html:3
+msgid "Access denied"
+msgstr ""
+
+#: templates/403.html:3
+msgid "You do not have the required permissions for this function."
+msgstr ""
+
+#: templates/403.html:3 templates/404.html:3
+msgid "Back to dashboard"
+msgstr ""
+
+#: templates/404.html:2 templates/404.html:3
+msgid "Page not found"
+msgstr ""
+
+#: templates/404.html:3
+msgid "The requested page does not exist or has been moved."
+msgstr ""
+
+#: templates/base.html:2
+msgid "Translation mode"
+msgstr ""
+
+#: templates/base.html:2
+msgid "Current location"
+msgstr ""
+
+#: templates/base.html:2
+msgid "Translation context"
+msgstr ""
+
+#: templates/base.html:2
+msgid "Key"
+msgstr ""
+
+#: templates/base.html:2
+msgid "Source language"
+msgstr ""
+
+#: templates/base.html:2 templates/core/translations/list.html:3
+msgid "Target language"
+msgstr ""
+
+#: templates/base.html:2
+msgid "Current text"
+msgstr ""
+
+#: templates/base.html:2
+msgid "Edit suggestion"
+msgstr ""
+
+#: templates/core/audit/list.html:2 templates/core/audit/list.html:3
+msgid "Audit log"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Search audit entries"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "All actions"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Created"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Updated"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Deleted"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Filter"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Timestamp"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "User"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Action"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Object"
+msgstr ""
+
+#: templates/core/audit/list.html:3 templates/products/detail.html:3
+msgid "Description"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "No entries found."
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Previous"
+msgstr ""
+
+#: templates/core/audit/list.html:3
+msgid "Next"
+msgstr ""
+
+#: templates/core/dashboard.html:1
+msgid "All checks are clear."
+msgstr ""
+
+#: templates/core/dashboard.html:1
+msgid "Modules"
+msgstr ""
+
+#: templates/core/dashboard.html:1
+msgid "No modules registered yet."
+msgstr ""
+
+#: templates/core/dashboard.html:1
+msgid "Pending status messages"
+msgstr ""
+
+#: templates/core/dashboard.html:1
+msgid "Search messages"
+msgstr ""
+
+#: templates/core/dashboard.html:1
+msgid "Show all pending statuses"
+msgstr ""
+
+#: templates/core/profile.html:3 templates/core/users/form.html:3
+#: templates/customers/form.html:3 templates/products/form.html:3
+msgid "Save"
+msgstr ""
+
+#: templates/core/system/documentation_detail.html:1
+msgid "Back to documentation"
+msgstr ""
+
+#: templates/core/system/documentation_list.html:1
+#: templates/core/system/overview.html:1
+msgid "Documentation"
+msgstr ""
+
+#: templates/core/system/documentation_list.html:1
+msgid "No documentation available."
+msgstr ""
+
+#: templates/core/system/overview.html:1
+msgid "Manage users and roles."
+msgstr ""
+
+#: templates/core/system/overview.html:1
+msgid "Review system activity."
+msgstr ""
+
+#: templates/core/system/overview.html:1
+msgid "Review translation suggestions."
+msgstr ""
+
+#: templates/core/system/overview.html:1
+msgid "Read the framework documentation."
+msgstr ""
+
+#: templates/core/translations/list.html:2
+#: templates/core/translations/list.html:3
+msgid "Translation review"
+msgstr ""
+
+#: templates/core/translations/list.html:3
+msgid "Context"
+msgstr ""
+
+#: templates/core/translations/list.html:3 templates/core/users/list.html:3
+#: templates/products/detail.html:3
+msgid "Status"
+msgstr ""
+
+#: templates/core/translations/list.html:3
+msgid "Review"
+msgstr ""
+
+#: templates/core/translations/list.html:3
+msgid "No translation suggestions found."
+msgstr ""
+
+#: templates/core/translations/review.html:2
+msgid "Review translation"
+msgstr ""
+
+#: templates/core/translations/review.html:2
+msgid "Original"
+msgstr ""
+
+#: templates/core/translations/review.html:2
+msgid "AI suggestion"
+msgstr ""
+
+#: templates/core/translations/review.html:2
+msgid "Approve"
+msgstr ""
+
+#: templates/core/translations/review.html:2
+msgid "Reject"
+msgstr ""
+
+#: templates/core/translations/suggest.html:2
+msgid "Submit translation suggestion"
+msgstr ""
+
+#: templates/core/translations/suggest.html:2
+msgid "Save suggestion"
+msgstr ""
+
+#: templates/core/users/form.html:2 templates/core/users/form.html:3
+msgid "Edit user"
+msgstr ""
+
+#: templates/core/users/form.html:3 templates/core/users/list.html:3
+msgid "New user"
+msgstr ""
+
+#: templates/core/users/list.html:3
+msgid "Username"
+msgstr ""
+
+#: templates/core/users/list.html:3 templates/customers/detail.html:3
+#: templates/customers/list.html:3
+msgid "Email"
+msgstr ""
+
+#: templates/core/users/list.html:3
+msgid "Roles"
+msgstr ""
+
+#: templates/core/users/list.html:3 templates/products/detail.html:3
+msgid "Active"
+msgstr ""
+
+#: templates/core/users/list.html:3 templates/products/detail.html:3
+msgid "Inactive"
+msgstr ""
+
+#: templates/customers/delete.html:1 templates/customers/detail.html:3
+msgid "Delete customer"
+msgstr ""
+
+#: templates/customers/delete.html:1 templates/customers/detail.html:3
+#: templates/products/delete.html:1 templates/products/detail.html:3
+#, python-format
+msgid "Do you really want to delete “%(name)s”?"
+msgstr ""
+
+#: templates/customers/delete.html:1 templates/customers/detail.html:3
+#: templates/products/delete.html:1 templates/products/detail.html:3
+msgid "Delete permanently"
+msgstr ""
+
+#: templates/customers/delete.html:1 templates/customers/detail.html:3
+#: templates/customers/form.html:3 templates/products/delete.html:1
+#: templates/products/detail.html:3 templates/products/form.html:3
+msgid "Cancel"
+msgstr ""
+
+#: templates/customers/detail.html:3 templates/products/detail.html:3
+msgid "Delete"
+msgstr ""
+
+#: templates/customers/detail.html:3 templates/customers/list.html:3
+msgid "Contact"
+msgstr ""
+
+#: templates/customers/detail.html:3 templates/customers/list.html:3
+msgid "Phone"
+msgstr ""
+
+#: templates/customers/detail.html:3
+msgid "Notes"
+msgstr ""
+
+#: templates/customers/form.html:2 templates/customers/form.html:3
+msgid "Edit customer"
+msgstr ""
+
+#: templates/customers/form.html:2 templates/customers/form.html:3
+#: templates/customers/list.html:3
+msgid "New customer"
+msgstr ""
+
+#: templates/customers/list.html:3
+msgid "Search customers"
+msgstr ""
+
+#: templates/customers/list.html:3 templates/products/list.html:3
+msgid "Search"
+msgstr ""
+
+#: templates/customers/list.html:3
+msgid "Company"
+msgstr ""
+
+#: templates/customers/list.html:3
+msgid "No customers found."
+msgstr ""
+
+#: templates/products/delete.html:1 templates/products/detail.html:3
+msgid "Delete product"
+msgstr ""
+
+#: templates/products/detail.html:3 templates/products/list.html:3
+msgid "SKU"
+msgstr ""
+
+#: templates/products/detail.html:3
+msgid "Product type"
+msgstr ""
+
+#: templates/products/detail.html:3
+msgid "Category"
+msgstr ""
+
+#: templates/products/detail.html:3 templates/products/list.html:3
+msgid "Price"
+msgstr ""
+
+#: templates/products/detail.html:3 templates/products/list.html:3
+msgid "Stock"
+msgstr ""
+
+#: templates/products/detail.html:3
+msgid "Minimum stock"
+msgstr ""
+
+#: templates/products/detail.html:3
+msgid "Tax rate"
+msgstr ""
+
+#: templates/products/form.html:2 templates/products/form.html:3
+msgid "Edit product"
+msgstr ""
+
+#: templates/products/form.html:2 templates/products/form.html:3
+#: templates/products/list.html:3
+msgid "New product"
+msgstr ""
+
+#: templates/products/list.html:3
+msgid "Search products"
+msgstr ""
+
+#: templates/products/list.html:3
+msgid "Name"
+msgstr ""
+
+#: templates/products/list.html:3
+msgid "No products found."
+msgstr ""
+
+#: templates/registration/login.html:3
+msgid "Forgot your password?"
+msgstr ""
+
+#: templates/registration/password_reset_complete.html:1
+msgid "Password updated"
+msgstr ""
+
+#: templates/registration/password_reset_confirm.html:1
+msgid "Choose a new password"
+msgstr ""
+
+#: templates/registration/password_reset_confirm.html:1
+msgid "Set new password"
+msgstr ""
+
+#: templates/registration/password_reset_done.html:1
+msgid "Check your email"
+msgstr ""
+
+#: templates/registration/password_reset_done.html:1
+msgid ""
+"If an account exists for this address, reset instructions have been sent."
+msgstr ""
+
+#: templates/registration/password_reset_email.txt:1
+msgid "Use the following link to reset your ERP password:"
+msgstr ""
+
+#: templates/registration/password_reset_form.html:1
+msgid "Reset your password"
+msgstr ""
+
+#: templates/registration/password_reset_form.html:1
+msgid "Enter your email address and we will send reset instructions."
+msgstr ""
+
+#: templates/registration/password_reset_form.html:1
+msgid "Send instructions"
+msgstr ""
