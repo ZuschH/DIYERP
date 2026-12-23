@@ -38,8 +38,16 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 
+db_engine = os.getenv("DB_ENGINE", "django.db.backends.sqlite3")
+if db_engine in {"postgres", "postgresql"}:
+    db_engine = "django.db.backends.postgresql"
+elif db_engine in {"mysql", "mariadb"}:
+    db_engine = "django.db.backends.mysql"
+elif db_engine == "sqlite":
+    db_engine = "django.db.backends.sqlite3"
+
 DATABASES = {"default": {
-    "ENGINE": os.getenv("DB_ENGINE", "django.db.backends.sqlite3"),
+    "ENGINE": db_engine,
     "NAME": os.getenv("DB_NAME", BASE_DIR / "db.sqlite3"),
     "USER": os.getenv("DB_USER", ""), "PASSWORD": os.getenv("DB_PASSWORD", ""),
     "HOST": os.getenv("DB_HOST", ""), "PORT": os.getenv("DB_PORT", ""),
