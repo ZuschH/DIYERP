@@ -13,9 +13,11 @@ def write_translation(source_language, target_language, source_text, translated_
     path = Path(settings.BASE_DIR) / "locale" / locale_code / "LC_MESSAGES" / "django.po"
     path.parent.mkdir(parents=True, exist_ok=True)
     catalog = polib.pofile(str(path)) if path.exists() else polib.POFile()
-    entry = catalog.find(source_text, msgctxt=context_key or None)
+    # Frontend strings currently use regular gettext lookups without msgctxt.
+    # Keep the UI context in the review record, but write a plain catalog entry.
+    entry = catalog.find(source_text)
     if entry is None:
-        catalog.append(polib.POEntry(msgid=source_text, msgstr=translated_text, msgctxt=context_key or None))
+        catalog.append(polib.POEntry(msgid=source_text, msgstr=translated_text))
     else:
         entry.msgstr = translated_text
     catalog.save(str(path))
