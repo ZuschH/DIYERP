@@ -160,7 +160,14 @@ def audit_list(request):
 @login_required
 @permission_required("core.view_translationsuggestion", raise_exception=True)
 def translation_list(request):
-    return render(request, "core/translations/list.html", {"suggestions": TranslationSuggestion.objects.select_related("submitted_by")})
+    show_all = request.session.get("translation_review_show_all", False)
+    if "show_all" in request.GET:
+        show_all = request.GET.get("show_all") == "1"
+        request.session["translation_review_show_all"] = show_all
+    suggestions = TranslationSuggestion.objects.select_related("submitted_by")
+    if not show_all:
+        suggestions = suggestions.filter(status="pending")
+    return render(request, "core/translations/list.html", {"suggestions": suggestions, "show_all": show_all})
 
 
 @login_required

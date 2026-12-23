@@ -17,13 +17,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
 #: core/context_processors.py:15 core/context_processors.py:55
 #: templates/base.html:2 templates/core/dashboard.html:1
 msgid "Dashboard"
-msgstr ""
+msgstr "Übersicht"
 
-#: core/context_processors.py:25 core/context_processors.py:58 core/module.py:4
-#: templates/core/system/overview.html:1
+#: core/context_processors.py:25 core/context_processors.py:58
+#: core/module.py:4 templates/core/system/overview.html:1
 msgid "System"
 msgstr ""
 

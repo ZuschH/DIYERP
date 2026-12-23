@@ -5,7 +5,7 @@ from django.core import mail
 from django.urls import reverse
 from .models import AuditLog, TranslationSuggestion
 from .modules import get_registered_modules
-from .dashboard import DashboardSeverity, DashboardStatus, DashboardTask, combine_statuses, priority_for_overdue, status_for_due
+from .dashboard import DashboardSeverity, DashboardStatus, DashboardTask, combine_statuses, get_translation_review_status, priority_for_overdue, status_for_due
 from .languages import SUPPORTED_LANGUAGES
 from datetime import timedelta
 from django.utils import timezone
@@ -114,6 +114,19 @@ class TranslationWorkflowTests(TestCase):
         self.client.login(username="editor", password="secret123")
         response = self.client.get(reverse("translation-list"))
         self.assertEqual(response.status_code, 200)
+
+    def test_duplicate_pending_suggestion_is_rejected(self):
+        payload = {"source_text": "Dashboard", "source_language": "en-us", "target_language": "de", "suggested_text": "Übersicht", "context_key": "dashboard.title"}
+        self.assertEqual(self.client.post(reverse("translation-suggest"), payload).status_code, 302)
+        response = self.client.post(reverse("translation-suggest"), payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "identical translation suggestion already exists")
+
+    def test_translation_review_status_is_blue_for_new_suggestions(self):
+        TranslationSuggestion.objects.create(source_text="Dashboard", source_language="en-us", target_language="de", suggested_text="Übersicht")
+        status = get_translation_review_status(self.admin)
+        self.assertEqual(status.severity, DashboardSeverity.INFO)
+        self.assertEqual(status.pending_count, 1)
 
 
 class LanguageRegistryTests(TestCase):

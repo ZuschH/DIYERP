@@ -3,7 +3,7 @@ from .models import TranslationSuggestion, User
 
 
 class UserForm(forms.ModelForm):
-    password = forms.CharField(label="Passwort", widget=forms.PasswordInput, required=False)
+    password = forms.CharField(label="Password", widget=forms.PasswordInput, required=False)
 
     class Meta:
         model = User
@@ -37,6 +37,20 @@ class TranslationSuggestionForm(forms.ModelForm):
     class Meta:
         model = TranslationSuggestion
         fields = ["source_text", "source_language", "target_language", "suggested_text", "context_key"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("source_text") and cleaned.get("target_language"):
+            duplicate = TranslationSuggestion.objects.filter(
+                source_text=cleaned["source_text"],
+                source_language=cleaned.get("source_language"),
+                target_language=cleaned["target_language"],
+                context_key=cleaned.get("context_key", ""),
+                status__in=["pending", "approved"],
+            ).exists()
+            if duplicate:
+                raise forms.ValidationError("An identical translation suggestion already exists.")
+        return cleaned
 
 
 class LanguagePreferenceForm(forms.ModelForm):

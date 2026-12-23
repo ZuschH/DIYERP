@@ -3,6 +3,7 @@ from enum import IntEnum
 from datetime import datetime
 from django.utils import timezone
 from django.urls import reverse
+from django.utils.translation import ngettext
 
 
 class DashboardSeverity(IntEnum):
@@ -106,7 +107,11 @@ def get_translation_review_status(user):
     oldest = pending.order_by("created_at").first()
     age_hours = (timezone.now() - oldest.created_at).total_seconds() / 3600
     target = reverse("translation-list")
-    message = f"{count} translation suggestion(s) awaiting review."
+    message = ngettext(
+        "%(count)s translation suggestion awaiting review.",
+        "%(count)s translation suggestions awaiting review.",
+        count,
+    ) % {"count": count}
     if age_hours >= 48:
         return DashboardStatus(DashboardSeverity.ERROR, "Review overdue", message, count, target, priority=3)
     if age_hours >= 24:
