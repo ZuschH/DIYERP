@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 from .models import TranslationSuggestion, User
 
@@ -38,8 +40,21 @@ class TranslationSuggestionForm(forms.ModelForm):
         model = TranslationSuggestion
         fields = ["source_text", "source_language", "target_language", "suggested_text", "context_key"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("source_text", "source_language", "target_language", "context_key"):
+            self.fields[name].widget.attrs["readonly"] = "readonly"
+        self.fields["source_text"].widget = forms.Textarea(attrs={"rows": 3, "readonly": "readonly"})
+        self.fields["suggested_text"].widget = forms.Textarea(attrs={"rows": 3})
+
     def clean(self):
         cleaned = super().clean()
+        source = cleaned.get("source_text", "")
+        target = cleaned.get("suggested_text", "")
+        source_variables = sorted(re.findall(r"%(?:\([^)]+\))?[#0+\- ]?(?:\d+|\*)?(?:\.\d+|\.\*)?[a-zA-Z]", source))
+        target_variables = sorted(re.findall(r"%(?:\([^)]+\))?[#0+\- ]?(?:\d+|\*)?(?:\.\d+|\.\*)?[a-zA-Z]", target))
+        if source_variables != target_variables:
+            raise forms.ValidationError("Variables in the source text must be preserved exactly.")
         if cleaned.get("source_text") and cleaned.get("target_language"):
             duplicate = TranslationSuggestion.objects.filter(
                 source_text=cleaned["source_text"],
