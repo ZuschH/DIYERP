@@ -6,6 +6,7 @@ from django.urls import reverse
 from .models import AuditLog, TranslationSuggestion
 from .modules import get_registered_modules
 from .dashboard import DashboardSeverity, DashboardStatus, DashboardTask, combine_statuses, get_translation_review_status, priority_for_overdue, status_for_due
+from .views import _render_markdown
 from .languages import SUPPORTED_LANGUAGES
 from datetime import timedelta
 from django.utils import timezone
@@ -31,6 +32,7 @@ class UserManagementTests(TestCase):
         self.assertRedirects(response, reverse("user-list"))
         self.assertTrue(AuditLog.objects.filter(action="create", model_name="core.User", summary__contains="newuser").exists())
 
+
     def test_password_reset_page_is_available(self):
         with override("en-us"):
             response = self.client.get(reverse("password_reset"))
@@ -49,6 +51,16 @@ class UserManagementTests(TestCase):
         response = self.client.post(reverse("password_reset"), {"email": "mail@example.test"})
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
+
+
+class DocumentationRenderingTests(TestCase):
+    def test_markdown_text_is_translation_mode_aware(self):
+        html = _render_markdown("# Architecture\n\nRead the framework.\n\n```python\nprint('Architecture')\n```")
+
+        self.assertIn('data-i18n-key="ui.doc.h1.architecture"', html)
+        self.assertIn('data-i18n-source="Architecture"', html)
+        self.assertIn('data-i18n-key="ui.doc.p.read-the-framework"', html)
+        self.assertNotIn("data-i18n-source=\"print('Architecture')\"", html)
 
 
 class ModuleRegistryTests(TestCase):
