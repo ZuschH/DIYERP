@@ -15,7 +15,7 @@ from django.conf import settings
 from .forms import LanguagePreferenceForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
 from .models import AuditLog, TranslationSuggestion, User
 from .audit import record
-from .dashboard import OK_STATUS, combine_statuses, status_css
+from .dashboard import OK_STATUS, combine_statuses, get_translation_review_status, status_css
 from .modules import get_registered_modules
 from .translation_catalogs import reset_translation, write_translation
 
@@ -41,7 +41,7 @@ def dashboard(request):
         master_status = combine_statuses([card["status"] for card in master_data_modules])
         module_cards.insert(0, {"module": SimpleNamespace(label=_("Master data"), source_label="Master data", description=_("Core master data and system functions"), source_description="Core master data and system functions", url_name="master-data"), "status": master_status, "status_css": status_css(master_status), "animate": master_status.severity == 3})
     overall_status = combine_statuses([card["status"] for card in module_cards])
-    overall_source = next((card["module"].label for card in module_cards if card["status"].severity == overall_status.severity and card["status"].message), "")
+    overall_source = next((card["status"].source_text for card in module_cards if card["status"].severity == overall_status.severity and card["status"].source_text), "")
     return render(request, "core/dashboard.html", {"modules": module_cards, "overall_status": overall_status, "overall_source": overall_source})
 
 
@@ -90,7 +90,8 @@ def profile(request):
 
 @staff_member_required
 def system_overview(request):
-    return render(request, "core/system/overview.html")
+    translation_status = get_translation_review_status(request.user)
+    return render(request, "core/system/overview.html", {"translation_status": translation_status, "translation_status_css": status_css(translation_status)})
 
 
 def _documentation_files():

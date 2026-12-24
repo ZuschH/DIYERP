@@ -30,7 +30,9 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .theme-dark .table-status-warning > * { background-color:rgba(163,122,28,.22)!important; }
 .theme-dark .stock-status-danger .stock-value { color:#ffc1ca; font-weight:700; animation:erp-status-blink 1.4s ease-in-out infinite; }
 .theme-dark .stock-status-warning .stock-value { color:#ffe8a3; font-weight:700; }
+.theme-dark .translation-status-pending { animation:erp-status-blink 1.4s ease-in-out infinite; background-color:rgba(163,122,28,.16); }
 @media (prefers-reduced-motion:reduce){.theme-dark .stock-status-danger .stock-value{animation:none}}
+@media (prefers-reduced-motion:reduce){.theme-dark .translation-status-pending{animation:none}}
 @media (prefers-reduced-motion:reduce){.theme-dark .table-status-danger .badge.text-bg-danger{animation:none}}
 .dashboard-compact .status-frame .card-body > p { display:none; }
 .dashboard-compact .status-frame .card-body { padding-top:.7rem; padding-bottom:.7rem; }

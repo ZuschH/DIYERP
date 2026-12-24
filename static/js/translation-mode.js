@@ -6,9 +6,13 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("table tbody tr").forEach((row) => {
+        const status = row.cells[5]?.textContent.trim().toLowerCase();
+        if (status === "pending") row.classList.add("translation-status-pending");
+    });
     const cards = [...document.querySelectorAll(".status-frame")];
     if (!cards.length) return;
-    const heading = document.querySelector('[data-i18n-source="Modules"]');
+    const heading = document.querySelector('[data-i18n-source="Modules"], [data-i18n-source="Master data"]');
     if (!heading) return;
     const button = document.createElement("button");
     button.type = "button";
