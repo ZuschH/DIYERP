@@ -150,7 +150,7 @@ msgstr "Kunde"
 
 #: .\customers\module.py:4
 msgid "Customer master data and contacts"
-msgstr ""
+msgstr "Kundenstammdaten und Kontakte"
 
 #: .\products\dashboard.py:15
 msgid "Error"
