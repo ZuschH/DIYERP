@@ -104,14 +104,24 @@ def documentation_short_detail(request, name):
 
 def _render_markdown(source):
     output, in_code = [], False
+
+    def translated_element(tag, text):
+        source_text = text.strip()
+        key = "ui.doc.{}.".format(tag) + re.sub(r"[^a-z0-9]+", "-", source_text.lower()).strip("-")[:100]
+        rendered_text = _(source_text)
+        return (
+            f'<{tag} data-i18n-key="{escape(key)}" '
+            f'data-i18n-source="{escape(source_text)}">{escape(rendered_text)}</{tag}>'
+        )
+
     for line in source.splitlines():
         if line.startswith("```"):
             output.append("</code></pre>" if in_code else "<pre><code>"); in_code = not in_code
         elif in_code: output.append(escape(line) + "\n")
-        elif line.startswith("# "): output.append(f"<h1>{escape(line[2:])}</h1>")
-        elif line.startswith("## "): output.append(f"<h2>{escape(line[3:])}</h2>")
-        elif line.startswith("- "): output.append(f"<li>{escape(line[2:])}</li>")
-        elif line.strip(): output.append(f"<p>{escape(line)}</p>")
+        elif line.startswith("# "): output.append(translated_element("h1", line[2:]))
+        elif line.startswith("## "): output.append(translated_element("h2", line[3:]))
+        elif line.startswith("- "): output.append(translated_element("li", line[2:]))
+        elif line.strip(): output.append(translated_element("p", line))
     if in_code: output.append("</code></pre>")
     return "\n".join(output)
 

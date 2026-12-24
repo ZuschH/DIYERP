@@ -10,6 +10,7 @@ from .languages import SUPPORTED_LANGUAGES
 from datetime import timedelta
 from django.utils import timezone
 from django.core.management import call_command
+from django.utils.translation import override
 
 
 class UserManagementTests(TestCase):
@@ -31,7 +32,8 @@ class UserManagementTests(TestCase):
         self.assertTrue(AuditLog.objects.filter(action="create", model_name="core.User", summary__contains="newuser").exists())
 
     def test_password_reset_page_is_available(self):
-        response = self.client.get(reverse("password_reset"))
+        with override("en-us"):
+            response = self.client.get(reverse("password_reset"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Reset your password")
 
@@ -139,16 +141,43 @@ class LanguageRegistryTests(TestCase):
         self.assertTrue({"en-us", "de", "fr", "it", "es", "ja", "zh-hans", "zh-hant", "hi"}.issubset(codes))
 
     def test_user_language_preference_is_activated(self):
-        user = get_user_model().objects.create_user(username="german", password="secret123", preferred_language="de")
+        user = get_user_model().objects.create_user(
+            username="german",
+            password="secret123",
+            preferred_language="de",
+        )
         self.client.login(username="german", password="secret123")
-        response = self.client.get(reverse("dashboard"))
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de")
+        
+    def test_url_language_overrides_user_preference(self):
+        user = get_user_model().objects.create_user(
+            username="german-url",
+            password="secret123",
+            preferred_language="hi",
+        )
+        self.client.login(username="german-url", password="secret123")
+        response = self.client.get("/de/")
         self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de")
 
     def test_user_can_change_language_preference_in_profile(self):
-        user = get_user_model().objects.create_user(username="profile-user", password="secret123")
+        user = get_user_model().objects.create_user(
+            username="profile-user",
+            password="secret123",
+            preferred_language="de",
+        )
         self.client.login(username="profile-user", password="secret123")
-        response = self.client.post(reverse("profile"), {"preferred_language": "fr"})
-        self.assertRedirects(response, reverse("profile"))
+
+        response = self.client.post(
+            "/de/profile/",
+            {"preferred_language": "fr"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/de/profile/")
+
         user.refresh_from_db()
         self.assertEqual(user.preferred_language, "fr")
 
