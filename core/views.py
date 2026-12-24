@@ -103,7 +103,7 @@ def documentation_short_detail(request, name):
 
 
 def _render_markdown(source):
-    output, in_code, in_list = [], False, False
+    output, in_code, list_tag = [], False, None
 
     def translated_element(tag, text):
         source_text = text.strip()
@@ -123,21 +123,25 @@ def _render_markdown(source):
 
     for line in source.splitlines():
         if line.startswith("```"):
-            if in_list:
-                output.append("</ul>"); in_list = False
+            if list_tag:
+                output.append(f"</{list_tag}>"); list_tag = None
             output.append("</code></pre>" if in_code else "<pre><code>"); in_code = not in_code
         elif in_code: output.append(escape(line) + "\n")
-        elif line.startswith("- "):
-            if not in_list:
-                output.append("<ul>"); in_list = True
-            output.append(translated_element("li", line[2:]))
+        elif line.startswith("- ") or re.match(r"^\d+\. ", line):
+            current_tag = "ul" if line.startswith("- ") else "ol"
+            if list_tag != current_tag:
+                if list_tag: output.append(f"</{list_tag}>")
+                output.append(f"<{current_tag}>"); list_tag = current_tag
+            item_text = line[2:] if current_tag == "ul" else re.sub(r"^\d+\. ", "", line)
+            output.append(translated_element("li", item_text))
         elif line.startswith("# ") or line.startswith("## ") or line.strip():
-            if in_list:
-                output.append("</ul>"); in_list = False
+            if list_tag:
+                output.append(f"</{list_tag}>"); list_tag = None
             if line.startswith("# "): output.append(translated_element("h1", line[2:]))
             elif line.startswith("## "): output.append(translated_element("h2", line[3:]))
+            elif line.startswith("### "): output.append(translated_element("h3", line[4:]))
             elif line.strip(): output.append(translated_element("p", line))
-    if in_list: output.append("</ul>")
+    if list_tag: output.append(f"</{list_tag}>")
     if in_code: output.append("</code></pre>")
     return "\n".join(output)
 
