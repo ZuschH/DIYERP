@@ -3,7 +3,7 @@ from enum import IntEnum
 from datetime import datetime
 from django.utils import timezone
 from django.urls import reverse
-from django.utils.translation import ngettext
+from django.utils.translation import gettext as _, ngettext
 
 
 class DashboardSeverity(IntEnum):
@@ -61,10 +61,12 @@ def status_for_due(task: DashboardTask, now=None) -> DashboardStatus:
     now = now or timezone.now()
     if task.due_at < now:
         overdue_days = max(1, (now.date() - task.due_at.date()).days)
-        return DashboardStatus(DashboardSeverity.ERROR, "Overdue", f"{task.title} has been overdue for {overdue_days} day(s).", 1, task.url, priority=priority_for_overdue(overdue_days))
+        return DashboardStatus(DashboardSeverity.ERROR, _("Overdue"), _("%(title)s has been overdue for %(days)s day(s).") % {"title": task.title, "days": overdue_days}, 1, task.url, priority=priority_for_overdue(overdue_days))
     if task.due_at.date() == now.date():
-        return DashboardStatus(DashboardSeverity.WARNING, "Due today", f"{task.title} is due today.", 1, task.url, priority=1, messages=(DashboardMessage(f"{task.title} is due today.", task.url, DashboardSeverity.WARNING, 1, task.due_at),))
-    return DashboardStatus(DashboardSeverity.INFO, "Upcoming", f"{task.title} is upcoming.", 1, task.url, priority=0, messages=(DashboardMessage(f"{task.title} is upcoming.", task.url, DashboardSeverity.INFO, 0, task.due_at),))
+        message = _("%(title)s is due today.") % {"title": task.title}
+        return DashboardStatus(DashboardSeverity.WARNING, _("Due today"), message, 1, task.url, priority=1, messages=(DashboardMessage(message, task.url, DashboardSeverity.WARNING, 1, task.due_at),))
+        message = _("%(title)s is upcoming.") % {"title": task.title}
+        return DashboardStatus(DashboardSeverity.INFO, _("Upcoming"), message, 1, task.url, priority=0, messages=(DashboardMessage(message, task.url, DashboardSeverity.INFO, 0, task.due_at),))
 
 
 def combine_statuses(statuses):
@@ -113,7 +115,7 @@ def get_translation_review_status(user):
         count,
     ) % {"count": count}
     if age_hours >= 48:
-        return DashboardStatus(DashboardSeverity.ERROR, "Review overdue", message, count, target, priority=3)
+        return DashboardStatus(DashboardSeverity.ERROR, _("Review overdue"), message, count, target, priority=3)
     if age_hours >= 24:
-        return DashboardStatus(DashboardSeverity.WARNING, "Review due", message, count, target, priority=2)
-    return DashboardStatus(DashboardSeverity.INFO, "New suggestion", message, count, target, priority=1)
+        return DashboardStatus(DashboardSeverity.WARNING, _("Review due"), message, count, target, priority=2)
+    return DashboardStatus(DashboardSeverity.INFO, _("New suggestion"), message, count, target, priority=1)
