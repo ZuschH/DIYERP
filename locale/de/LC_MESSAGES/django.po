@@ -35,17 +35,17 @@ msgstr "Benutzer"
 
 #: core/context_processors.py:39
 msgid "New"
-msgstr ""
+msgstr "Neu"
 
 #: core/context_processors.py:39 templates/core/users/list.html:3
 #: templates/customers/detail.html:3 templates/products/detail.html:3
 msgid "Edit"
-msgstr ""
+msgstr "Bearbeiten"
 
 #: core/context_processors.py:39 templates/core/profile.html:2
 #: templates/core/profile.html:3
 msgid "Profile"
-msgstr ""
+msgstr "Profil"
 
 #: core/context_processors.py:39 templates/core/system/overview.html:1
 msgid "Audit"
@@ -57,45 +57,45 @@ msgstr "Übersetzungen"
 
 #: core/context_processors.py:39 templates/core/translations/list.html:3
 msgid "Suggestion"
-msgstr ""
+msgstr "Vorschlag"
 
 #: core/context_processors.py:39 customers/apps.py:8 customers/models.py:17
 #: customers/module.py:4 templates/customers/list.html:2
 #: templates/customers/list.html:3
 msgid "Customers"
-msgstr ""
+msgstr "Kunden"
 
 #: core/context_processors.py:39 products/apps.py:8 products/models.py:34
 #: products/module.py:5 templates/products/list.html:2
 #: templates/products/list.html:3
 msgid "Products"
-msgstr ""
+msgstr "Artikel"
 
 #: core/context_processors.py:39
 msgid "Password reset"
-msgstr ""
+msgstr "Passwort zurücksetzen"
 
 #: core/context_processors.py:39
 msgid "Done"
-msgstr ""
+msgstr "Fertg"
 
 #: core/context_processors.py:39 templates/registration/login.html:2
 #: templates/registration/login.html:3
 #: templates/registration/password_reset_complete.html:1
 msgid "Sign in"
-msgstr ""
+msgstr "Anmelden"
 
 #: core/context_processors.py:39 templates/base.html:2
 msgid "Log out"
-msgstr ""
+msgstr "Abmelden"
 
 #: core/module.py:4
 msgid "Users, roles and system settings"
-msgstr ""
+msgstr "Benutzer, Rollen und Systemeinstellungen"
 
 #: customers/models.py:16
 msgid "Customer"
-msgstr ""
+msgstr "Kunde"
 
 #: customers/module.py:4
 msgid "Customer master data and contacts"
@@ -103,81 +103,81 @@ msgstr ""
 
 #: products/dashboard.py:15
 msgid "Error"
-msgstr ""
+msgstr "Fehler"
 
 #: products/dashboard.py:15
 #, python-format
 msgid "%(count)s active products are out of stock."
-msgstr ""
+msgstr "%(count)s aktive Artikel sind ohne Lagerbestand"
 
 #: products/dashboard.py:19
 msgid "Review required"
-msgstr ""
+msgstr "Prüfung ausstehend"
 
 #: products/dashboard.py:19
 #, python-format
 msgid "%(count)s products are below minimum stock."
-msgstr ""
+msgstr "%(count) Artikel sind unter dem Mindestbestand"
 
 #: products/models.py:33
 msgid "Product"
-msgstr ""
+msgstr "Artikel"
 
 #: products/module.py:5
 msgid "Product master data and stock"
-msgstr ""
+msgstr "Artikelstammdaten und Lager"
 
 #: templates/403.html:2 templates/403.html:3
 msgid "Access denied"
-msgstr ""
+msgstr "Zugriff verweigert"
 
 #: templates/403.html:3
 msgid "You do not have the required permissions for this function."
-msgstr ""
+msgstr "Dir fehlen Zugriffsrechte für diese Funktion"
 
 #: templates/403.html:3 templates/404.html:3
 msgid "Back to dashboard"
-msgstr ""
+msgstr "Zurück zur Übersicht"
 
 #: templates/404.html:2 templates/404.html:3
 msgid "Page not found"
-msgstr ""
+msgstr "Seite nicht gefunden"
 
 #: templates/404.html:3
 msgid "The requested page does not exist or has been moved."
-msgstr ""
+msgstr "Die angeforderte Seite existiert nicht oder wurde verschoben"
 
 #: templates/base.html:2
 msgid "Translation mode"
-msgstr ""
+msgstr "Übersetzungsmodus"
 
 #: templates/base.html:2
 msgid "Current location"
-msgstr ""
+msgstr "Aktueller Ort"
 
 #: templates/base.html:2
 msgid "Translation context"
-msgstr ""
+msgstr "Übersetzungskontext"
 
 #: templates/base.html:2
 msgid "Key"
-msgstr ""
+msgstr "Schlüssel"
 
 #: templates/base.html:2
 msgid "Source language"
-msgstr ""
+msgstr "Quellsprache"
 
 #: templates/base.html:2 templates/core/translations/list.html:3
 msgid "Target language"
-msgstr ""
+msgstr "Zielsprache"
 
 #: templates/base.html:2
 msgid "Current text"
-msgstr ""
+msgstr "Aktueller Text"
 
 #: templates/base.html:2
 msgid "Edit suggestion"
-msgstr ""
+msgstr "Vorschlag bearbeiten"
 
 #: templates/core/audit/list.html:2 templates/core/audit/list.html:3
 msgid "Audit log"
@@ -185,23 +185,23 @@ msgstr ""
 
 #: templates/core/audit/list.html:3
 msgid "Search audit entries"
-msgstr ""
+msgstr "Auditeinträge durchsuchen"
 
 #: templates/core/audit/list.html:3
 msgid "All actions"
-msgstr ""
+msgstr "Alle Aktionen"
 
 #: templates/core/audit/list.html:3
 msgid "Created"
-msgstr ""
+msgstr "Erstellt"
 
 #: templates/core/audit/list.html:3
 msgid "Updated"
-msgstr ""
+msgstr "Aktualisiert"
 
 #: templates/core/audit/list.html:3
 msgid "Deleted"
-msgstr ""
+msgstr "Gelöscht"
 
 #: templates/core/audit/list.html:3
 msgid "Filter"
@@ -213,31 +213,31 @@ msgstr ""
 
 #: templates/core/audit/list.html:3
 msgid "User"
-msgstr ""
+msgstr "Benutzer"
 
 #: templates/core/audit/list.html:3
 msgid "Action"
-msgstr ""
+msgstr "Aktion"
 
 #: templates/core/audit/list.html:3
 msgid "Object"
-msgstr ""
+msgstr "Objekt"
 
 #: templates/core/audit/list.html:3 templates/products/detail.html:3
 msgid "Description"
-msgstr ""
+msgstr "Beschreibung"
 
 #: templates/core/audit/list.html:3
 msgid "No entries found."
-msgstr ""
+msgstr "Keine Einträge gefunden"
 
 #: templates/core/audit/list.html:3
 msgid "Previous"
-msgstr ""
+msgstr "Vorherige"
 
 #: templates/core/audit/list.html:3
 msgid "Next"
-msgstr ""
+msgstr "Nächste"
 
 #: templates/core/dashboard.html:1
 msgid "All checks are clear."
@@ -249,45 +249,45 @@ msgstr "Module"
 
 #: templates/core/dashboard.html:1
 msgid "No modules registered yet."
-msgstr ""
+msgstr "Bisher keine Module registriert"
 
 #: templates/core/dashboard.html:1
 msgid "Pending status messages"
-msgstr ""
+msgstr "Ausstehende Statusmeldungen"
 
 #: templates/core/dashboard.html:1
 msgid "Search messages"
-msgstr ""
+msgstr "Nachrichten durchsuchen"
 
 #: templates/core/dashboard.html:1
 msgid "Show all pending statuses"
-msgstr ""
+msgstr "Zeige alle ausstehenden Stati"
 
 #: templates/core/profile.html:3 templates/core/users/form.html:3
 #: templates/customers/form.html:3 templates/products/form.html:3
 msgid "Save"
-msgstr ""
+msgstr "Speichern"
 
 #: templates/core/system/documentation_detail.html:1
 msgid "Back to documentation"
-msgstr ""
+msgstr "Zurück zur Dokumentation"
 
 #: templates/core/system/documentation_list.html:1
 #: templates/core/system/overview.html:1
 msgid "Documentation"
-msgstr ""
+msgstr "Dokumentation"
 
 #: templates/core/system/documentation_list.html:1
 msgid "No documentation available."
-msgstr ""
+msgstr "Keine Dokumentation verfügbar"
 
 #: templates/core/system/overview.html:1
 msgid "Manage users and roles."
-msgstr ""
+msgstr "Benutzer und Rollen verwalten"
 
 #: templates/core/system/overview.html:1
 msgid "Review system activity."
-msgstr ""
+msgstr "Systemaktivitäten prüfen"
 
 #: templates/core/system/overview.html:1
 msgid "Review translation suggestions."
@@ -295,16 +295,16 @@ msgstr "Übersetzungsvorschläge prüfen."
 
 #: templates/core/system/overview.html:1
 msgid "Read the framework documentation."
-msgstr ""
+msgstr "Dokumentation des Framework lesen"
 
 #: templates/core/translations/list.html:2
 #: templates/core/translations/list.html:3
 msgid "Translation review"
-msgstr ""
+msgstr "Übersetzung prüfen"
 
 #: templates/core/translations/list.html:3
 msgid "Context"
-msgstr ""
+msgstr "Kontext"
 
 #: templates/core/translations/list.html:3 templates/core/users/list.html:3
 #: templates/products/detail.html:3
@@ -313,15 +313,15 @@ msgstr ""
 
 #: templates/core/translations/list.html:3
 msgid "Review"
-msgstr ""
+msgstr "Prüfen"
 
 #: templates/core/translations/list.html:3
 msgid "No translation suggestions found."
-msgstr ""
+msgstr "Keine Übersetzungsvorschläge gefunden"
 
 #: templates/core/translations/review.html:2
 msgid "Review translation"
-msgstr ""
+msgstr "Übersetzung prüfen"
 
 #: templates/core/translations/review.html:2
 msgid "Original"
@@ -329,187 +329,187 @@ msgstr ""
 
 #: templates/core/translations/review.html:2
 msgid "AI suggestion"
-msgstr ""
+msgstr "KI-Vorschlag"
 
 #: templates/core/translations/review.html:2
 msgid "Approve"
-msgstr ""
+msgstr "Bestätigen"
 
 #: templates/core/translations/review.html:2
 msgid "Reject"
-msgstr ""
+msgstr "Ablehnen"
 
 #: templates/core/translations/suggest.html:2
 msgid "Submit translation suggestion"
-msgstr ""
+msgstr "Übersetzungsvorschlag einreichen"
 
 #: templates/core/translations/suggest.html:2
 msgid "Save suggestion"
-msgstr ""
+msgstr "Vorschlag speichern"
 
 #: templates/core/users/form.html:2 templates/core/users/form.html:3
 msgid "Edit user"
-msgstr ""
+msgstr "Benutzer bearbeiten"
 
 #: templates/core/users/form.html:3 templates/core/users/list.html:3
 msgid "New user"
-msgstr ""
+msgstr "Neuer Benutzer"
 
 #: templates/core/users/list.html:3
 msgid "Username"
-msgstr ""
+msgstr "Benutzername"
 
 #: templates/core/users/list.html:3 templates/customers/detail.html:3
 #: templates/customers/list.html:3
 msgid "Email"
-msgstr ""
+msgstr "E-Mail"
 
 #: templates/core/users/list.html:3
 msgid "Roles"
-msgstr ""
+msgstr "Rollen"
 
 #: templates/core/users/list.html:3 templates/products/detail.html:3
 msgid "Active"
-msgstr ""
+msgstr "Aktiv"
 
 #: templates/core/users/list.html:3 templates/products/detail.html:3
 msgid "Inactive"
-msgstr ""
+msgstr "Inaktiv"
 
 #: templates/customers/delete.html:1 templates/customers/detail.html:3
 msgid "Delete customer"
-msgstr ""
+msgstr "Kunde löschen"
 
 #: templates/customers/delete.html:1 templates/customers/detail.html:3
 #: templates/products/delete.html:1 templates/products/detail.html:3
 #, python-format
 msgid "Do you really want to delete “%(name)s”?"
-msgstr ""
+msgstr "Möchtest Du wirklich löschen  ^`^|%(name)s ^`^}?"
 
 #: templates/customers/delete.html:1 templates/customers/detail.html:3
 #: templates/products/delete.html:1 templates/products/detail.html:3
 msgid "Delete permanently"
-msgstr ""
+msgstr "Permanent löschen"
 
 #: templates/customers/delete.html:1 templates/customers/detail.html:3
 #: templates/customers/form.html:3 templates/products/delete.html:1
 #: templates/products/detail.html:3 templates/products/form.html:3
 msgid "Cancel"
-msgstr ""
+msgstr "Abbrechen"
 
 #: templates/customers/detail.html:3 templates/products/detail.html:3
 msgid "Delete"
-msgstr ""
+msgstr "Löschen"
 
 #: templates/customers/detail.html:3 templates/customers/list.html:3
 msgid "Contact"
-msgstr ""
+msgstr "Kontakt"
 
 #: templates/customers/detail.html:3 templates/customers/list.html:3
 msgid "Phone"
-msgstr ""
+msgstr "Telefon"
 
 #: templates/customers/detail.html:3
 msgid "Notes"
-msgstr ""
+msgstr "Notizen"
 
 #: templates/customers/form.html:2 templates/customers/form.html:3
 msgid "Edit customer"
-msgstr ""
+msgstr "Kunde bearbeiten"
 
 #: templates/customers/form.html:2 templates/customers/form.html:3
 #: templates/customers/list.html:3
 msgid "New customer"
-msgstr ""
+msgstr "Neuer Kunde"
 
 #: templates/customers/list.html:3
 msgid "Search customers"
-msgstr ""
+msgstr "Kunden durchsuchen"
 
 #: templates/customers/list.html:3 templates/products/list.html:3
 msgid "Search"
-msgstr ""
+msgstr "Suchen"
 
 #: templates/customers/list.html:3
 msgid "Company"
-msgstr ""
+msgstr "Firma"
 
 #: templates/customers/list.html:3
 msgid "No customers found."
-msgstr ""
+msgstr "Keine Kunden gefunden"
 
 #: templates/products/delete.html:1 templates/products/detail.html:3
 msgid "Delete product"
-msgstr ""
+msgstr "Artikel löschen"
 
 #: templates/products/detail.html:3 templates/products/list.html:3
 msgid "SKU"
-msgstr ""
+msgstr "Artikelnummer"
 
 #: templates/products/detail.html:3
 msgid "Product type"
-msgstr ""
+msgstr "Artikeltyp"
 
 #: templates/products/detail.html:3
 msgid "Category"
-msgstr ""
+msgstr "Kategorie"
 
 #: templates/products/detail.html:3 templates/products/list.html:3
 msgid "Price"
-msgstr ""
+msgstr "Preis"
 
 #: templates/products/detail.html:3 templates/products/list.html:3
 msgid "Stock"
-msgstr ""
+msgstr "Lager"
 
 #: templates/products/detail.html:3
 msgid "Minimum stock"
-msgstr ""
+msgstr "Mindestbestand"
 
 #: templates/products/detail.html:3
 msgid "Tax rate"
-msgstr ""
+msgstr "Steuersatz"
 
 #: templates/products/form.html:2 templates/products/form.html:3
 msgid "Edit product"
-msgstr ""
+msgstr "Artikel bearbeiten"
 
 #: templates/products/form.html:2 templates/products/form.html:3
 #: templates/products/list.html:3
 msgid "New product"
-msgstr ""
+msgstr "Artikel Neu"
 
 #: templates/products/list.html:3
 msgid "Search products"
-msgstr ""
+msgstr "Artikel durchsuchen"
 
 #: templates/products/list.html:3
 msgid "Name"
-msgstr ""
+msgstr "Bezeichnung"
 
 #: templates/products/list.html:3
 msgid "No products found."
-msgstr ""
+msgstr "Keine Artikel gefunden."
 
 #: templates/registration/login.html:3
 msgid "Forgot your password?"
-msgstr ""
+msgstr "Passwort vergessen?"
 
 #: templates/registration/password_reset_complete.html:1
 msgid "Password updated"
-msgstr ""
+msgstr "Passwort wurde aktualisiert"
 
 #: templates/registration/password_reset_confirm.html:1
 msgid "Choose a new password"
-msgstr ""
+msgstr "Wähle ein neues Passwort"
 
 #: templates/registration/password_reset_confirm.html:1
 msgid "Set new password"
-msgstr ""
+msgstr "Neues Passwort setzen"
 
 #: templates/registration/password_reset_done.html:1
 msgid "Check your email"
-msgstr ""
+msgstr "Prüfe Deine E-Mail"
 
 #: templates/registration/password_reset_done.html:1
 msgid ""
@@ -518,20 +518,25 @@ msgstr ""
 
 #: templates/registration/password_reset_email.txt:1
 msgid "Use the following link to reset your ERP password:"
-msgstr ""
+msgstr "Benutze folgenden Link um Dein ERP-Passwort zurückzusetzen"
 
 #: templates/registration/password_reset_form.html:1
 msgid "Reset your password"
-msgstr ""
+msgstr "Passwort zurücksetzen"
 
 #: templates/registration/password_reset_form.html:1
 msgid "Enter your email address and we will send reset instructions."
 msgstr ""
+"Trage Deine E-Mail-Adresse ein und wir werden Dir Anweisungen zum "
+"Zurücksetzen senden."
 
 #: templates/registration/password_reset_form.html:1
 msgid "Send instructions"
-msgstr ""
+msgstr "Anweisungen senden"
 
 msgctxt "ui.h2.translations"
 msgid "Translations"
 msgstr "Übersetzungen"
+
+msgid "New suggestion"
+msgstr "Neue Vorschläge"
