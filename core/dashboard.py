@@ -31,6 +31,7 @@ class DashboardStatus:
     target_url: str = ""
     messages: tuple[DashboardMessage, ...] = ()
     priority: int = 0
+    source_text: str = ""
 
     @property
     def effective_messages(self):
@@ -109,13 +110,14 @@ def get_translation_review_status(user):
     oldest = pending.order_by("created_at").first()
     age_hours = (timezone.now() - oldest.created_at).total_seconds() / 3600
     target = reverse("translation-list")
-    message = ngettext(
+    source_text = ngettext(
         "%(count)s translation suggestion awaiting review.",
         "%(count)s translation suggestions awaiting review.",
         count,
-    ) % {"count": count}
+    )
+    message = source_text % {"count": count}
     if age_hours >= 48:
-        return DashboardStatus(DashboardSeverity.ERROR, _("Review overdue"), message, count, target, priority=3)
+        return DashboardStatus(DashboardSeverity.ERROR, _("Review overdue"), message, count, target, priority=3, source_text=source_text)
     if age_hours >= 24:
-        return DashboardStatus(DashboardSeverity.WARNING, _("Review due"), message, count, target, priority=2)
-    return DashboardStatus(DashboardSeverity.INFO, _("New suggestion"), message, count, target, priority=1)
+        return DashboardStatus(DashboardSeverity.WARNING, _("Review due"), message, count, target, priority=2, source_text=source_text)
+    return DashboardStatus(DashboardSeverity.INFO, _("New suggestion"), message, count, target, priority=1, source_text=source_text)
