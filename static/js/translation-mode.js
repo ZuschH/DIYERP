@@ -8,7 +8,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("DOMContentLoaded", () => {
     const cards = [...document.querySelectorAll(".status-frame")];
     if (!cards.length) return;
-    const heading = [...document.querySelectorAll("h1, h2")].find((item) => item.textContent.trim() === "Modules");
+    const heading = document.querySelector('[data-i18n-source="Modules"]');
     if (!heading) return;
     const button = document.createElement("button");
     button.type = "button";

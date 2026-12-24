@@ -44,3 +44,16 @@ class Product(models.Model):
             return "warning"
         return ""
 
+    @staticmethod
+    def format_quantity(value):
+        text = format(value, "f").rstrip("0").rstrip(".")
+        return text or "0"
+
+    @property
+    def formatted_stock_quantity(self):
+        return self.format_quantity(self.stock_quantity)
+
+    @property
+    def formatted_minimum_stock(self):
+        return self.format_quantity(self.minimum_stock)
+

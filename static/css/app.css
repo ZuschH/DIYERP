@@ -17,6 +17,7 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .theme-dark .alert-warning { --bs-alert-bg:#443817; --bs-alert-color:#ffe8a3; --bs-alert-border-color:#a37a1c; }
 .theme-dark .alert-danger { --bs-alert-bg:#491d2a; --bs-alert-color:#ffc1ca; --bs-alert-border-color:#a83c51; }
 .theme-dark .status-frame-error { box-shadow:0 0 0 1px rgba(255,87,111,.5),0 0 22px rgba(255,87,111,.18); }
+@keyframes erp-status-blink { 0%,100% { opacity:1 } 50% { opacity:.55 } }
 .theme-dark .status-frame.border-danger { animation:erp-status-blink 1.4s ease-in-out infinite; box-shadow:0 0 0 1px rgba(255,87,111,.5),0 0 22px rgba(255,87,111,.18); }
 @media (prefers-reduced-motion:reduce){.theme-dark .status-frame.border-danger{animation:none}}
 .theme-dark .status-frame.border-danger .badge.text-bg-light { background-color:#a83c51!important; color:#ffc1ca!important; }
