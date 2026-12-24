@@ -195,6 +195,19 @@ def translation_review(request, pk):
 
 
 @login_required
+def translation_delete(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    if request.method != "POST":
+        return redirect("translation-list")
+    suggestion = get_object_or_404(TranslationSuggestion, pk=pk)
+    label = suggestion.context_key or suggestion.target_language
+    record(request.user, "delete", suggestion, f"Translation suggestion deleted: {label}")
+    suggestion.delete()
+    return redirect("translation-list")
+
+
+@login_required
 @permission_required("core.add_translationsuggestion", raise_exception=True)
 def translation_suggest(request):
     initial = {
