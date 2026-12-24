@@ -11,6 +11,14 @@ fi
 
 cd "${APP_DIR}"
 
+if [[ -n "$(sudo -u "${APP_USER}" git status --porcelain)" ]]; then
+    echo "Deployment aborted: local changes exist in ${APP_DIR}." >&2
+    echo "Review them with:" >&2
+    echo "  sudo -u ${APP_USER} git -C ${APP_DIR} status --short" >&2
+    echo "Commit, stash, or restore them before deploying." >&2
+    exit 1
+fi
+
 echo "Updating source from GitHub..."
 sudo -u "${APP_USER}" git pull --rebase origin main
 
