@@ -1,7 +1,5 @@
 from pathlib import Path
 from django.conf import settings
-from django.core.management import call_command
-from django.core.management.base import CommandError
 
 LANGUAGE_DIRS = {"zh-hans": "zh_Hans", "zh-hant": "zh_Hant"}
 
@@ -22,11 +20,6 @@ def write_translation(source_language, target_language, source_text, translated_
     else:
         entry.msgstr = translated_text
     catalog.save(str(path))
-    try:
-        call_command("compilemessages", verbosity=0)
-    except CommandError as error:
-        if "Can't find msgfmt" not in str(error):
-            raise
     trigger = Path(settings.BASE_DIR) / "var" / "translation-reload.trigger"
     trigger.parent.mkdir(parents=True, exist_ok=True)
     trigger.touch()

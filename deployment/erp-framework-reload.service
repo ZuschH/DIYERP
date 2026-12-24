@@ -3,4 +3,5 @@ Description=Reload ERP Framework after translation catalog changes
 
 [Service]
 Type=oneshot
-ExecStart=/bin/systemctl reload erp-framework.service
+ExecStart=/bin/runuser -u erp -- /opt/erp-framework/.venv/bin/python /opt/erp-framework/manage.py compilemessages
+ExecStartPost=/bin/systemctl reload erp-framework.service
