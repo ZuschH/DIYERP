@@ -76,10 +76,11 @@ def combine_statuses(statuses):
         return OK_STATUS
     highest = max(statuses, key=lambda status: status.severity)
     messages = tuple(message for status in statuses for message in status.effective_messages)
+    combined_message = " ".join(status.message for status in statuses if status.message)
     return DashboardStatus(
         highest.severity,
         highest.title,
-        highest.message,
+        combined_message,
         sum(status.pending_count for status in statuses),
         highest.target_url,
         priority=max(status.priority for status in statuses),
