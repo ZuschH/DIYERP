@@ -9,6 +9,7 @@ from django.http import JsonResponse, HttpResponseRedirect
 from django.db import connection
 from django.utils import timezone
 from django.utils import translation
+from django.utils.translation import gettext as _
 from django.conf import settings
 from .forms import LanguagePreferenceForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
 from .models import AuditLog, TranslationSuggestion, User
@@ -77,7 +78,7 @@ def _documentation_files():
 
 @login_required
 def documentation_list(request):
-    documents = [{"name": path.stem.lower(), "title": path.stem.replace("_", " ").replace("-", " ").title()} for path in _documentation_files()]
+    documents = [{"name": path.stem.lower(), "title": _(path.stem.replace("_", " ").replace("-", " ").title())} for path in _documentation_files()]
     return render(request, "core/system/documentation_list.html", {"documents": documents})
 
 
@@ -87,7 +88,8 @@ def documentation_detail(request, name):
     if document is None:
         from django.http import Http404
         raise Http404
-    return render(request, "core/system/documentation_detail.html", {"document_title": document.stem.replace("_", " ").replace("-", " ").title(), "document_html": _render_markdown(document.read_text(encoding="utf-8"))})
+    document_title = document.stem.replace("_", " ").replace("-", " ").title()
+    return render(request, "core/system/documentation_detail.html", {"document_title": _(document_title), "document_html": _render_markdown(document.read_text(encoding="utf-8"))})
 
 
 @login_required

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 07:59+0100\n"
+"POT-Creation-Date: 2026-12-24 21:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: .\core\context_processors.py:15 .\core\context_processors.py:55
-#: .\templates\base.html:2 .\templates\core\dashboard.html:1
+#: .\templates\base.html:1 .\templates\core\dashboard.html:1
 msgid "Dashboard"
 msgstr "Übersicht"
 
@@ -55,7 +55,7 @@ msgstr ""
 msgid "Translations"
 msgstr "Übersetzungen"
 
-#: .\core\context_processors.py:39 .\templates\core\translations\list.html:1
+#: .\core\context_processors.py:39 .\templates\core\translations\list.html:3
 msgid "Suggestion"
 msgstr "Vorschlag"
 
@@ -85,57 +85,57 @@ msgstr "Fertg"
 msgid "Sign in"
 msgstr "Anmelden"
 
-#: .\core\context_processors.py:39 .\templates\base.html:2
+#: .\core\context_processors.py:39 .\templates\base.html:1
 msgid "Log out"
 msgstr "Abmelden"
 
-#: .\core\dashboard.py:64
+#: .\core\dashboard.py:65
 msgid "Overdue"
 msgstr ""
 
-#: .\core\dashboard.py:64
+#: .\core\dashboard.py:65
 #, python-format
 msgid "%(title)s has been overdue for %(days)s day(s)."
 msgstr ""
 
-#: .\core\dashboard.py:66
+#: .\core\dashboard.py:67
 #, python-format
 msgid "%(title)s is due today."
 msgstr ""
 
-#: .\core\dashboard.py:67
+#: .\core\dashboard.py:68
 msgid "Due today"
 msgstr ""
 
-#: .\core\dashboard.py:68
+#: .\core\dashboard.py:69
 #, python-format
 msgid "%(title)s is upcoming."
 msgstr ""
 
-#: .\core\dashboard.py:69
+#: .\core\dashboard.py:70
 msgid "Upcoming"
 msgstr ""
 
-#: ./core/dashboard.py:113
+#: .\core\dashboard.py:114
 #, python-format
 msgid "%(count)s translation suggestion awaiting review."
 msgid_plural "%(count)s translation suggestions awaiting review."
 msgstr[0] "%(count)s Übersetzungsvorschlag wartet auf Prüfung."
 msgstr[1] "%(count)s Übersetzungsvorschläge warten auf Prüfung."
 
-#: .\core\dashboard.py:118
+#: .\core\dashboard.py:120
 #, fuzzy
 #| msgid "Review required"
 msgid "Review overdue"
 msgstr "Prüfung ausstehend"
 
-#: .\core\dashboard.py:120
+#: .\core\dashboard.py:122
 #, fuzzy
 #| msgid "Review"
 msgid "Review due"
 msgstr "Prüfen"
 
-#: .\core\dashboard.py:121
+#: .\core\dashboard.py:123
 msgid "New suggestion"
 msgstr "Neuer Vorschlag"
 
@@ -197,35 +197,36 @@ msgstr "Seite nicht gefunden"
 msgid "The requested page does not exist or has been moved."
 msgstr "Die angeforderte Seite existiert nicht oder wurde verschoben"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1
 msgid "Translation mode"
 msgstr "Übersetzungsmodus"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1
 msgid "Current location"
 msgstr "Aktueller Ort"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1
 msgid "Translation context"
 msgstr "Übersetzungskontext"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1
 msgid "Key"
 msgstr "Schlüssel"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1 .\templates\core\translations\suggest.html:2
 msgid "Source language"
 msgstr "Quellsprache"
 
-#: .\templates\base.html:2 .\templates\core\translations\list.html:1
+#: .\templates\base.html:1 .\templates\core\translations\list.html:3
+#: .\templates\core\translations\suggest.html:2
 msgid "Target language"
 msgstr "Zielsprache"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1
 msgid "Current text"
 msgstr "Aktueller Text"
 
-#: .\templates\base.html:2
+#: .\templates\base.html:1
 msgid "Edit suggestion"
 msgstr "Vorschlag bearbeiten"
 
@@ -274,6 +275,7 @@ msgid "Object"
 msgstr "Objekt"
 
 #: .\templates\core\audit\list.html:3 .\templates\products\detail.html:3
+#: .\templates\products\form.html:3
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -314,6 +316,12 @@ msgid "Show all pending statuses"
 msgstr "Zeige alle ausstehenden Stati"
 
 #: .\templates\core\profile.html:3 .\templates\core\users\form.html:3
+#, fuzzy
+#| msgid "Source language"
+msgid "Preferred language"
+msgstr "Quellsprache"
+
+#: .\templates\core\profile.html:3 .\templates\core\users\form.html:3
 #: .\templates\customers\form.html:3 .\templates\products\form.html:3
 msgid "Save"
 msgstr "Speichern"
@@ -347,36 +355,66 @@ msgstr "Übersetzungsvorschläge prüfen."
 msgid "Read the framework documentation."
 msgstr "Dokumentation des Framework lesen"
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:2
+#: .\templates\core\translations\list.html:3
 msgid "Translation review"
 msgstr "Übersetzung prüfen"
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:3
 #, fuzzy
 #| msgid "Show all pending statuses"
 msgid "Show pending only"
 msgstr "Zeige alle ausstehenden Stati"
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:3
 #, fuzzy
 #| msgid "Show all pending statuses"
 msgid "Show all entries"
 msgstr "Zeige alle ausstehenden Stati"
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:3
 msgid "Context"
 msgstr "Kontext"
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:3
+msgid "Submitted by"
+msgstr ""
+
+#: .\templates\core\translations\list.html:3
+msgid "Submitted at"
+msgstr ""
+
+#: .\templates\core\translations\list.html:3
 #: .\templates\core\users\list.html:3 .\templates\products\detail.html:3
 msgid "Status"
 msgstr ""
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:3
 msgid "Review"
 msgstr "Prüfen"
 
-#: .\templates\core\translations\list.html:1
+#: .\templates\core\translations\list.html:3
+#, fuzzy
+#| msgid "Delete permanently"
+msgid "Delete this entry?"
+msgstr "Permanent löschen"
+
+#: .\templates\core\translations\list.html:3
+#: .\templates\customers\detail.html:3 .\templates\products\detail.html:3
+msgid "Delete"
+msgstr "Löschen"
+
+#: .\templates\core\translations\list.html:3
+#, fuzzy
+#| msgid "Review translation suggestions."
+msgid "Reset this translation to English?"
+msgstr "Übersetzungsvorschläge prüfen."
+
+#: .\templates\core\translations\list.html:3
+msgid "Reset"
+msgstr ""
+
+#: .\templates\core\translations\list.html:3
 msgid "No translation suggestions found."
 msgstr "Keine Übersetzungsvorschläge gefunden"
 
@@ -405,6 +443,30 @@ msgid "Submit translation suggestion"
 msgstr "Übersetzungsvorschlag einreichen"
 
 #: .\templates\core\translations\suggest.html:2
+#, fuzzy
+#| msgid "Current text"
+msgid "Source text"
+msgstr "Aktueller Text"
+
+#: .\templates\core\translations\suggest.html:2
+#, fuzzy
+#| msgid "Review translation"
+msgid "Suggested translation"
+msgstr "Übersetzung prüfen"
+
+#: .\templates\core\translations\suggest.html:2
+#, fuzzy
+#| msgid "Translation context"
+msgid "Technical context"
+msgstr "Übersetzungskontext"
+
+#: .\templates\core\translations\suggest.html:2
+#, fuzzy
+#| msgid "Context"
+msgid "Context key"
+msgstr "Kontext"
+
+#: .\templates\core\translations\suggest.html:2
 msgid "Save suggestion"
 msgstr "Vorschlag speichern"
 
@@ -412,26 +474,50 @@ msgstr "Vorschlag speichern"
 msgid "Edit user"
 msgstr "Benutzer bearbeiten"
 
-#: .\templates\core\users\form.html:3 .\templates\core\users\list.html:3
+#: .\templates\core\users\form.html:2 .\templates\core\users\form.html:3
+#: .\templates\core\users\list.html:3
 msgid "New user"
 msgstr "Neuer Benutzer"
 
-#: .\templates\core\users\list.html:3
+#: .\templates\core\users\form.html:3 .\templates\core\users\list.html:3
 msgid "Username"
 msgstr "Benutzername"
 
+#: .\templates\core\users\form.html:3
+msgid "First name"
+msgstr ""
+
+#: .\templates\core\users\form.html:3
+msgid "Last name"
+msgstr ""
+
+#: .\templates\core\users\form.html:3
+msgid "Email address"
+msgstr ""
+
+#: .\templates\core\users\form.html:3
+msgid "Groups"
+msgstr ""
+
+#: .\templates\core\users\form.html:3 .\templates\core\users\list.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
+msgid "Active"
+msgstr "Aktiv"
+
+#: .\templates\core\users\form.html:3
+#, fuzzy
+#| msgid "Password reset"
+msgid "Password"
+msgstr "Passwort zurücksetzen"
+
 #: .\templates\core\users\list.html:3 .\templates\customers\detail.html:3
-#: .\templates\customers\list.html:3
+#: .\templates\customers\form.html:3 .\templates\customers\list.html:3
 msgid "Email"
 msgstr "E-Mail"
 
 #: .\templates\core\users\list.html:3
 msgid "Roles"
 msgstr "Rollen"
-
-#: .\templates\core\users\list.html:3 .\templates\products\detail.html:3
-msgid "Active"
-msgstr "Aktiv"
 
 #: .\templates\core\users\list.html:3 .\templates\products\detail.html:3
 msgid "Inactive"
@@ -458,19 +544,17 @@ msgstr "Permanent löschen"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: .\templates\customers\detail.html:3 .\templates\products\detail.html:3
-msgid "Delete"
-msgstr "Löschen"
-
-#: .\templates\customers\detail.html:3 .\templates\customers\list.html:3
+#: .\templates\customers\detail.html:3 .\templates\customers\form.html:3
+#: .\templates\customers\list.html:3
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\templates\customers\detail.html:3 .\templates\customers\list.html:3
+#: .\templates\customers\detail.html:3 .\templates\customers\form.html:3
+#: .\templates\customers\list.html:3
 msgid "Phone"
 msgstr "Telefon"
 
-#: .\templates\customers\detail.html:3
+#: .\templates\customers\detail.html:3 .\templates\customers\form.html:3
 msgid "Notes"
 msgstr "Notizen"
 
@@ -482,6 +566,12 @@ msgstr "Kunde bearbeiten"
 #: .\templates\customers\list.html:3
 msgid "New customer"
 msgstr "Neuer Kunde"
+
+#: .\templates\customers\form.html:3
+#, fuzzy
+#| msgid "Company"
+msgid "Company name"
+msgstr "Firma"
 
 #: .\templates\customers\list.html:3
 msgid "Search customers"
@@ -503,27 +593,30 @@ msgstr "Keine Kunden gefunden"
 msgid "Delete product"
 msgstr "Artikel löschen"
 
-#: .\templates\products\detail.html:3 .\templates\products\list.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
+#: .\templates\products\list.html:3
 msgid "SKU"
 msgstr "Artikelnummer"
 
-#: .\templates\products\detail.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
 msgid "Product type"
 msgstr "Artikeltyp"
 
-#: .\templates\products\detail.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
 msgid "Category"
 msgstr "Kategorie"
 
-#: .\templates\products\detail.html:3 .\templates\products\list.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
+#: .\templates\products\list.html:3
 msgid "Price"
 msgstr "Preis"
 
-#: .\templates\products\detail.html:3 .\templates\products\list.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
+#: .\templates\products\list.html:3
 msgid "Stock"
 msgstr "Lager"
 
-#: .\templates\products\detail.html:3
+#: .\templates\products\detail.html:3 .\templates\products\form.html:3
 msgid "Minimum stock"
 msgstr "Mindestbestand"
 
@@ -540,13 +633,23 @@ msgstr "Artikel bearbeiten"
 msgid "New product"
 msgstr "Artikel Neu"
 
+#: .\templates\products\form.html:3 .\templates\products\list.html:3
+msgid "Name"
+msgstr "Bezeichnung"
+
+#: .\templates\products\form.html:3
+msgid "Unit"
+msgstr ""
+
+#: .\templates\products\form.html:3
+#, fuzzy, python-format
+#| msgid "Tax rate"
+msgid "Tax rate (%%)"
+msgstr "Steuersatz"
+
 #: .\templates\products\list.html:3
 msgid "Search products"
 msgstr "Artikel durchsuchen"
-
-#: .\templates\products\list.html:3
-msgid "Name"
-msgstr "Bezeichnung"
 
 #: .\templates\products\list.html:3
 msgid "No products found."
@@ -595,8 +698,8 @@ msgstr ""
 msgid "Send instructions"
 msgstr "Anweisungen senden"
 
-msgid "%(count)s translation suggestions awaiting review."
-msgstr "%(count)s Übersetzungsvorschlag erwartet Prüfung."
+#~ msgid "%(count)s translation suggestions awaiting review."
+#~ msgstr "%(count)s Übersetzungsvorschlag erwartet Prüfung."
 
 #~ msgctxt "ui.h2.translations"
 #~ msgid "Translations"
