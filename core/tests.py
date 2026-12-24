@@ -55,11 +55,12 @@ class UserManagementTests(TestCase):
 
 class DocumentationRenderingTests(TestCase):
     def test_markdown_text_is_translation_mode_aware(self):
-        html = _render_markdown("# Architecture\n\nRead the framework.\n\n```python\nprint('Architecture')\n```")
+        html = _render_markdown("# Architecture\n\nRead `module.py`.\n\n```python\nprint('Architecture')\n```")
 
         self.assertIn('data-i18n-key="ui.doc.h1.architecture"', html)
         self.assertIn('data-i18n-source="Architecture"', html)
-        self.assertIn('data-i18n-key="ui.doc.p.read-the-framework"', html)
+        self.assertIn('data-i18n-key="ui.doc.p.read-module-py"', html)
+        self.assertIn("Read `module.py`.", html)
         self.assertNotIn("data-i18n-source=\"print('Architecture')\"", html)
 
 

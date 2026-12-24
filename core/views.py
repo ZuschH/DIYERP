@@ -109,6 +109,13 @@ def _render_markdown(source):
         source_text = text.strip()
         key = "ui.doc.{}.".format(tag) + re.sub(r"[^a-z0-9]+", "-", source_text.lower()).strip("-")[:100]
         rendered_text = _(source_text)
+        inline_code = re.findall(r"`([^`]+)`", source_text)
+        if inline_code:
+            rendered_text = re.sub(
+                r"`([^`]+)`",
+                lambda match, values=iter(inline_code): f"`{next(values, match.group(1))}`",
+                rendered_text,
+            )
         return (
             f'<{tag} data-i18n-key="{escape(key)}" '
             f'data-i18n-source="{escape(source_text)}">{escape(rendered_text)}</{tag}>'
