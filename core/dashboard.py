@@ -65,8 +65,8 @@ def status_for_due(task: DashboardTask, now=None) -> DashboardStatus:
     if task.due_at.date() == now.date():
         message = _("%(title)s is due today.") % {"title": task.title}
         return DashboardStatus(DashboardSeverity.WARNING, _("Due today"), message, 1, task.url, priority=1, messages=(DashboardMessage(message, task.url, DashboardSeverity.WARNING, 1, task.due_at),))
-        message = _("%(title)s is upcoming.") % {"title": task.title}
-        return DashboardStatus(DashboardSeverity.INFO, _("Upcoming"), message, 1, task.url, priority=0, messages=(DashboardMessage(message, task.url, DashboardSeverity.INFO, 0, task.due_at),))
+    message = _("%(title)s is upcoming.") % {"title": task.title}
+    return DashboardStatus(DashboardSeverity.INFO, _("Upcoming"), message, 1, task.url, priority=0, messages=(DashboardMessage(message, task.url, DashboardSeverity.INFO, 0, task.due_at),))
 
 
 def combine_statuses(statuses):

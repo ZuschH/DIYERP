@@ -65,9 +65,9 @@ msgstr "Vorschlag"
 msgid "Customers"
 msgstr "Kunden"
 
-#: .\core\context_processors.py:39 .\products\apps.py:8 .\products\models.py:34
-#: .\products\module.py:5 .\templates\products\list.html:2
-#: .\templates\products\list.html:3
+#: .\core\context_processors.py:39 .\products\apps.py:8
+#: .\products\models.py:34 .\products\module.py:5
+#: .\templates\products\list.html:2 .\templates\products\list.html:3
 msgid "Products"
 msgstr "Artikel"
 
@@ -368,8 +368,8 @@ msgstr "Zeige alle ausstehenden Stati"
 msgid "Context"
 msgstr "Kontext"
 
-#: .\templates\core\translations\list.html:1 .\templates\core\users\list.html:3
-#: .\templates\products\detail.html:3
+#: .\templates\core\translations\list.html:1
+#: .\templates\core\users\list.html:3 .\templates\products\detail.html:3
 msgid "Status"
 msgstr ""
 
