@@ -103,7 +103,7 @@ def documentation_short_detail(request, name):
 
 
 def _render_markdown(source):
-    output, in_code = [], False
+    output, in_code, in_list = [], False, False
 
     def translated_element(tag, text):
         source_text = text.strip()
@@ -123,12 +123,21 @@ def _render_markdown(source):
 
     for line in source.splitlines():
         if line.startswith("```"):
+            if in_list:
+                output.append("</ul>"); in_list = False
             output.append("</code></pre>" if in_code else "<pre><code>"); in_code = not in_code
         elif in_code: output.append(escape(line) + "\n")
-        elif line.startswith("# "): output.append(translated_element("h1", line[2:]))
-        elif line.startswith("## "): output.append(translated_element("h2", line[3:]))
-        elif line.startswith("- "): output.append(translated_element("li", line[2:]))
-        elif line.strip(): output.append(translated_element("p", line))
+        elif line.startswith("- "):
+            if not in_list:
+                output.append("<ul>"); in_list = True
+            output.append(translated_element("li", line[2:]))
+        elif line.startswith("# ") or line.startswith("## ") or line.strip():
+            if in_list:
+                output.append("</ul>"); in_list = False
+            if line.startswith("# "): output.append(translated_element("h1", line[2:]))
+            elif line.startswith("## "): output.append(translated_element("h2", line[3:]))
+            elif line.strip(): output.append(translated_element("p", line))
+    if in_list: output.append("</ul>")
     if in_code: output.append("</code></pre>")
     return "\n".join(output)
 
