@@ -15,7 +15,7 @@ from .models import AuditLog, TranslationSuggestion, User
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, status_css
 from .modules import get_registered_modules
-from .translation_catalogs import write_translation
+from .translation_catalogs import reset_translation, write_translation
 
 
 @login_required
@@ -204,6 +204,18 @@ def translation_delete(request, pk):
     label = suggestion.context_key or suggestion.target_language
     record(request.user, "delete", suggestion, f"Translation suggestion deleted: {label}")
     suggestion.delete()
+    return redirect("translation-list")
+
+
+@login_required
+def translation_reset(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    if request.method != "POST":
+        return redirect("translation-list")
+    suggestion = get_object_or_404(TranslationSuggestion, pk=pk, status="approved")
+    reset_translation(suggestion.source_language, suggestion.target_language, suggestion.source_text)
+    record(request.user, "update", suggestion, f"Translation reset to English: {suggestion.context_key or suggestion.target_language}")
     return redirect("translation-list")
 
 

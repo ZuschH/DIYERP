@@ -20,6 +20,7 @@ urlpatterns = [
     path("translations/", views.translation_list, name="translation-list"),
     path("translations/<int:pk>/", views.translation_review, name="translation-review"),
     path("translations/<int:pk>/delete/", views.translation_delete, name="translation-delete"),
+    path("translations/<int:pk>/reset/", views.translation_reset, name="translation-reset"),
     path("translations/suggestion/", views.translation_suggest, name="translation-suggest"),
     path("login/", auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
     path("password-reset/", auth_views.PasswordResetView.as_view(template_name="registration/password_reset_form.html", email_template_name="registration/password_reset_email.txt"), name="password_reset"),
