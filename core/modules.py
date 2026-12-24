@@ -15,6 +15,8 @@ class ModuleDefinition:
     url_prefix: str | None = None
     urlconf: str | None = None
     status_provider: object | None = None
+    source_label: str = ""
+    source_description: str = ""
 
 
 def get_registered_modules():
