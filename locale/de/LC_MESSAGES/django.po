@@ -116,13 +116,12 @@ msgstr ""
 msgid "Upcoming"
 msgstr ""
 
-#: .\core\dashboard.py:113
-#, fuzzy, python-format
-#| msgid "No translation suggestions found."
+#: ./core/dashboard.py:113
+#, python-format
 msgid "%(count)s translation suggestion awaiting review."
 msgid_plural "%(count)s translation suggestions awaiting review."
-msgstr[0] "Keine Übersetzungsvorschläge gefunden"
-msgstr[1] "Keine Übersetzungsvorschläge gefunden"
+msgstr[0] "%(count)s Übersetzungsvorschlag wartet auf Prüfung."
+msgstr[1] "%(count)s Übersetzungsvorschläge warten auf Prüfung."
 
 #: .\core\dashboard.py:118
 #, fuzzy
@@ -595,6 +594,9 @@ msgstr ""
 #: .\templates\registration\password_reset_form.html:1
 msgid "Send instructions"
 msgstr "Anweisungen senden"
+
+msgid "%(count)s translation suggestions awaiting review."
+msgstr "%(count)s Übersetzungsvorschlag erwartet Prüfung."
 
 #~ msgctxt "ui.h2.translations"
 #~ msgid "Translations"
