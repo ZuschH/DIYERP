@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from pathlib import Path
 from html import escape
 import re
+from types import SimpleNamespace
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseRedirect
 from django.db import connection
@@ -28,12 +29,33 @@ def dashboard(request):
         elif module.key == "core" and request.user.is_staff:
             visible_modules.append(module)
     module_cards = []
+    master_data_modules = []
     for module in visible_modules:
         status = module.status_provider(request.user) if module.status_provider else OK_STATUS
-        module_cards.append({"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3})
+        card = {"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3}
+        if module.key in {"core", "customers", "products"}:
+            master_data_modules.append(card)
+        else:
+            module_cards.append(card)
+    if master_data_modules:
+        master_status = combine_statuses([card["status"] for card in master_data_modules])
+        module_cards.insert(0, {"module": SimpleNamespace(label=_("Master data"), source_label="Master data", description=_("Core master data and system functions"), source_description="Core master data and system functions", url_name="master-data"), "status": master_status, "status_css": status_css(master_status), "animate": master_status.severity == 3})
     overall_status = combine_statuses([card["status"] for card in module_cards])
     overall_source = next((card["module"].label for card in module_cards if card["status"].severity == overall_status.severity and card["status"].message), "")
     return render(request, "core/dashboard.html", {"modules": module_cards, "overall_status": overall_status, "overall_source": overall_source})
+
+
+@login_required
+def master_data(request):
+    cards = []
+    for module in get_registered_modules():
+        if module.key not in {"core", "customers", "products"}:
+            continue
+        if module.permission and not request.user.has_perm(module.permission) and not (module.key == "core" and request.user.is_staff):
+            continue
+        status = module.status_provider(request.user) if module.status_provider else OK_STATUS
+        cards.append({"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3})
+    return render(request, "core/master_data.html", {"modules": cards})
 
 
 def health(request):

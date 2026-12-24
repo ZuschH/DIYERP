@@ -36,3 +36,11 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.sku} – {self.name}"
 
+    @property
+    def stock_status_css(self):
+        if self.product_type == self.ProductType.STOCK and self.stock_quantity == 0:
+            return "danger"
+        if self.product_type == self.ProductType.STOCK and self.stock_quantity < self.minimum_stock:
+            return "warning"
+        return ""
+

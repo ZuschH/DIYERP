@@ -4,3 +4,32 @@ document.addEventListener("click", (event) => {
         event.stopImmediatePropagation();
     }
 }, true);
+
+document.addEventListener("DOMContentLoaded", () => {
+    const cards = [...document.querySelectorAll(".status-frame")];
+    if (!cards.length) return;
+    const heading = [...document.querySelectorAll("h1, h2")].find((item) => item.textContent.trim() === "Modules");
+    if (!heading) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline-secondary btn-sm float-end";
+    button.textContent = "Compact view";
+    button.setAttribute("aria-pressed", localStorage.getItem("erp-dashboard-compact") === "1" ? "true" : "false");
+    heading.parentElement.insertBefore(button, heading);
+    const apply = (compact) => {
+        document.body.classList.toggle("dashboard-compact", compact);
+        button.setAttribute("aria-pressed", compact ? "true" : "false");
+        button.textContent = compact ? "Detailed view" : "Compact view";
+    };
+    cards.forEach((card) => {
+        const title = card.querySelector("h3")?.textContent.trim() || "";
+        const details = [...card.querySelectorAll("p")].map((item) => item.textContent.trim()).filter(Boolean);
+        card.setAttribute("title", [title, ...details].join(" — "));
+    });
+    apply(localStorage.getItem("erp-dashboard-compact") === "1");
+    button.addEventListener("click", () => {
+        const compact = !document.body.classList.contains("dashboard-compact");
+        localStorage.setItem("erp-dashboard-compact", compact ? "1" : "0");
+        apply(compact);
+    });
+});
