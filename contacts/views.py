@@ -3,6 +3,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from parties.models import Contact
 from .forms import ContactForm
+from core.audit import record
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
@@ -24,7 +25,9 @@ def contact_detail(request, pk):
 def contact_create(request):
     form = ContactForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        return redirect("contacts:detail", pk=form.save().pk)
+        contact = form.save()
+        record(request.user, "create", contact, f"Contact created: {contact}")
+        return redirect("contacts:detail", pk=contact.pk)
     return render(request, "contacts/form.html", {"form": form})
 
 @login_required
@@ -34,6 +37,7 @@ def contact_edit(request, pk):
     form = ContactForm(request.POST or None, instance=contact)
     if request.method == "POST" and form.is_valid():
         form.save()
+        record(request.user, "update", contact, f"Contact updated: {contact}")
         return redirect("contacts:detail", pk=contact.pk)
     return render(request, "contacts/form.html", {"form": form, "contact": contact})
 
@@ -42,6 +46,7 @@ def contact_edit(request, pk):
 def contact_delete(request, pk):
     contact = get_object_or_404(Contact, pk=pk)
     if request.method == "POST":
+        record(request.user, "delete", contact, f"Contact deleted: {contact}")
         contact.delete()
         return redirect("contacts:list")
     return render(request, "contacts/delete.html", {"contact": contact})

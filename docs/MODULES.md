@@ -38,6 +38,17 @@ search_definitions=(
 
 Search definitions must declare permission requirements. The framework applies permission filtering, result limits, module labels, and direct record URLs centrally.
 
+## Shared party foundation
+
+The `parties` app is the shared domain foundation for Contacts and Companies. It owns `Contact`, `Company`, `Address`, `Location`, and `CompanyContact` so that business AddOns do not duplicate people, organisations, or addresses.
+
+- `Contact` represents a natural person independently of a business role.
+- `Company` is an organisation container.
+- `Location` belongs to a Company and owns one international `Address`.
+- `CompanyContact` links a Contact to many Companies and may carry a role.
+- Customer and Supplier behaviour belongs in AddOns layered on top of these records.
+- A Company may have only one primary Contact and one headquarters Location.
+
 ## Required components
 
 - `apps.py` with its own `AppConfig`

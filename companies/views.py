@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from parties.models import Company
 from .forms import CompanyContactForm, CompanyForm, LocationForm
 from parties.models import Location
+from core.audit import record
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
@@ -25,7 +26,9 @@ def company_detail(request, pk):
 def company_create(request):
     form = CompanyForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        return redirect("companies:detail", pk=form.save().pk)
+        company = form.save()
+        record(request.user, "create", company, f"Company created: {company.name}")
+        return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/form.html", {"form": form})
 
 @login_required
@@ -35,6 +38,7 @@ def company_edit(request, pk):
     form = CompanyForm(request.POST or None, instance=company)
     if request.method == "POST" and form.is_valid():
         form.save()
+        record(request.user, "update", company, f"Company updated: {company.name}")
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/form.html", {"form": form, "company": company})
 
@@ -43,6 +47,7 @@ def company_edit(request, pk):
 def company_delete(request, pk):
     company = get_object_or_404(Company, pk=pk)
     if request.method == "POST":
+        record(request.user, "delete", company, f"Company deleted: {company.name}")
         company.delete()
         return redirect("companies:list")
     return render(request, "companies/delete.html", {"company": company})

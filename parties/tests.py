@@ -1,0 +1,33 @@
+from django.db import IntegrityError, transaction
+from django.test import TestCase
+from .models import Address, Company, CompanyContact, Contact, Location
+
+
+class PartyDomainTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(name="Example Group")
+        self.contact = Contact.objects.create(first_name="Ada", last_name="Lovelace")
+        self.address = Address.objects.create(
+            address_line1="1-2-3 Chiyoda",
+            locality="Tokyo",
+            postal_code="100-0001",
+            country_code="JP",
+        )
+
+    def test_location_supports_international_address_shape(self):
+        location = Location.objects.create(company=self.company, name="Tokyo", address=self.address)
+        self.assertIn("1-2-3 Chiyoda", str(location.address))
+        self.assertIn("JP", str(location.address))
+
+    def test_contact_can_be_linked_to_company_without_duplication(self):
+        link = CompanyContact.objects.create(company=self.company, contact=self.contact, role="Director")
+        self.assertEqual(self.contact.company_links.get(), link)
+        self.assertEqual(self.company.contact_links.get(), link)
+
+    def test_company_has_at_most_one_primary_contact(self):
+        first = CompanyContact.objects.create(company=self.company, contact=self.contact, is_primary=True)
+        second_contact = Contact.objects.create(first_name="Grace", last_name="Hopper")
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                CompanyContact.objects.create(company=self.company, contact=second_contact, is_primary=True)
+        self.assertTrue(first.is_primary)
