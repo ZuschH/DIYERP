@@ -12,6 +12,7 @@ document.addEventListener("click", (event) => {
         notice.textContent = document.documentElement.lang === "de" ? "Sammelmeldungen können nicht als einzelner Text übersetzt werden." : "Summary messages cannot be translated as a single text.";
         document.body.appendChild(notice);
         setTimeout(() => notice.remove(), 2600);
+        event.preventDefault();
         event.stopImmediatePropagation();
     }
 }, true);
