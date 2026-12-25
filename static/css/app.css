@@ -43,6 +43,7 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .global-search { width:220px; }
 .global-search-results { min-width:320px; max-height:420px; overflow:auto; }
 .search-result-module { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
+.translation-notice { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); z-index:3000; padding:.7rem 1rem; border:1px solid var(--erp-accent); border-radius:.35rem; background:var(--erp-surface); color:var(--erp-text); box-shadow:0 8px 24px rgba(0,0,0,.3); }
 .dashboard-card-dragging { opacity:.45; outline:2px dashed var(--erp-accent); }
 .dashboard-card-drop-target { outline:2px solid var(--erp-accent); outline-offset:4px; background:rgba(80,213,255,.1); }
 .status-frame { position:relative; }
