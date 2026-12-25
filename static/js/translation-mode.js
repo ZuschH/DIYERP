@@ -24,7 +24,9 @@ document.addEventListener("DOMContentLoaded", () => {
             timer = setTimeout(async () => {
                 const lang = document.documentElement.lang;
                 const endpoint = lang && lang !== "en-us" ? `/${lang}/search/` : "/search/";
-                const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, { headers: { "Accept": "application/json" } });
+                let response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
+                if (!response.ok && endpoint !== "/search/") response = await fetch(`/search/?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
+                if (!response.ok) throw new Error(`Search request failed: ${response.status}`);
                 const data = await response.json();
                 results.innerHTML = "";
                 if (!data.results.length) {
@@ -38,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 results.classList.add("show");
             }, 250);
         });
+        input.addEventListener("search", () => { if (!input.value) results.classList.remove("show"); });
         document.addEventListener("click", (event) => { if (!wrapper.contains(event.target)) results.classList.remove("show"); });
         document.addEventListener("keydown", (event) => {
             if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); input.focus(); input.select(); }
