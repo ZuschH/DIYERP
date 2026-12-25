@@ -11,6 +11,9 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .theme-dark form.card > .mb-3 .form-label { margin-bottom:0; }
 .theme-dark form.card > .mb-3 textarea { min-height:7rem; }
 @media (max-width:640px){.theme-dark form.card > .mb-3 { grid-template-columns:1fr; row-gap:.35rem; }.theme-dark form.card > .mb-3 .form-label { margin-bottom:.25rem; }}
+.theme-dark .card dl.row { display:grid; grid-template-columns:minmax(10rem, 14rem) minmax(0, 1fr); row-gap:.65rem; margin-left:0; margin-right:0; }
+.theme-dark .card dl.row dt,.theme-dark .card dl.row dd { margin:0; padding:0; width:auto; }
+@media (max-width:640px){.theme-dark .card dl.row { grid-template-columns:1fr; row-gap:.2rem; }.theme-dark .card dl.row dd { margin-bottom:.65rem; }}
 .theme-dark .btn-primary { background:linear-gradient(135deg,var(--erp-accent-strong),#24b8e8); border-color:var(--erp-accent); color:#06121e; font-weight:600; }
 .theme-dark a { color:var(--erp-accent); }
 .erp-breadcrumb { padding:.65rem 0 .45rem; border-bottom:1px solid rgba(43,64,91,.65); }
