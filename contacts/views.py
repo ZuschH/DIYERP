@@ -23,7 +23,7 @@ def contact_detail(request, pk):
 @login_required
 @permission_required("parties.add_contact", raise_exception=True)
 def contact_create(request):
-    form = ContactForm(request.POST or None)
+    form = ContactForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         contact = form.save()
         record(request.user, "create", contact, f"Contact created: {contact}")
@@ -34,7 +34,7 @@ def contact_create(request):
 @permission_required("parties.change_contact", raise_exception=True)
 def contact_edit(request, pk):
     contact = get_object_or_404(Contact, pk=pk)
-    form = ContactForm(request.POST or None, instance=contact)
+    form = ContactForm(request.POST or None, request.FILES or None, instance=contact)
     if request.method == "POST" and form.is_valid():
         form.save()
         record(request.user, "update", contact, f"Contact updated: {contact}")
