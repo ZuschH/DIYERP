@@ -22,8 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const query = input.value.trim();
             if (query.length < 2) { results.innerHTML = ""; results.classList.remove("show"); return; }
             timer = setTimeout(async () => {
-                const lang = document.documentElement.lang;
-                const endpoint = lang && lang !== "en-us" ? `/${lang}/search/` : "/search/";
+                const endpoint = "/search/";
                 let response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
                 if ((!response.ok || !response.headers.get("content-type")?.includes("application/json")) && endpoint !== "/search/") response = await fetch(`/search/?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
                 if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error(`Search request failed: ${response.status}`);
