@@ -4,7 +4,7 @@ from parties.models import Address, Company, Location
 class CompanyForm(forms.ModelForm):
     class Meta:
         model = Company
-        fields = ["name", "legal_name", "notes"]
+        fields = ["name", "notes"]
 
 class LocationForm(forms.ModelForm):
     address_line1 = forms.CharField(max_length=200, label="Address line 1", help_text="Primary address line; use the local format.", widget=forms.TextInput(attrs={"title": "Primary address line; use the local format."}))
@@ -24,7 +24,7 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["name", "is_headquarters", "latitude", "longitude"]
+        fields = ["name", "legal_name", "is_headquarters", "latitude", "longitude"]
 
     def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:

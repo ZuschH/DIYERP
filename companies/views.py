@@ -11,7 +11,7 @@ def company_list(request):
     query = request.GET.get("q", "").strip()
     companies = Company.objects.all()
     if query:
-        companies = companies.filter(Q(name__icontains=query) | Q(legal_name__icontains=query))
+        companies = companies.filter(Q(name__icontains=query) | Q(notes__icontains=query))
     return render(request, "companies/list.html", {"companies": companies, "query": query})
 
 @login_required

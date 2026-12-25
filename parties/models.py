@@ -39,7 +39,6 @@ class Address(models.Model):
 
 class Company(models.Model):
     name = models.CharField(_("Company name"), max_length=200, unique=True)
-    legal_name = models.CharField(_("Legal name"), max_length=200, blank=True)
     notes = models.TextField(_("Notes"), blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -53,6 +52,7 @@ class Company(models.Model):
 class Location(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="locations")
     name = models.CharField(_("Location name"), max_length=100)
+    legal_name = models.CharField(_("Legal name"), max_length=200, blank=True)
     address = models.OneToOneField(Address, on_delete=models.CASCADE, related_name="location")
     is_headquarters = models.BooleanField(_("Headquarters"), default=False)
     latitude = models.DecimalField(_("Latitude"), max_digits=9, decimal_places=6, null=True, blank=True, validators=[MinValueValidator(-90), MaxValueValidator(90)])
