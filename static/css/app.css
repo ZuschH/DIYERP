@@ -32,6 +32,7 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .theme-dark a { color:var(--erp-accent); }
 .entity-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
 .entity-thumbnail { width:4.5rem; height:4.5rem; object-fit:cover; border-radius:.5rem; border:1px solid var(--erp-border); }
+.entity-thumbnail-sm { width:2.5rem; height:2.5rem; vertical-align:middle; margin-right:.5rem; }
 .erp-breadcrumb { padding:.65rem 0 .45rem; border-bottom:1px solid rgba(43,64,91,.65); }
 .erp-breadcrumb .breadcrumb { --bs-breadcrumb-divider:'›'; font-size:.9rem; }
 .erp-breadcrumb .breadcrumb-item.active { color:var(--erp-muted); }
