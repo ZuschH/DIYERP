@@ -25,8 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const lang = document.documentElement.lang;
                 const endpoint = lang && lang !== "en-us" ? `/${lang}/search/` : "/search/";
                 let response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
-                if (!response.ok && endpoint !== "/search/") response = await fetch(`/search/?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
-                if (!response.ok) throw new Error(`Search request failed: ${response.status}`);
+                if ((!response.ok || !response.headers.get("content-type")?.includes("application/json")) && endpoint !== "/search/") response = await fetch(`/search/?q=${encodeURIComponent(query)}`, { credentials: "same-origin", headers: { "Accept": "application/json" } });
+                if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error(`Search request failed: ${response.status}`);
                 const data = await response.json();
                 results.innerHTML = "";
                 if (!data.results.length) {
