@@ -36,7 +36,7 @@ def _breadcrumbs(request):
     if parts and parts[0] in language_codes:
         prefix = f"/{parts.pop(0)}"
     module_segment = parts[0] if parts else ""
-    labels = {"users": _("Users"), "new": _("New"), "edit": _("Edit"), "profile": _("Profile"), "audit": _("Audit"), "translations": _("Translations"), "suggestion": _("Suggestion"), "customers": _("Customers"), "products": _("Products"), "password-reset": _("Password reset"), "done": _("Done"), "login": _("Sign in"), "logout": _("Log out")}
+    labels = {"master-data": _("Master data"), "users": _("Users"), "new": _("New"), "edit": _("Edit"), "profile": _("Profile"), "audit": _("Audit"), "translations": _("Translations"), "suggestion": _("Suggestion"), "customers": _("Customers"), "products": _("Products"), "password-reset": _("Password reset"), "done": _("Done"), "login": _("Sign in"), "logout": _("Log out")}
     detail_label = None
     match = getattr(request, "resolver_match", None)
     if match and match.kwargs.get("pk"):
@@ -54,6 +54,9 @@ def _breadcrumbs(request):
             detail_label = None
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
+    master_data_categories = system_categories | {"customers", "products"}
+    if parts and parts[0] in master_data_categories:
+        items.append({"label": _("Master data"), "url": f"{prefix}/master-data/"})
     if parts and parts[0] in system_categories:
         items.append({"label": _("System"), "url": f"{prefix}/system/"})
         if parts[0] == "system":

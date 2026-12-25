@@ -1,5 +1,10 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
+    const sourceElement = event.target.closest("h1,h2,h3,h4,h5,h6,p,dt,label,th,button,a,.alert,.badge");
+    if (sourceElement?.dataset.i18nSource && !sourceElement.dataset.i18nKey) {
+        const slug = sourceElement.dataset.i18nSource.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+        sourceElement.dataset.i18nKey = `ui.${sourceElement.tagName.toLowerCase()}.${slug}`;
+    }
     if (event.target.closest(".status-frame") && !event.target.closest("[data-i18n-source]")) {
         event.stopImmediatePropagation();
     }
