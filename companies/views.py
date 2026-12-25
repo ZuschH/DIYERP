@@ -22,6 +22,12 @@ def company_detail(request, pk):
     return render(request, "companies/detail.html", {"company": company})
 
 @login_required
+@permission_required("parties.view_location", raise_exception=True)
+def location_detail(request, pk):
+    location = get_object_or_404(Location.objects.select_related("company", "address"), pk=pk)
+    return render(request, "companies/location_detail.html", {"location": location})
+
+@login_required
 @permission_required("parties.add_company", raise_exception=True)
 def company_create(request):
     form = CompanyForm(request.POST or None)
@@ -61,6 +67,7 @@ def location_create(request, company_pk):
         location = form.save(commit=False)
         location.company = company
         location.save()
+        record(request.user, "create", location, f"Location created: {location.name} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/location_form.html", {"form": form, "company": company})
 
@@ -72,6 +79,7 @@ def location_edit(request, company_pk, pk):
     form = LocationForm(request.POST or None, instance=location)
     if request.method == "POST" and form.is_valid():
         form.save()
+        record(request.user, "update", location, f"Location updated: {location.name} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/location_form.html", {"form": form, "company": company, "location": location})
 
@@ -81,6 +89,7 @@ def location_delete(request, company_pk, pk):
     company = get_object_or_404(Company, pk=company_pk)
     location = get_object_or_404(Location, pk=pk, company=company)
     if request.method == "POST":
+        record(request.user, "delete", location, f"Location deleted: {location.name} @ {company.name}")
         location.delete()
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/location_delete.html", {"company": company, "location": location})
@@ -96,6 +105,7 @@ def contact_link_create(request, company_pk):
         if link.is_primary:
             company.contact_links.filter(is_primary=True).update(is_primary=False)
         link.save()
+        record(request.user, "create", link, f"Contact linked: {link.contact} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/contact_link_form.html", {"form": form, "company": company})
 
@@ -105,6 +115,7 @@ def contact_link_delete(request, company_pk, pk):
     company = get_object_or_404(Company, pk=company_pk)
     link = get_object_or_404(company.contact_links, pk=pk)
     if request.method == "POST":
+        record(request.user, "delete", link, f"Contact unlinked: {link.contact} @ {company.name}")
         link.delete()
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/contact_link_delete.html", {"company": company, "link": link})
@@ -119,5 +130,6 @@ def contact_link_edit(request, company_pk, pk):
         if form.cleaned_data["is_primary"]:
             company.contact_links.exclude(pk=link.pk).filter(is_primary=True).update(is_primary=False)
         form.save()
+        record(request.user, "update", link, f"Company contact updated: {link.contact} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/contact_link_form.html", {"form": form, "company": company, "link": link})
