@@ -83,8 +83,9 @@ document.addEventListener("DOMContentLoaded", () => {
     cardEntries.forEach(({ wrapper, handle }) => {
         handle.addEventListener("dragstart", (event) => { dragged = wrapper; event.dataTransfer.effectAllowed = "move"; wrapper.classList.add("dashboard-card-dragging"); });
         handle.addEventListener("dragend", () => { wrapper.classList.remove("dashboard-card-dragging"); dragged = null; });
-        wrapper.addEventListener("dragover", (event) => { event.preventDefault(); });
-        wrapper.addEventListener("drop", (event) => { event.preventDefault(); if (!dragged || dragged === wrapper) return; wrapper.parentElement.insertBefore(dragged, wrapper); localStorage.setItem(`erp-${pageKey}-order`, JSON.stringify([...wrapper.parentElement.querySelectorAll("[data-dashboard-card]")].map((item) => item.dataset.dashboardCard))); });
+        wrapper.addEventListener("dragover", (event) => { event.preventDefault(); if (dragged !== wrapper) wrapper.classList.add("dashboard-card-drop-target"); });
+        wrapper.addEventListener("dragleave", () => wrapper.classList.remove("dashboard-card-drop-target"));
+        wrapper.addEventListener("drop", (event) => { event.preventDefault(); wrapper.classList.remove("dashboard-card-drop-target"); if (!dragged || dragged === wrapper) return; wrapper.parentElement.insertBefore(dragged, wrapper); localStorage.setItem(`erp-${pageKey}-order`, JSON.stringify([...wrapper.parentElement.querySelectorAll("[data-dashboard-card]")].map((item) => item.dataset.dashboardCard))); });
     });
     const heading = document.querySelector('[data-i18n-source="Modules"], [data-i18n-source="Master data"]');
     if (!heading) return;
