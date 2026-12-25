@@ -20,9 +20,8 @@ class Contact(models.Model):
         return f"{self.first_name} {self.last_name}".strip()
 
     def save(self, *args, **kwargs):
-        if self.thumbnail and getattr(self.thumbnail, "_needs_thumbnail", True):
+        if self.thumbnail and not self.thumbnail._committed:
             self.thumbnail = prepare_thumbnail(self.thumbnail)
-            self.thumbnail._needs_thumbnail = False
         super().save(*args, **kwargs)
 
 class Address(models.Model):
@@ -59,9 +58,8 @@ class Company(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        if self.thumbnail and getattr(self.thumbnail, "_needs_thumbnail", True):
+        if self.thumbnail and not self.thumbnail._committed:
             self.thumbnail = prepare_thumbnail(self.thumbnail)
-            self.thumbnail._needs_thumbnail = False
         super().save(*args, **kwargs)
 
 class Location(models.Model):
@@ -91,9 +89,8 @@ class Location(models.Model):
         return f"{self.company} - {self.name}"
 
     def save(self, *args, **kwargs):
-        if self.thumbnail and getattr(self.thumbnail, "_needs_thumbnail", True):
+        if self.thumbnail and not self.thumbnail._committed:
             self.thumbnail = prepare_thumbnail(self.thumbnail)
-            self.thumbnail._needs_thumbnail = False
         super().save(*args, **kwargs)
 
 class CompanyContact(models.Model):
