@@ -8,9 +8,9 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .theme-dark .form-control,.theme-dark .form-select { background-color:#0f1a2a; border-color:var(--erp-border); color:var(--erp-text); }
 .theme-dark .form-control:focus,.theme-dark .form-select:focus { border-color:var(--erp-accent); box-shadow:0 0 0 .2rem rgba(80,213,255,.18); }
 .theme-dark form.card > .mb-3 { display:grid; grid-template-columns:minmax(10rem, 14rem) minmax(0, 1fr); align-items:center; column-gap:1rem; }
-.theme-dark form.card > p { display:grid; grid-template-columns:minmax(10rem, 14rem) minmax(0, 1fr); align-items:center; column-gap:1rem; }
+.theme-dark form.card > p { display:grid; grid-template-columns:minmax(10rem, 14rem) minmax(0, 1fr); align-items:center; column-gap:1rem; row-gap:.35rem; }
 .theme-dark form.card > p label { margin-bottom:0; }
-.theme-dark form.card > p .helptext { grid-column:2; color:var(--erp-muted); font-size:.78rem; line-height:1.25; margin-top:0; }
+.theme-dark form.card > p .helptext { display:block; grid-column:2; color:var(--erp-muted); font-size:.78rem; line-height:1.35; margin-top:0; padding-bottom:.2rem; }
 .theme-dark form.card > p textarea { min-height:7rem; }
 .theme-dark form.card > .mb-3 .form-label { margin-bottom:0; }
 .theme-dark form.card > .form-check input { grid-column:2; grid-row:1; justify-self:start; }
