@@ -7,7 +7,7 @@ from html import escape
 import re
 from types import SimpleNamespace
 from django.conf import settings
-from django.http import JsonResponse, HttpResponseRedirect
+from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
 from django.db import connection
 from django.db.models import Q
 from django.utils import timezone
@@ -67,6 +67,11 @@ def health(request):
         return JsonResponse({"status": "ok", "database": "ok"})
     except Exception:
         return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
+
+
+def favicon(request):
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0b1628"/><path d="M16 45V19h8l8 13 8-13h8v26h-8V32l-8 12-8-12v13z" fill="#50d5ff"/></svg>'
+    return HttpResponse(svg, content_type="image/svg+xml")
 
 
 @login_required
