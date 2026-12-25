@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
         wrapper.innerHTML = '<input id="global-search-input" class="form-control form-control-sm" type="search" placeholder="Search" aria-label="Search"> <div id="global-search-results" class="global-search-results dropdown-menu"></div>';
         nav.appendChild(wrapper);
         const input = wrapper.querySelector("input");
+        input.autocomplete = "off";
+        input.name = "framework-search";
         const results = wrapper.querySelector(".global-search-results");
         let timer;
         input.addEventListener("input", () => {
@@ -37,6 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 250);
         });
         document.addEventListener("click", (event) => { if (!wrapper.contains(event.target)) results.classList.remove("show"); });
+        document.addEventListener("keydown", (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); input.focus(); input.select(); }
+            if (event.key === "Escape") { results.classList.remove("show"); input.blur(); }
+        });
     }
     document.querySelectorAll("table tbody tr").forEach((row) => {
         const status = row.cells[5]?.textContent.trim().toLowerCase();
