@@ -11,11 +11,13 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    const uiLanguage = document.documentElement.lang;
+    const uiText = uiLanguage === "de" ? { search: "Suchen", noResults: "Keine Ergebnisse gefunden.", compact: "Kompaktansicht", detailed: "Detailansicht", move: "Kachel verschieben" } : { search: "Search", noResults: "No results found.", compact: "Compact view", detailed: "Detailed view", move: "Move tile" };
     const nav = document.querySelector("nav.navbar .container > .d-flex");
     if (nav && !document.getElementById("global-search-input")) {
         const wrapper = document.createElement("div");
         wrapper.className = "global-search position-relative";
-        wrapper.innerHTML = '<input id="global-search-input" class="form-control form-control-sm" type="search" placeholder="Search" aria-label="Search"> <div id="global-search-results" class="global-search-results dropdown-menu"></div>';
+        wrapper.innerHTML = `<input id="global-search-input" class="form-control form-control-sm" type="search" placeholder="${uiText.search}" aria-label="${uiText.search}"> <div id="global-search-results" class="global-search-results dropdown-menu"></div>`;
         nav.appendChild(wrapper);
         const input = wrapper.querySelector("input");
         input.autocomplete = "off";
@@ -35,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await response.json();
                 results.innerHTML = "";
                 if (!data.results.length) {
-                    const empty = document.createElement("span"); empty.className = "dropdown-item-text text-muted"; empty.textContent = "No results found."; results.appendChild(empty);
+                    const empty = document.createElement("span"); empty.className = "dropdown-item-text text-muted"; empty.textContent = uiText.noResults; results.appendChild(empty);
                 } else data.results.forEach((item) => {
                     const link = document.createElement("a"); link.className = "dropdown-item"; link.href = item.url;
                     const title = document.createElement("strong"); title.textContent = item.title; link.appendChild(title);
@@ -68,8 +70,8 @@ document.addEventListener("DOMContentLoaded", () => {
         handle.type = "button";
         handle.className = "dashboard-card-handle";
         handle.draggable = true;
-        handle.title = "Move tile";
-        handle.setAttribute("aria-label", "Move tile");
+        handle.title = uiText.move;
+        handle.setAttribute("aria-label", uiText.move);
         handle.textContent = "⋮⋮";
         card.appendChild(handle);
         return { card, wrapper, title, handle };
@@ -92,13 +94,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-outline-secondary btn-sm float-end";
-    button.textContent = "Compact view";
+        button.textContent = uiText.compact;
     button.setAttribute("aria-pressed", localStorage.getItem("erp-dashboard-compact") === "1" ? "true" : "false");
     heading.parentElement.insertBefore(button, heading);
     const apply = (compact) => {
         document.body.classList.toggle("dashboard-compact", compact);
         button.setAttribute("aria-pressed", compact ? "true" : "false");
-        button.textContent = compact ? "Detailed view" : "Compact view";
+        button.textContent = compact ? uiText.detailed : uiText.compact;
     };
     cards.forEach((card) => {
         const title = card.querySelector("h3")?.textContent.trim() || "";

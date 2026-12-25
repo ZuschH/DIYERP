@@ -5,6 +5,7 @@ from django.urls import reverse
 from pathlib import Path
 from html import escape
 import re
+from datetime import datetime
 from types import SimpleNamespace
 from django.conf import settings
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
@@ -130,7 +131,11 @@ def _documentation_files():
 
 @login_required
 def documentation_list(request):
-    documents = [{"name": path.stem.lower(), "title": _(path.stem.replace("_", " ").replace("-", " ").title())} for path in _documentation_files()]
+    documents = []
+    for path in _documentation_files():
+        lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()]
+        summary = next((line for line in lines if line and not line.startswith("#") and not line.startswith("``")), "")
+        documents.append({"name": path.stem.lower(), "title": _(path.stem.replace("_", " ").replace("-", " ").title()), "summary": _(summary), "updated_at": datetime.fromtimestamp(path.stat().st_mtime)})
     return render(request, "core/system/documentation_list.html", {"documents": documents})
 
 
