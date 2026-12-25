@@ -21,11 +21,14 @@ def prepare_thumbnail(upload):
         image = image.convert("RGBA" if has_alpha else "RGB")
         # Remove uniform outer margins (common for logos placed on a square canvas).
         # Photographs with non-uniform corners keep their original framing.
-        if not has_alpha and image.width and image.height:
-            background = Image.new(image.mode, image.size, image.getpixel((0, 0)))
-            difference = ImageChops.difference(image, background).convert("L")
-            difference = difference.point(lambda value: 255 if value > 12 else 0)
-            bbox = difference.getbbox()
+        if image.width and image.height:
+            if has_alpha:
+                bbox = image.getchannel("A").getbbox()
+            else:
+                background = Image.new(image.mode, image.size, image.getpixel((0, 0)))
+                difference = ImageChops.difference(image, background).convert("L")
+                difference = difference.point(lambda value: 255 if value > 12 else 0)
+                bbox = difference.getbbox()
             if bbox:
                 left, top, right, bottom = bbox
                 if (right - left) * (bottom - top) < image.width * image.height * 0.75:
