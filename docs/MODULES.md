@@ -15,6 +15,29 @@ MODULE = ModuleDefinition(
 )
 ```
 
+## Search contract
+
+Modules and AddOns may register searchable records through `SearchDefinition`:
+
+```python
+from core.modules import ModuleDefinition, SearchDefinition
+
+search_definitions=(
+    SearchDefinition(
+        model=StockItem,
+        title_field="name",
+        subtitle_fields=("sku",),
+        search_fields=("name", "sku", "description"),
+        tag_fields=("category",),
+        url_name="inventory:detail",
+        permission="inventory.view_stock",
+        module_label="Inventory",
+    ),
+)
+```
+
+Search definitions must declare permission requirements. The framework applies permission filtering, result limits, module labels, and direct record URLs centrally.
+
 ## Required components
 
 - `apps.py` with its own `AppConfig`

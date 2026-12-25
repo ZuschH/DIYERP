@@ -12,7 +12,7 @@ CSRF_TRUSTED_ORIGINS = [origin for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIG
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "core", "parties", "customers", "products",
+    "core", "parties", "contacts", "companies", "customers", "products",
 ]
 AUTH_USER_MODEL = "core.User"
 MIDDLEWARE = [

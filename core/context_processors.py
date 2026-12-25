@@ -35,6 +35,8 @@ def _breadcrumbs(request):
     prefix = ""
     if parts and parts[0] in language_codes:
         prefix = f"/{parts.pop(0)}"
+    if not parts:
+        return []
     module_segment = parts[0] if parts else ""
     labels = {"master-data": _("Master data"), "users": _("Users"), "new": _("New"), "edit": _("Edit"), "profile": _("Profile"), "audit": _("Audit"), "translations": _("Translations"), "suggestion": _("Suggestion"), "customers": _("Customers"), "products": _("Products"), "password-reset": _("Password reset"), "done": _("Done"), "login": _("Sign in"), "logout": _("Log out")}
     detail_label = None

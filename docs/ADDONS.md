@@ -31,3 +31,9 @@ Status cards support a context menu. With only a few messages, entries are shown
 ## Integration requirements
 
 AddOns must be registered through the module definition, use dedicated permissions, and provide their own migrations, tests, and documentation. All technical documentation is written in US-English.
+
+## Shared UX contract
+
+AddOns must use the framework's shared tile, status, breadcrumb, search, form, and detail-view conventions. Their dashboard tiles must support compact view, the dedicated drag handle, browser-persisted ordering, and highlighted drop targets. Status messages must remain individually actionable and must link to affected records where possible.
+
+AddOns that expose searchable records must register a `SearchDefinition` with searchable fields, permission requirements, a localized module label, and a direct detail URL.
