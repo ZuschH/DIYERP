@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from parties.models import Contact
+from .forms import ContactForm
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
@@ -16,3 +17,30 @@ def contact_list(request):
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_detail(request, pk):
     return render(request, "contacts/detail.html", {"contact": get_object_or_404(Contact, pk=pk)})
+
+@login_required
+@permission_required("parties.add_contact", raise_exception=True)
+def contact_create(request):
+    form = ContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        return redirect("contacts:detail", pk=form.save().pk)
+    return render(request, "contacts/form.html", {"form": form})
+
+@login_required
+@permission_required("parties.change_contact", raise_exception=True)
+def contact_edit(request, pk):
+    contact = get_object_or_404(Contact, pk=pk)
+    form = ContactForm(request.POST or None, instance=contact)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/form.html", {"form": form, "contact": contact})
+
+@login_required
+@permission_required("parties.delete_contact", raise_exception=True)
+def contact_delete(request, pk):
+    contact = get_object_or_404(Contact, pk=pk)
+    if request.method == "POST":
+        contact.delete()
+        return redirect("contacts:list")
+    return render(request, "contacts/delete.html", {"contact": contact})
