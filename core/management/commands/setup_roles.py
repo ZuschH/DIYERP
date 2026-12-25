@@ -4,11 +4,11 @@ from core.modules import get_registered_modules
 
 
 ROLE_PERMISSIONS = {
-    "Administrator": {"customers": "view add change delete", "products": "view add change delete"},
-    "Administration": {"customers": "view add change", "products": "view add change"},
-    "Sales": {"customers": "view add change", "products": "view"},
-    "Warehouse": {"customers": "view", "products": "view add change"},
-    "Reader": {"customers": "view", "products": "view"},
+    "Administrator": {"customers": "view add change delete", "products": "view add change delete", "parties": "view add change delete"},
+    "Administration": {"customers": "view add change", "products": "view add change", "parties": "view add change"},
+    "Sales": {"customers": "view add change", "products": "view", "parties": "view"},
+    "Warehouse": {"customers": "view", "products": "view add change", "parties": "view"},
+    "Reader": {"customers": "view", "products": "view", "parties": "view"},
     "Translation Editing": {"core": "view add change"},
 }
 
@@ -36,7 +36,19 @@ class Command(BaseCommand):
                 role_apps = apps
                 for app_label, actions in role_apps.items():
                     for action in actions.split():
-                        model_name = "translationsuggestion" if app_label == "core" else ("customer" if app_label == "customers" else "product")
-                        permissions.append(Permission.objects.get(content_type__app_label=app_label, codename=f"{action}_{model_name}"))
+                        if app_label == "core":
+                            model_names = ["translationsuggestion"]
+                        elif app_label == "customers":
+                            model_names = ["customer"]
+                        elif app_label == "products":
+                            model_names = ["product"]
+                        elif app_label == "parties":
+                            model_names = ["contact", "company", "address", "location", "companycontact"]
+                        else:
+                            model_names = []
+                        for model_name in model_names:
+                            permission = Permission.objects.filter(content_type__app_label=app_label, codename=f"{action}_{model_name}").first()
+                            if permission:
+                                permissions.append(permission)
             group.permissions.set(permissions)
             self.stdout.write(self.style.SUCCESS(f"Role configured: {role_name}"))
