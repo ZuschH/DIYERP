@@ -33,7 +33,10 @@ def prepare_thumbnail(upload):
                 left, top, right, bottom = bbox
                 if (right - left) * (bottom - top) < image.width * image.height * 0.75:
                     image = image.crop(bbox)
-        image = ImageOps.fit(image, THUMBNAIL_SIZE, method=Image.Resampling.LANCZOS)
+        image = ImageOps.contain(image, THUMBNAIL_SIZE, method=Image.Resampling.LANCZOS)
+        canvas = Image.new(image.mode, THUMBNAIL_SIZE, (0, 0, 0, 0) if has_alpha else (255, 255, 255))
+        canvas.paste(image, ((THUMBNAIL_SIZE[0] - image.width) // 2, (THUMBNAIL_SIZE[1] - image.height) // 2), image if has_alpha else None)
+        image = canvas
         output = BytesIO()
         extension = ".png" if has_alpha else ".webp"
         image.save(output, format="PNG" if has_alpha else "WEBP", optimize=True, quality=82)
