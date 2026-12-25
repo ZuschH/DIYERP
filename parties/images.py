@@ -22,7 +22,7 @@ def prepare_thumbnail(upload):
         already_cropped = image.size == THUMBNAIL_SIZE
         # Remove uniform outer margins (common for logos placed on a square canvas).
         # Photographs with non-uniform corners keep their original framing.
-        if not already_cropped and image.width and image.height:
+        if (not already_cropped or has_alpha) and image.width and image.height:
             if has_alpha:
                 bbox = image.getchannel("A").getbbox()
             else:
