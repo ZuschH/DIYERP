@@ -19,9 +19,10 @@ def prepare_thumbnail(upload):
             raise ValueError("Thumbnail dimensions are too large.")
         has_alpha = image.mode in ("RGBA", "LA") or "transparency" in image.info
         image = image.convert("RGBA" if has_alpha else "RGB")
+        already_cropped = image.size == THUMBNAIL_SIZE
         # Remove uniform outer margins (common for logos placed on a square canvas).
         # Photographs with non-uniform corners keep their original framing.
-        if image.width and image.height:
+        if not already_cropped and image.width and image.height:
             if has_alpha:
                 bbox = image.getchannel("A").getbbox()
             else:
@@ -33,10 +34,11 @@ def prepare_thumbnail(upload):
                 left, top, right, bottom = bbox
                 if (right - left) * (bottom - top) < image.width * image.height * 0.75:
                     image = image.crop(bbox)
-        image = ImageOps.contain(image, THUMBNAIL_SIZE, method=Image.Resampling.LANCZOS)
-        canvas = Image.new(image.mode, THUMBNAIL_SIZE, (0, 0, 0, 0) if has_alpha else (255, 255, 255))
-        canvas.paste(image, ((THUMBNAIL_SIZE[0] - image.width) // 2, (THUMBNAIL_SIZE[1] - image.height) // 2), image if has_alpha else None)
-        image = canvas
+        if not already_cropped:
+            image = ImageOps.contain(image, THUMBNAIL_SIZE, method=Image.Resampling.LANCZOS)
+            canvas = Image.new(image.mode, THUMBNAIL_SIZE, (0, 0, 0, 0) if has_alpha else (255, 255, 255))
+            canvas.paste(image, ((THUMBNAIL_SIZE[0] - image.width) // 2, (THUMBNAIL_SIZE[1] - image.height) // 2), image if has_alpha else None)
+            image = canvas
         output = BytesIO()
         extension = ".png" if has_alpha else ".webp"
         image.save(output, format="PNG" if has_alpha else "WEBP", optimize=True, quality=82)
