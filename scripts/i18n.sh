@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PYTHON="${PYTHON:-.venv/bin/python}"
-languages=(de fr it es ja zh_Hans zh_Hant hi)
+languages=(de fr it es pt ja zh_Hans zh_Hant hi)
 
 for language in "${languages[@]}"; do
   "${PYTHON}" manage.py makemessages -l "$language" -i .venv -i staticfiles

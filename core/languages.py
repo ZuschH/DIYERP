@@ -3,6 +3,7 @@ SUPPORTED_LANGUAGES = (
     ("de", "Deutsch"),
     ("fr", "Français"),
     ("it", "Italiano"),
+    ("pt", "Português"),
     ("es", "Español"),
     ("ja", "日本語"),
     ("zh-hans", "简体中文"),

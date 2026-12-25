@@ -155,7 +155,7 @@ class LanguageRegistryTests(TestCase):
 
     def test_required_languages_are_registered(self):
         codes = {code for code, label in SUPPORTED_LANGUAGES}
-        self.assertTrue({"en-us", "de", "fr", "it", "es", "ja", "zh-hans", "zh-hant", "hi"}.issubset(codes))
+        self.assertTrue({"en-us", "de", "fr", "it", "pt", "es", "ja", "zh-hans", "zh-hant", "hi"}.issubset(codes))
 
     def test_user_language_preference_is_activated(self):
         user = get_user_model().objects.create_user(
