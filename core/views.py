@@ -1,10 +1,11 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import reverse, translate_url
 from pathlib import Path
 from html import escape
 import re
+from urllib.parse import urlsplit
 from datetime import datetime
 from types import SimpleNamespace
 from django.conf import settings
@@ -99,13 +100,18 @@ def global_search(request):
 
 @login_required
 def set_language(request):
+    target = request.POST.get("next") or request.META.get("HTTP_REFERER", "/")
     if request.method == "POST":
         language = request.POST.get("language", "")
         if language in {code for code, _name in settings.LANGUAGES}:
             request.user.preferred_language = language
             request.user.save(update_fields=["preferred_language"])
             translation.activate(language)
-    return HttpResponseRedirect(request.META.get("HTTP_REFERER", "/"))
+            if urlsplit(target).path.rstrip("/") == "":
+                target = reverse("dashboard")
+            else:
+                target = translate_url(target, language)
+    return HttpResponseRedirect(target or reverse("dashboard"))
 
 
 @login_required
@@ -173,9 +179,11 @@ def _render_markdown(source):
                 lambda match, values=iter(inline_code): f"`{next(values, match.group(1))}`",
                 rendered_text,
             )
+        inline_link = re.fullmatch(r"\[([^]]+)\]\(([^)]+)\)", source_text)
+        content = (f'<a href="{escape(inline_link.group(2))}">{escape(_(inline_link.group(1)))}</a>' if inline_link else escape(rendered_text))
         return (
             f'<{tag} data-i18n-key="{escape(key)}" '
-            f'data-i18n-source="{escape(source_text)}">{escape(rendered_text)}</{tag}>'
+            f'data-i18n-source="{escape(source_text)}">{content}</{tag}>'
         )
 
     for line in source.splitlines():
