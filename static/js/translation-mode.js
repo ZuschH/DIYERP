@@ -5,7 +5,8 @@ document.addEventListener("click", (event) => {
         const slug = sourceElement.dataset.i18nSource.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
         sourceElement.dataset.i18nKey = `ui.${sourceElement.tagName.toLowerCase()}.${slug}`;
     }
-    if ((event.target.closest(".status-frame") || event.target.closest(".alert")) && !event.target.closest("[data-i18n-source]")) {
+    const source = event.target.closest("[data-i18n-source]");
+    if ((event.target.closest(".status-frame") || event.target.closest(".alert")) && !source?.dataset.i18nSource) {
         event.stopImmediatePropagation();
     }
 }, true);
