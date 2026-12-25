@@ -33,6 +33,7 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .theme-dark .translation-status-pending { animation:erp-status-blink 1.4s ease-in-out infinite; background-color:rgba(163,122,28,.16); }
 .global-search { width:220px; }
 .global-search-results { min-width:320px; max-height:420px; overflow:auto; }
+.search-result-module { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
 @media (prefers-reduced-motion:reduce){.theme-dark .stock-status-danger .stock-value{animation:none}}
 @media (prefers-reduced-motion:reduce){.theme-dark .translation-status-pending{animation:none}}
 @media (prefers-reduced-motion:reduce){.theme-dark .table-status-danger .badge.text-bg-danger{animation:none}}

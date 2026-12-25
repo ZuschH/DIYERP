@@ -92,7 +92,7 @@ def global_search(request):
             title = str(getattr(obj, definition.title_field, ""))
             subtitle = " · ".join(str(getattr(obj, field, "")) for field in definition.subtitle_fields if getattr(obj, field, ""))
             tags = [str(getattr(obj, field, "")) for field in definition.tag_fields if getattr(obj, field, "")]
-            results.append({"title": title, "subtitle": subtitle, "tags": tags, "url": reverse(definition.url_name, args=[obj.pk])})
+            results.append({"module": definition.module_label, "title": title, "subtitle": subtitle, "tags": tags, "url": reverse(definition.url_name, args=[obj.pk])})
     return JsonResponse({"query": query, "results": results[:50]})
 
 

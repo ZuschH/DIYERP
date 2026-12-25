@@ -13,6 +13,7 @@ class SearchDefinition:
     tag_fields: tuple[str, ...] = ()
     url_name: str = ""
     permission: str = ""
+    module_label: str = ""
 
 
 @dataclass(frozen=True)

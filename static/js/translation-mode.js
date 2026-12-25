@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else data.results.forEach((item) => {
                     const link = document.createElement("a"); link.className = "dropdown-item"; link.href = item.url;
                     const title = document.createElement("strong"); title.textContent = item.title; link.appendChild(title);
+                    if (item.module) { const module = document.createElement("small"); module.className = "d-block text-info search-result-module"; module.textContent = item.module; link.appendChild(module); }
                     if (item.subtitle) { const subtitle = document.createElement("small"); subtitle.className = "d-block text-muted"; subtitle.textContent = item.subtitle; link.appendChild(subtitle); }
                     results.appendChild(link);
                 });
