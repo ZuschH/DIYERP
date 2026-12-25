@@ -2,7 +2,7 @@ from io import BytesIO
 from pathlib import Path
 
 from django.core.files.base import ContentFile
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 25_000_000
@@ -18,7 +18,19 @@ def prepare_thumbnail(upload):
         if image.width * image.height > MAX_PIXELS:
             raise ValueError("Thumbnail dimensions are too large.")
         has_alpha = image.mode in ("RGBA", "LA") or "transparency" in image.info
-        image = ImageOps.fit(image.convert("RGBA" if has_alpha else "RGB"), THUMBNAIL_SIZE, method=Image.Resampling.LANCZOS)
+        image = image.convert("RGBA" if has_alpha else "RGB")
+        # Remove uniform outer margins (common for logos placed on a square canvas).
+        # Photographs with non-uniform corners keep their original framing.
+        if not has_alpha and image.width and image.height:
+            background = Image.new(image.mode, image.size, image.getpixel((0, 0)))
+            difference = ImageChops.difference(image, background).convert("L")
+            difference = difference.point(lambda value: 255 if value > 12 else 0)
+            bbox = difference.getbbox()
+            if bbox:
+                left, top, right, bottom = bbox
+                if (right - left) * (bottom - top) < image.width * image.height * 0.75:
+                    image = image.crop(bbox)
+        image = ImageOps.fit(image, THUMBNAIL_SIZE, method=Image.Resampling.LANCZOS)
         output = BytesIO()
         extension = ".png" if has_alpha else ".webp"
         image.save(output, format="PNG" if has_alpha else "WEBP", optimize=True, quality=82)
