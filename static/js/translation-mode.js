@@ -59,6 +59,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const cards = [...document.querySelectorAll(".status-frame")];
     if (!cards.length) return;
+    const pageKey = document.querySelector('[data-i18n-source="Master data"]') ? "master-data" : "dashboard";
+    const cardEntries = cards.map((card, index) => {
+        const wrapper = card.closest('[class*="col-"]') || card.parentElement;
+        const title = card.querySelector("h3,h2")?.textContent.trim() || `card-${index}`;
+        wrapper.dataset.dashboardCard = title;
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.className = "dashboard-card-handle";
+        handle.draggable = true;
+        handle.title = "Move tile";
+        handle.setAttribute("aria-label", "Move tile");
+        handle.textContent = "⋮⋮";
+        card.appendChild(handle);
+        return { card, wrapper, title, handle };
+    });
+    const savedOrder = JSON.parse(localStorage.getItem(`erp-${pageKey}-order`) || "[]");
+    if (savedOrder.length) {
+        const parent = cardEntries[0].wrapper.parentElement;
+        [...savedOrder].reverse().forEach((title) => { const entry = cardEntries.find((item) => item.title === title); if (entry) parent.prepend(entry.wrapper); });
+    }
+    let dragged;
+    cardEntries.forEach(({ wrapper, handle }) => {
+        handle.addEventListener("dragstart", (event) => { dragged = wrapper; event.dataTransfer.effectAllowed = "move"; wrapper.classList.add("dashboard-card-dragging"); });
+        handle.addEventListener("dragend", () => { wrapper.classList.remove("dashboard-card-dragging"); dragged = null; });
+        wrapper.addEventListener("dragover", (event) => { event.preventDefault(); });
+        wrapper.addEventListener("drop", (event) => { event.preventDefault(); if (!dragged || dragged === wrapper) return; wrapper.parentElement.insertBefore(dragged, wrapper); localStorage.setItem(`erp-${pageKey}-order`, JSON.stringify([...wrapper.parentElement.querySelectorAll("[data-dashboard-card]")].map((item) => item.dataset.dashboardCard))); });
+    });
     const heading = document.querySelector('[data-i18n-source="Modules"], [data-i18n-source="Master data"]');
     if (!heading) return;
     const button = document.createElement("button");

@@ -44,8 +44,10 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .global-search-results { min-width:320px; max-height:420px; overflow:auto; }
 .search-result-module { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
 .dashboard-card-dragging { opacity:.45; outline:2px dashed var(--erp-accent); }
-.status-frame { cursor:grab; }
-.status-frame:active { cursor:grabbing; }
+.status-frame { position:relative; }
+.dashboard-card-handle { position:absolute; top:.45rem; right:.45rem; border:0; background:transparent; color:var(--erp-muted); cursor:grab; font-size:1.1rem; line-height:1; padding:.2rem .35rem; }
+.dashboard-card-handle:hover { color:var(--erp-accent); background:rgba(80,213,255,.12); border-radius:.25rem; }
+.dashboard-card-handle:active { cursor:grabbing; }
 @media (prefers-reduced-motion:reduce){.theme-dark .stock-status-danger .stock-value{animation:none}}
 @media (prefers-reduced-motion:reduce){.theme-dark .translation-status-pending{animation:none}}
 @media (prefers-reduced-motion:reduce){.theme-dark .table-status-danger .badge.text-bg-danger{animation:none}}
