@@ -14,6 +14,12 @@ class CustomerViewsTests(TestCase):
         self.user.user_permissions.set(Permission.objects.filter(content_type__app_label="customers"))
         self.customer = Customer.objects.create(company_name="Beispiel GmbH", email="info@beispiel.de")
 
+    def test_global_search_returns_customer(self):
+        self.client.login(username="tester", password="secret123")
+        response = self.client.get(reverse("global-search"), {"q": "Beispiel"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["results"][0]["title"], "Beispiel GmbH")
+
     def test_dashboard_requires_login(self):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 302)

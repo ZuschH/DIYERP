@@ -21,6 +21,13 @@ class ProductViewsTests(TestCase):
         self.assertEqual(product.price, Decimal("12.50"))
         self.assertTrue(AuditLog.objects.filter(action="create", object_id=str(product.pk)).exists())
 
+    def test_global_search_returns_product_detail_link(self):
+        product = Product.objects.create(sku="SEARCH-100", name="Search Widget", stock_quantity=2, minimum_stock=1)
+        response = self.client.get(reverse("global-search"), {"q": "SEARCH-100"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["results"][0]["title"], "Search Widget")
+        self.assertEqual(response.json()["results"][0]["url"], reverse("products:detail", args=[product.pk]))
+
     def test_tax_rate_above_100_is_rejected(self):
         response = self.client.post(reverse("products:create"), {"sku": "A-101", "name": "Ungültig", "product_type": "stock", "unit": "piece", "price": "1", "stock_quantity": "0", "minimum_stock": "0", "tax_rate": "101", "is_active": "on"})
         self.assertEqual(response.status_code, 200)
