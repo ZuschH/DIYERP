@@ -71,7 +71,7 @@ class CompanyContact(models.Model):
     role = models.CharField(_("Role"), max_length=100, blank=True)
     is_primary = models.BooleanField(_("Primary contact"), default=False)
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["company", "contact"], name="unique_company_contact")]
+        constraints = [models.UniqueConstraint(fields=["company", "contact"], name="unique_company_contact"), models.UniqueConstraint(fields=["company"], condition=models.Q(is_primary=True), name="one_primary_contact_per_company")]
         verbose_name = _("Company contact")
         verbose_name_plural = _("Company contacts")
     def __str__(self):

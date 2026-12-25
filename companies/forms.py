@@ -1,10 +1,16 @@
 from django import forms
-from parties.models import Address, Company, Location
+from parties.models import Address, Company, CompanyContact, Contact, Location
 
 class CompanyForm(forms.ModelForm):
     class Meta:
         model = Company
         fields = ["name", "notes"]
+
+class CompanyContactForm(forms.ModelForm):
+    contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
+    class Meta:
+        model = CompanyContact
+        fields = ["contact", "role", "is_primary"]
 
 class LocationForm(forms.ModelForm):
     address_line1 = forms.CharField(max_length=200, label="Address line 1", help_text="Primary address line; use the local format.", widget=forms.TextInput(attrs={"title": "Primary address line; use the local format."}))

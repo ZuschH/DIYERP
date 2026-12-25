@@ -16,7 +16,8 @@ def contact_list(request):
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_detail(request, pk):
-    return render(request, "contacts/detail.html", {"contact": get_object_or_404(Contact, pk=pk)})
+    contact = get_object_or_404(Contact.objects.prefetch_related("company_links__company"), pk=pk)
+    return render(request, "contacts/detail.html", {"contact": contact})
 
 @login_required
 @permission_required("parties.add_contact", raise_exception=True)

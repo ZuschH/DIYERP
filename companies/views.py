@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from parties.models import Company
-from .forms import CompanyForm, LocationForm
+from .forms import CompanyContactForm, CompanyForm, LocationForm
 from parties.models import Location
 
 @login_required
@@ -79,3 +79,25 @@ def location_delete(request, company_pk, pk):
         location.delete()
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/location_delete.html", {"company": company, "location": location})
+
+@login_required
+@permission_required("parties.add_companycontact", raise_exception=True)
+def contact_link_create(request, company_pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    form = CompanyContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        link = form.save(commit=False)
+        link.company = company
+        link.save()
+        return redirect("companies:detail", pk=company.pk)
+    return render(request, "companies/contact_link_form.html", {"form": form, "company": company})
+
+@login_required
+@permission_required("parties.delete_companycontact", raise_exception=True)
+def contact_link_delete(request, company_pk, pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    link = get_object_or_404(company.contact_links, pk=pk)
+    if request.method == "POST":
+        link.delete()
+        return redirect("companies:detail", pk=company.pk)
+    return render(request, "companies/contact_link_delete.html", {"company": company, "link": link})
