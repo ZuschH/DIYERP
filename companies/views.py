@@ -88,6 +88,8 @@ def contact_link_create(request, company_pk):
     if request.method == "POST" and form.is_valid():
         link = form.save(commit=False)
         link.company = company
+        if link.is_primary:
+            company.contact_links.filter(is_primary=True).update(is_primary=False)
         link.save()
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/contact_link_form.html", {"form": form, "company": company})
@@ -101,3 +103,16 @@ def contact_link_delete(request, company_pk, pk):
         link.delete()
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/contact_link_delete.html", {"company": company, "link": link})
+
+@login_required
+@permission_required("parties.change_companycontact", raise_exception=True)
+def contact_link_edit(request, company_pk, pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    link = get_object_or_404(company.contact_links, pk=pk)
+    form = CompanyContactForm(request.POST or None, instance=link)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["is_primary"]:
+            company.contact_links.exclude(pk=link.pk).filter(is_primary=True).update(is_primary=False)
+        form.save()
+        return redirect("companies:detail", pk=company.pk)
+    return render(request, "companies/contact_link_form.html", {"form": form, "company": company, "link": link})
