@@ -30,6 +30,8 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 @media (max-width:640px){.theme-dark .card dl.row { grid-template-columns:1fr; row-gap:.2rem; }.theme-dark .card dl.row dd { margin-bottom:.65rem; }}
 .theme-dark .btn-primary { background:linear-gradient(135deg,var(--erp-accent-strong),#24b8e8); border-color:var(--erp-accent); color:#06121e; font-weight:600; }
 .theme-dark a { color:var(--erp-accent); }
+.entity-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+.entity-thumbnail { width:4.5rem; height:4.5rem; object-fit:cover; border-radius:.5rem; border:1px solid var(--erp-border); }
 .erp-breadcrumb { padding:.65rem 0 .45rem; border-bottom:1px solid rgba(43,64,91,.65); }
 .erp-breadcrumb .breadcrumb { --bs-breadcrumb-divider:'›'; font-size:.9rem; }
 .erp-breadcrumb .breadcrumb-item.active { color:var(--erp-muted); }

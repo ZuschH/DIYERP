@@ -1,6 +1,7 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from .images import prepare_thumbnail
 
 class Contact(models.Model):
     first_name = models.CharField(_("First name"), max_length=100)
@@ -17,6 +18,12 @@ class Contact(models.Model):
         verbose_name_plural = _("Contacts")
     def __str__(self):
         return f"{self.first_name} {self.last_name}".strip()
+
+    def save(self, *args, **kwargs):
+        if self.thumbnail and getattr(self.thumbnail, "_needs_thumbnail", True):
+            self.thumbnail = prepare_thumbnail(self.thumbnail)
+            self.thumbnail._needs_thumbnail = False
+        super().save(*args, **kwargs)
 
 class Address(models.Model):
     address_line1 = models.CharField(_("Address line 1"), max_length=200, blank=True)
@@ -51,6 +58,12 @@ class Company(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if self.thumbnail and getattr(self.thumbnail, "_needs_thumbnail", True):
+            self.thumbnail = prepare_thumbnail(self.thumbnail)
+            self.thumbnail._needs_thumbnail = False
+        super().save(*args, **kwargs)
+
 class Location(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="locations")
     name = models.CharField(_("Location name"), max_length=100)
@@ -76,6 +89,12 @@ class Location(models.Model):
         verbose_name_plural = _("Locations")
     def __str__(self):
         return f"{self.company} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        if self.thumbnail and getattr(self.thumbnail, "_needs_thumbnail", True):
+            self.thumbnail = prepare_thumbnail(self.thumbnail)
+            self.thumbnail._needs_thumbnail = False
+        super().save(*args, **kwargs)
 
 class CompanyContact(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="contact_links")
