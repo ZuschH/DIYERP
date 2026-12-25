@@ -2,11 +2,14 @@ from django.contrib import admin
 from django.urls import include, path
 from django.conf.urls.i18n import i18n_patterns
 from core.modules import get_registered_modules
+from core import views as core_views
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
+    path("search/", core_views.global_search, name="global-search-root"),
+    path("favicon.ico", core_views.favicon, name="favicon-root"),
 ]
 
 module_urls = [
