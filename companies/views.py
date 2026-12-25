@@ -2,7 +2,8 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from parties.models import Company
-from .forms import CompanyForm
+from .forms import CompanyForm, LocationForm
+from parties.models import Location
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
@@ -45,3 +46,36 @@ def company_delete(request, pk):
         company.delete()
         return redirect("companies:list")
     return render(request, "companies/delete.html", {"company": company})
+
+@login_required
+@permission_required("parties.add_location", raise_exception=True)
+def location_create(request, company_pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    form = LocationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        location = form.save(commit=False)
+        location.company = company
+        location.save()
+        return redirect("companies:detail", pk=company.pk)
+    return render(request, "companies/location_form.html", {"form": form, "company": company})
+
+@login_required
+@permission_required("parties.change_location", raise_exception=True)
+def location_edit(request, company_pk, pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    location = get_object_or_404(Location, pk=pk, company=company)
+    form = LocationForm(request.POST or None, instance=location)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("companies:detail", pk=company.pk)
+    return render(request, "companies/location_form.html", {"form": form, "company": company, "location": location})
+
+@login_required
+@permission_required("parties.delete_location", raise_exception=True)
+def location_delete(request, company_pk, pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    location = get_object_or_404(Location, pk=pk, company=company)
+    if request.method == "POST":
+        location.delete()
+        return redirect("companies:detail", pk=company.pk)
+    return render(request, "companies/location_delete.html", {"company": company, "location": location})

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% translate "Location" %} · ERP{% endblock %}{% block content %}<h1>{% translate "Location" %}</h1><p class="text-muted">{{ company.name }}</p><form method="post" class="card p-3">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">{% translate "Save" %}</button></form>{% endblock %}
