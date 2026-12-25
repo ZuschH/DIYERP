@@ -1,11 +1,11 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse, translate_url
+from django.urls import reverse
 from pathlib import Path
 from html import escape
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from datetime import datetime
 from types import SimpleNamespace
 from django.conf import settings
@@ -107,10 +107,15 @@ def set_language(request):
             request.user.preferred_language = language
             request.user.save(update_fields=["preferred_language"])
             translation.activate(language)
-            if urlsplit(target).path.rstrip("/") == "":
-                target = reverse("dashboard")
-            else:
-                target = translate_url(target, language)
+            parsed = urlsplit(target)
+            parts = parsed.path.strip("/").split("/") if parsed.path.strip("/") else []
+            language_codes = {code for code, _name in settings.LANGUAGES}
+            if parts and parts[0] in language_codes:
+                parts.pop(0)
+            localized_path = "/".join(parts)
+            if language != settings.LANGUAGE_CODE:
+                localized_path = f"{language}/{localized_path}" if localized_path else language
+            target = urlunsplit((parsed.scheme, parsed.netloc, f"/{localized_path}/", parsed.query, parsed.fragment)) if parsed.scheme or parsed.netloc else f"/{localized_path}/"
     return HttpResponseRedirect(target or reverse("dashboard"))
 
 
