@@ -30,7 +30,7 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["name", "legal_name", "is_headquarters", "latitude", "longitude"]
+        fields = ["name", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "is_customer", "is_supplier", "is_headquarters", "latitude", "longitude"]
 
     def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:
