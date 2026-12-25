@@ -4,7 +4,7 @@ from parties.models import Address, Company, CompanyContact, Contact, Location
 class CompanyForm(forms.ModelForm):
     class Meta:
         model = Company
-        fields = ["name", "notes"]
+        fields = ["name", "notes", "thumbnail"]
 
 class CompanyContactForm(forms.ModelForm):
     contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
@@ -30,7 +30,7 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["name", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "is_headquarters", "latitude", "longitude"]
+        fields = ["name", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "is_headquarters", "latitude", "longitude", "thumbnail"]
 
     def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:

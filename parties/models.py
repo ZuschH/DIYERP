@@ -8,6 +8,7 @@ class Contact(models.Model):
     email = models.EmailField(_("Email"), blank=True)
     phone = models.CharField(_("Phone"), max_length=50, blank=True)
     notes = models.TextField(_("Notes"), blank=True)
+    thumbnail = models.ImageField(_("Thumbnail"), upload_to="thumbnails/contacts/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
@@ -40,6 +41,7 @@ class Address(models.Model):
 class Company(models.Model):
     name = models.CharField(_("Company name"), max_length=200, unique=True)
     notes = models.TextField(_("Notes"), blank=True)
+    thumbnail = models.ImageField(_("Thumbnail"), upload_to="thumbnails/companies/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
@@ -60,6 +62,7 @@ class Location(models.Model):
     central_fax = models.CharField(_("Central fax"), max_length=50, blank=True)
     central_email = models.EmailField(_("Central email"), blank=True)
     website_url = models.URLField(_("Website"), blank=True)
+    thumbnail = models.ImageField(_("Thumbnail"), upload_to="thumbnails/locations/", blank=True)
     is_customer = models.BooleanField(_("Customer"), default=False)
     is_supplier = models.BooleanField(_("Supplier"), default=False)
     address = models.OneToOneField(Address, on_delete=models.CASCADE, related_name="location")
