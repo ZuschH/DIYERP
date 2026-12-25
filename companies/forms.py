@@ -7,26 +7,34 @@ class CompanyForm(forms.ModelForm):
         fields = ["name", "legal_name", "notes"]
 
 class LocationForm(forms.ModelForm):
-    street = forms.CharField(max_length=200, label="Street")
-    house_number = forms.CharField(max_length=30, label="House number")
-    postal_code = forms.CharField(max_length=20, label="Postal code")
-    city = forms.CharField(max_length=100, label="City")
-    country_code = forms.CharField(max_length=2, label="Country code", initial="DE")
+    address_line1 = forms.CharField(max_length=200, label="Address line 1", help_text="Primary address line; use the local format.", widget=forms.TextInput(attrs={"title": "Primary address line; use the local format."}))
+    address_line2 = forms.CharField(max_length=200, label="Address line 2", required=False, help_text="Optional second line, such as a unit, building or district.", widget=forms.TextInput(attrs={"title": "Optional second address line."}))
+    postal_code = forms.CharField(max_length=20, label="Postal code", help_text="Use the postal code format of the country.", widget=forms.TextInput(attrs={"title": "Country-specific postal code."}))
+    locality = forms.CharField(max_length=100, label="Locality", help_text="City, town, village or equivalent local area.", widget=forms.TextInput(attrs={"title": "City, town, village or equivalent local area."}))
+    administrative_area = forms.CharField(max_length=100, label="Administrative area", required=False, help_text="Optional state, province, prefecture or region.", widget=forms.TextInput(attrs={"title": "State, province, prefecture or region."}))
+    country_code = forms.CharField(max_length=2, label="Country code", initial="DE", help_text="ISO 3166-1 alpha-2 code, for example DE, US or JP.", widget=forms.TextInput(attrs={"title": "ISO 3166-1 alpha-2 country code."}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["latitude"].help_text = "Optional decimal latitude (-90 to 90)."
+        self.fields["latitude"].widget.attrs["title"] = "Optional decimal latitude (-90 to 90)."
+        self.fields["longitude"].help_text = "Optional decimal longitude (-180 to 180)."
+        self.fields["longitude"].widget.attrs["title"] = "Optional decimal longitude (-180 to 180)."
+        self._load_address_initials()
 
     class Meta:
         model = Location
         fields = ["name", "is_headquarters", "latitude", "longitude"]
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:
-            for field in ("street", "house_number", "postal_code", "city", "country_code"):
+            for field in ("address_line1", "address_line2", "postal_code", "locality", "administrative_area", "country_code"):
                 self.initial[field] = getattr(self.instance.address, field)
 
     def save(self, commit=True):
         location = super().save(commit=False)
         address = location.address if location.pk else Address()
-        for field in ("street", "house_number", "postal_code", "city", "country_code"):
+        for field in ("address_line1", "address_line2", "postal_code", "locality", "administrative_area", "country_code"):
             setattr(address, field, self.cleaned_data[field])
         address.save()
         location.address = address

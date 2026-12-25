@@ -18,17 +18,24 @@ class Contact(models.Model):
         return f"{self.first_name} {self.last_name}".strip()
 
 class Address(models.Model):
-    street = models.CharField(_("Street"), max_length=200)
-    house_number = models.CharField(_("House number"), max_length=30)
+    address_line1 = models.CharField(_("Address line 1"), max_length=200, blank=True)
+    address_line2 = models.CharField(_("Address line 2"), max_length=200, blank=True)
     postal_code = models.CharField(_("Postal code"), max_length=20)
-    city = models.CharField(_("City"), max_length=100)
-    region = models.CharField(_("Region"), max_length=100, blank=True)
+    locality = models.CharField(_("Locality"), max_length=100, blank=True)
+    administrative_area = models.CharField(_("Administrative area"), max_length=100, blank=True)
     country_code = models.CharField(_("Country code"), max_length=2, default="DE")
     class Meta:
         verbose_name = _("Address")
         verbose_name_plural = _("Addresses")
     def __str__(self):
-        return f"{self.street} {self.house_number}, {self.postal_code} {self.city}"
+        parts = [self.address_line1]
+        if self.address_line2:
+            parts.append(self.address_line2)
+        parts.append(" ".join(part for part in (self.postal_code, self.locality) if part))
+        if self.administrative_area:
+            parts.append(self.administrative_area)
+        parts.append(self.country_code)
+        return ", ".join(parts)
 
 class Company(models.Model):
     name = models.CharField(_("Company name"), max_length=200, unique=True)
