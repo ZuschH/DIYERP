@@ -6,6 +6,38 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    const nav = document.querySelector("nav.navbar .container > .d-flex");
+    if (nav && !document.getElementById("global-search-input")) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "global-search position-relative";
+        wrapper.innerHTML = '<input id="global-search-input" class="form-control form-control-sm" type="search" placeholder="Search" aria-label="Search"> <div id="global-search-results" class="global-search-results dropdown-menu"></div>';
+        nav.appendChild(wrapper);
+        const input = wrapper.querySelector("input");
+        const results = wrapper.querySelector(".global-search-results");
+        let timer;
+        input.addEventListener("input", () => {
+            clearTimeout(timer);
+            const query = input.value.trim();
+            if (query.length < 2) { results.innerHTML = ""; results.classList.remove("show"); return; }
+            timer = setTimeout(async () => {
+                const lang = document.documentElement.lang;
+                const endpoint = lang && lang !== "en-us" ? `/${lang}/search/` : "/search/";
+                const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, { headers: { "Accept": "application/json" } });
+                const data = await response.json();
+                results.innerHTML = "";
+                if (!data.results.length) {
+                    const empty = document.createElement("span"); empty.className = "dropdown-item-text text-muted"; empty.textContent = "No results found."; results.appendChild(empty);
+                } else data.results.forEach((item) => {
+                    const link = document.createElement("a"); link.className = "dropdown-item"; link.href = item.url;
+                    const title = document.createElement("strong"); title.textContent = item.title; link.appendChild(title);
+                    if (item.subtitle) { const subtitle = document.createElement("small"); subtitle.className = "d-block text-muted"; subtitle.textContent = item.subtitle; link.appendChild(subtitle); }
+                    results.appendChild(link);
+                });
+                results.classList.add("show");
+            }, 250);
+        });
+        document.addEventListener("click", (event) => { if (!wrapper.contains(event.target)) results.classList.remove("show"); });
+    }
     document.querySelectorAll("table tbody tr").forEach((row) => {
         const status = row.cells[5]?.textContent.trim().toLowerCase();
         if (status === "pending") row.classList.add("translation-status-pending");

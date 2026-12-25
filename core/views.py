@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseRedirect
 from django.db import connection
+from django.db.models import Q
 from django.utils import timezone
 from django.utils import translation
 from django.utils.translation import gettext as _
@@ -16,7 +17,7 @@ from .forms import LanguagePreferenceForm, TranslationReviewForm, TranslationSug
 from .models import AuditLog, TranslationSuggestion, User
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, get_translation_review_status, status_css
-from .modules import get_registered_modules
+from .modules import get_registered_modules, get_search_definitions
 from .translation_catalogs import reset_translation, write_translation
 
 
@@ -65,6 +66,28 @@ def health(request):
         return JsonResponse({"status": "ok", "database": "ok"})
     except Exception:
         return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
+
+
+@login_required
+def global_search(request):
+    query = request.GET.get("q", "").strip()
+    if len(query) < 2:
+        return JsonResponse({"query": query, "results": []})
+    results = []
+    for definition in get_search_definitions():
+        if definition.permission and not request.user.has_perm(definition.permission):
+            continue
+        filters = Q()
+        for field in definition.search_fields:
+            filters |= Q(**{f"{field}__icontains": query})
+        if not filters:
+            continue
+        for obj in definition.model.objects.filter(filters).distinct()[:10]:
+            title = str(getattr(obj, definition.title_field, ""))
+            subtitle = " · ".join(str(getattr(obj, field, "")) for field in definition.subtitle_fields if getattr(obj, field, ""))
+            tags = [str(getattr(obj, field, "")) for field in definition.tag_fields if getattr(obj, field, "")]
+            results.append({"title": title, "subtitle": subtitle, "tags": tags, "url": reverse(definition.url_name, args=[obj.pk])})
+    return JsonResponse({"query": query, "results": results[:50]})
 
 
 @login_required

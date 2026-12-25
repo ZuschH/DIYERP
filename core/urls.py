@@ -6,6 +6,7 @@ urlpatterns = [
     path("health/", views.health, name="health"),
     path("set-language/", views.set_language, name="set_language"),
     path("profile/", views.profile, name="profile"),
+    path("search/", views.global_search, name="global-search"),
     path("system/", views.system_overview, name="system-overview"),
     path("master-data/", views.master_data, name="master-data"),
     path("system/docs/", views.documentation_list, name="documentation-list"),
