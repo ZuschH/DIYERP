@@ -43,7 +43,7 @@ class Command(BaseCommand):
                         elif app_label == "products":
                             model_names = ["product"]
                         elif app_label == "parties":
-                            model_names = ["contact", "company", "address", "location", "companycontact"]
+                            model_names = ["contact", "company", "address", "location", "companycontact", "locationcontact"]
                         else:
                             model_names = []
                         for model_name in model_names:
