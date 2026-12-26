@@ -1,28 +1,24 @@
-from django.db import migrations
+from django.db import migrations, models
+import django.db.models.deletion
 
 
-SQL = """
-ALTER TABLE parties_location
-    ADD COLUMN IF NOT EXISTS parent_id bigint NULL;
-
-CREATE INDEX IF NOT EXISTS parties_location_parent_id_idx
-    ON parties_location (parent_id);
-
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint
-        WHERE conname = 'parties_location_parent_id_fk'
-    ) THEN
-        ALTER TABLE parties_location
-            ADD CONSTRAINT parties_location_parent_id_fk
-            FOREIGN KEY (parent_id) REFERENCES parties_location(id)
-            DEFERRABLE INITIALLY DEFERRED;
-    END IF;
-END $$;
-"""
+def repair_parent_column(apps, schema_editor):
+    Location = apps.get_model("parties", "Location")
+    table = Location._meta.db_table
+    columns = {column.name for column in schema_editor.connection.introspection.get_table_description(schema_editor.connection.cursor(), table)}
+    if "parent_id" not in columns:
+        field = models.ForeignKey(
+            Location,
+            on_delete=django.db.models.deletion.SET_NULL,
+            null=True,
+            blank=True,
+            related_name="children",
+            verbose_name="Parent location",
+        )
+        field.set_attributes_from_name("parent")
+        schema_editor.add_field(Location, field)
 
 
 class Migration(migrations.Migration):
     dependencies = [("parties", "0010_location_parent")]
-    operations = [migrations.RunSQL(SQL, reverse_sql=migrations.RunSQL.noop)]
+    operations = [migrations.RunPython(repair_parent_column, migrations.RunPython.noop)]
