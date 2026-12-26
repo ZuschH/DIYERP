@@ -41,3 +41,9 @@ class PartyDomainTests(TestCase):
         self.assertEqual(child.parent, parent)
         self.assertEqual(child.contact_links.get(), link)
         self.assertTrue(link.is_primary)
+
+    def test_company_can_have_a_parent(self):
+        parent = Company.objects.create(name="Holding Group")
+        child = Company.objects.create(name="Operating Company", parent=parent)
+        self.assertEqual(child.parent, parent)
+        self.assertIn(child, list(parent.children.all()))
