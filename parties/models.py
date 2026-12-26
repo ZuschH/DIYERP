@@ -104,3 +104,18 @@ class CompanyContact(models.Model):
         verbose_name_plural = _("Company contacts")
     def __str__(self):
         return f"{self.contact} @ {self.company}"
+
+class LocationContact(models.Model):
+    location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="contact_links")
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="location_links")
+    role = models.CharField(_("Role"), max_length=100, blank=True)
+    is_primary = models.BooleanField(_("Primary contact"), default=False)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["location", "contact"], name="unique_location_contact"),
+            models.UniqueConstraint(fields=["location"], condition=models.Q(is_primary=True), name="one_primary_contact_per_location"),
+        ]
+        verbose_name = _("Location contact")
+        verbose_name_plural = _("Location contacts")
+    def __str__(self):
+        return f"{self.contact} @ {self.location}"
