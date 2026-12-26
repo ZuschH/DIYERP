@@ -1,5 +1,5 @@
 from django import forms
-from parties.models import Address, Company, CompanyContact, Contact, Location
+from parties.models import Address, Company, CompanyContact, Contact, Location, LocationContact
 
 class CompanyForm(forms.ModelForm):
     class Meta:
@@ -10,6 +10,12 @@ class CompanyContactForm(forms.ModelForm):
     contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
     class Meta:
         model = CompanyContact
+        fields = ["contact", "role", "is_primary"]
+
+class LocationContactForm(forms.ModelForm):
+    contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
+    class Meta:
+        model = LocationContact
         fields = ["contact", "role", "is_primary"]
 
 class LocationForm(forms.ModelForm):

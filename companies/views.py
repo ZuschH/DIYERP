@@ -3,9 +3,9 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from parties.models import Company
-from .forms import CompanyContactForm, CompanyForm, LocationForm
+from .forms import CompanyContactForm, CompanyForm, LocationForm, LocationContactForm
 from parties.models import Location
-from parties.models import Contact
+from parties.models import Contact, LocationContact
 from core.audit import record
 
 @login_required
@@ -95,6 +95,43 @@ def location_delete(request, company_pk, pk):
         location.delete()
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/location_delete.html", {"company": company, "location": location})
+
+@login_required
+@permission_required("parties.add_locationcontact", raise_exception=True)
+def location_contact_create(request, location_pk):
+    location = get_object_or_404(Location.objects.select_related("company"), pk=location_pk)
+    form = LocationContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        link = form.save(commit=False)
+        link.location = location
+        if link.is_primary:
+            location.contact_links.filter(is_primary=True).update(is_primary=False)
+        link.save()
+        return redirect("companies:location-detail", pk=location.pk)
+    return render(request, "companies/location_contact_form.html", {"form": form, "location": location})
+
+@login_required
+@permission_required("parties.change_locationcontact", raise_exception=True)
+def location_contact_edit(request, location_pk, pk):
+    location = get_object_or_404(Location.objects.select_related("company"), pk=location_pk)
+    link = get_object_or_404(LocationContact, pk=pk, location=location)
+    form = LocationContactForm(request.POST or None, instance=link)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["is_primary"]:
+            location.contact_links.exclude(pk=link.pk).filter(is_primary=True).update(is_primary=False)
+        form.save()
+        return redirect("companies:location-detail", pk=location.pk)
+    return render(request, "companies/location_contact_form.html", {"form": form, "location": location, "link": link})
+
+@login_required
+@permission_required("parties.delete_locationcontact", raise_exception=True)
+def location_contact_delete(request, location_pk, pk):
+    location = get_object_or_404(Location.objects.select_related("company"), pk=location_pk)
+    link = get_object_or_404(LocationContact, pk=pk, location=location)
+    if request.method == "POST":
+        link.delete()
+        return redirect("companies:location-detail", pk=location.pk)
+    return render(request, "companies/location_contact_delete.html", {"location": location, "link": link})
 
 @login_required
 @permission_required("parties.add_companycontact", raise_exception=True)
