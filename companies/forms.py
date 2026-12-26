@@ -28,6 +28,7 @@ class LocationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["parent"].queryset = Location.objects.filter(company=self.instance.company).exclude(pk=self.instance.pk) if self.instance and self.instance.pk else Location.objects.none()
         self.fields["latitude"].help_text = "Optional decimal latitude (-90 to 90)."
         self.fields["latitude"].widget.attrs["title"] = "Optional decimal latitude (-90 to 90)."
         self.fields["longitude"].help_text = "Optional decimal longitude (-180 to 180)."
@@ -36,7 +37,7 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["name", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "is_headquarters", "latitude", "longitude", "thumbnail"]
+        fields = ["name", "parent", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "is_headquarters", "latitude", "longitude", "thumbnail"]
 
     def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:

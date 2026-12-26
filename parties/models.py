@@ -64,6 +64,7 @@ class Company(models.Model):
 
 class Location(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="locations")
+    parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", verbose_name=_("Parent location"))
     name = models.CharField(_("Location name"), max_length=100)
     legal_name = models.CharField(_("Legal name"), max_length=200, blank=True)
     tax_identifier = models.CharField(_("Tax identifier"), max_length=100, blank=True)
