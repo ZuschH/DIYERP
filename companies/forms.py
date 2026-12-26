@@ -39,8 +39,10 @@ class LocationForm(forms.ModelForm):
     country_code = forms.CharField(max_length=2, label="Country code", initial="DE", help_text="ISO 3166-1 alpha-2 code, for example DE, US or JP.", widget=forms.TextInput(attrs={"title": "ISO 3166-1 alpha-2 country code."}))
 
     def __init__(self, *args, **kwargs):
+        self.company = kwargs.pop("company", None)
         super().__init__(*args, **kwargs)
-        self.fields["parent"].queryset = Location.objects.filter(company=self.instance.company).exclude(pk=self.instance.pk) if self.instance and self.instance.pk else Location.objects.none()
+        company = self.company or (self.instance.company if self.instance and self.instance.pk else None)
+        self.fields["parent"].queryset = Location.objects.filter(company=company).exclude(pk=self.instance.pk) if company else Location.objects.none()
         self.fields["latitude"].help_text = "Optional decimal latitude (-90 to 90)."
         self.fields["latitude"].widget.attrs["title"] = "Optional decimal latitude (-90 to 90)."
         self.fields["longitude"].help_text = "Optional decimal longitude (-180 to 180)."
@@ -58,6 +60,9 @@ class LocationForm(forms.ModelForm):
 
     def clean_parent(self):
         parent = self.cleaned_data.get("parent")
+        company = self.company or (self.instance.company if self.instance and self.instance.pk else None)
+        if parent and company and parent.company_id != company.pk:
+            raise forms.ValidationError("The parent location must belong to the same company.")
         current = parent
         while current:
             if self.instance and current.pk == self.instance.pk:
