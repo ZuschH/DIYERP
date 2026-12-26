@@ -1,6 +1,6 @@
 from django.db import IntegrityError, transaction
 from django.test import TestCase
-from .models import Address, Company, CompanyContact, Contact, Location
+from .models import Address, Company, CompanyContact, Contact, Location, LocationContact
 
 
 class PartyDomainTests(TestCase):
@@ -31,3 +31,13 @@ class PartyDomainTests(TestCase):
             with transaction.atomic():
                 CompanyContact.objects.create(company=self.company, contact=second_contact, is_primary=True)
         self.assertTrue(first.is_primary)
+
+    def test_location_can_have_a_parent_and_contact(self):
+        parent_address = Address.objects.create(postal_code="100-0001", country_code="JP")
+        child_address = Address.objects.create(postal_code="75001", country_code="FR")
+        parent = Location.objects.create(company=self.company, name="HQ", address=parent_address)
+        child = Location.objects.create(company=self.company, name="Branch", address=child_address, parent=parent)
+        link = LocationContact.objects.create(location=child, contact=self.contact, role="Manager", is_primary=True)
+        self.assertEqual(child.parent, parent)
+        self.assertEqual(child.contact_links.get(), link)
+        self.assertTrue(link.is_primary)

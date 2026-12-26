@@ -64,7 +64,7 @@ def company_delete(request, pk):
 @permission_required("parties.add_location", raise_exception=True)
 def location_create(request, company_pk):
     company = get_object_or_404(Company, pk=company_pk)
-    form = LocationForm(request.POST or None, request.FILES or None)
+    form = LocationForm(request.POST or None, request.FILES or None, company=company)
     if request.method == "POST" and form.is_valid():
         location = form.save(commit=False)
         location.company = company
@@ -78,7 +78,7 @@ def location_create(request, company_pk):
 def location_edit(request, company_pk, pk):
     company = get_object_or_404(Company, pk=company_pk)
     location = get_object_or_404(Location, pk=pk, company=company)
-    form = LocationForm(request.POST or None, request.FILES or None, instance=location)
+    form = LocationForm(request.POST or None, request.FILES or None, instance=location, company=company)
     if request.method == "POST" and form.is_valid():
         form.save()
         record(request.user, "update", location, f"Location updated: {location.name} @ {company.name}")

@@ -9,6 +9,15 @@ class CompanyForm(forms.ModelForm):
         model = Company
         fields = ["name", "parent", "notes", "thumbnail"]
 
+    def clean_parent(self):
+        parent = self.cleaned_data.get("parent")
+        current = parent
+        while current:
+            if self.instance and current.pk == self.instance.pk:
+                raise forms.ValidationError("A company cannot be its own ancestor.")
+            current = current.parent
+        return parent
+
 class CompanyContactForm(forms.ModelForm):
     contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
     class Meta:
@@ -46,6 +55,15 @@ class LocationForm(forms.ModelForm):
         if self.instance and self.instance.pk and self.instance.address_id:
             for field in ("address_line1", "address_line2", "postal_code", "locality", "administrative_area", "country_code"):
                 self.initial[field] = getattr(self.instance.address, field)
+
+    def clean_parent(self):
+        parent = self.cleaned_data.get("parent")
+        current = parent
+        while current:
+            if self.instance and current.pk == self.instance.pk:
+                raise forms.ValidationError("A location cannot be its own ancestor.")
+            current = current.parent
+        return parent
 
     def save(self, commit=True):
         location = super().save(commit=False)
