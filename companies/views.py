@@ -1,9 +1,11 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from parties.models import Company
 from .forms import CompanyContactForm, CompanyForm, LocationForm
 from parties.models import Location
+from parties.models import Contact
 from core.audit import record
 
 @login_required
@@ -108,6 +110,15 @@ def contact_link_create(request, company_pk):
         record(request.user, "create", link, f"Contact linked: {link.contact} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
     return render(request, "companies/contact_link_form.html", {"form": form, "company": company})
+
+@login_required
+@permission_required("parties.view_contact", raise_exception=True)
+def contact_search(request):
+    query = request.GET.get("q", "").strip()
+    contacts = Contact.objects.all()
+    if query:
+        contacts = contacts.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(email__icontains=query))
+    return JsonResponse({"results": [{"id": c.pk, "label": str(c), "email": c.email} for c in contacts.order_by("last_name", "first_name")[:20]]})
 
 @login_required
 @permission_required("parties.delete_companycontact", raise_exception=True)

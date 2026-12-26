@@ -13,6 +13,7 @@ urlpatterns = [
     path("<int:company_pk>/locations/<int:pk>/edit/", views.location_edit, name="location-edit"),
     path("<int:company_pk>/locations/<int:pk>/delete/", views.location_delete, name="location-delete"),
     path("<int:company_pk>/contacts/new/", views.contact_link_create, name="contact-link-create"),
+    path("contacts/search/", views.contact_search, name="contact-search"),
     path("<int:company_pk>/contacts/<int:pk>/edit/", views.contact_link_edit, name="contact-link-edit"),
     path("<int:company_pk>/contacts/<int:pk>/delete/", views.contact_link_delete, name="contact-link-delete"),
 ]
