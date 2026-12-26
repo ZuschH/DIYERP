@@ -46,6 +46,7 @@ class Address(models.Model):
 
 class Company(models.Model):
     name = models.CharField(_("Company name"), max_length=200, unique=True)
+    parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", verbose_name=_("Parent company"))
     notes = models.TextField(_("Notes"), blank=True)
     thumbnail = models.ImageField(_("Thumbnail"), upload_to="thumbnails/companies/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

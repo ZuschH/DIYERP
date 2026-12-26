@@ -20,7 +20,7 @@ def company_list(request):
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
 def company_detail(request, pk):
-    company = get_object_or_404(Company.objects.prefetch_related("locations__address", "contact_links__contact"), pk=pk)
+    company = get_object_or_404(Company.objects.prefetch_related("locations__address", "locations__contact_links__contact", "contact_links__contact"), pk=pk)
     return render(request, "companies/detail.html", {"company": company})
 
 @login_required

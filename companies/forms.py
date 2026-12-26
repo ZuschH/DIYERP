@@ -2,9 +2,12 @@ from django import forms
 from parties.models import Address, Company, CompanyContact, Contact, Location, LocationContact
 
 class CompanyForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["parent"].queryset = Company.objects.exclude(pk=self.instance.pk) if self.instance and self.instance.pk else Company.objects.all()
     class Meta:
         model = Company
-        fields = ["name", "notes", "thumbnail"]
+        fields = ["name", "parent", "notes", "thumbnail"]
 
 class CompanyContactForm(forms.ModelForm):
     contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
