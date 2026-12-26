@@ -64,8 +64,10 @@ class Company(models.Model):
         super().save(*args, **kwargs)
 
 class Location(models.Model):
+    RELATION_TYPES = [("branch", _("Branch")), ("site", _("Site")), ("office", _("Office")), ("other", _("Other"))]
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="locations")
     parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", verbose_name=_("Parent location"))
+    relation_type = models.CharField(_("Relation type"), max_length=20, choices=RELATION_TYPES, default="site")
     name = models.CharField(_("Location name"), max_length=100)
     legal_name = models.CharField(_("Legal name"), max_length=200, blank=True)
     tax_identifier = models.CharField(_("Tax identifier"), max_length=100, blank=True)
