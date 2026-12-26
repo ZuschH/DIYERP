@@ -109,6 +109,20 @@ class CompanyContact(models.Model):
     def __str__(self):
         return f"{self.contact} @ {self.company}"
 
+class OrganizationUnit(models.Model):
+    UNIT_TYPES = [("company", _("Company")), ("location", _("Location"))]
+    unit_type = models.CharField(_("Unit type"), max_length=20, choices=UNIT_TYPES)
+    name = models.CharField(_("Name"), max_length=200)
+    parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", verbose_name=_("Parent unit"))
+    company = models.OneToOneField(Company, on_delete=models.CASCADE, null=True, blank=True, related_name="organization_unit")
+    location = models.OneToOneField(Location, on_delete=models.CASCADE, null=True, blank=True, related_name="organization_unit")
+    class Meta:
+        ordering = ["name"]
+        verbose_name = _("Organization unit")
+        verbose_name_plural = _("Organization units")
+    def __str__(self):
+        return self.name
+
 class LocationContact(models.Model):
     location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="contact_links")
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="location_links")
