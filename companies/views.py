@@ -17,9 +17,13 @@ def company_list(request):
     if query:
         companies = companies.filter(Q(name__icontains=query) | Q(notes__icontains=query))
     company_rows = []
+    row_status = {}
     def add_location(location, depth, parent_key):
         key = f"location-{location.pk}"
         company_rows.append({"location": location, "depth": depth, "key": key, "parent_key": parent_key})
+        commercial = all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code])
+        contact = all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality])
+        row_status[key] = "warning" if not commercial else ("info" if not contact else "")
         for child_location in location.children.all():
             add_location(child_location, depth + 1, key)
 
@@ -27,6 +31,7 @@ def company_list(request):
         key = f"company-{company.pk}"
         parent_key = f"company-{company.parent_id}" if company.parent_id else ""
         company_rows.append({"company": company, "depth": depth, "key": key, "parent_key": parent_key})
+        row_status[key] = "danger" if not company.locations.exists() or not company.contact_links.filter(is_primary=True).exists() else ""
         for location in company.locations.filter(parent__isnull=True):
             add_location(location, depth + 1, key)
         for child in company.children.all():
@@ -34,7 +39,7 @@ def company_list(request):
     roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
     for root in roots:
         add_company(root)
-    return render(request, "companies/list_v5.html", {"companies": companies, "company_rows": company_rows, "query": query})
+    return render(request, "companies/list_v5.html", {"companies": companies, "company_rows": company_rows, "row_status": row_status, "query": query})
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
