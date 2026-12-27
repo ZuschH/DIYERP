@@ -27,7 +27,7 @@ def company_list(request):
     roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
     for root in roots:
         add_company(root)
-    return render(request, "companies/list_v3.html", {"companies": companies, "company_rows": company_rows, "query": query})
+    return render(request, "companies/list_v4.html", {"companies": companies, "company_rows": company_rows, "query": query})
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
