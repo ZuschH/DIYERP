@@ -147,7 +147,7 @@ def location_edit(request, company_pk, pk):
         form.save()
         record(request.user, "update", location, f"Location updated: {location.name} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
-    return render(request, "companies/location_form.html", {"form": form, "company": company, "location": location})
+    return render(request, "companies/location_form.html", {"form": form, "company": company, "location": location, "location_status": _location_status(location)})
 
 @login_required
 @permission_required("parties.delete_location", raise_exception=True)
