@@ -10,14 +10,18 @@ from parties.models import Contact, LocationContact
 from core.audit import record
 
 def _location_status(location):
+    if not location.contact_links.filter(is_primary=True).exists():
+        return "danger"
     commercial = all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code])
     contact = all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality])
     return "warning" if not commercial else ("info" if not contact else "")
 
 def _location_missing_fields(location):
+    primary = [("Primary contact", location.contact_links.filter(is_primary=True).exists())]
     commercial = [("Legal name", location.legal_name), ("Tax identifier", location.tax_identifier), ("Registration number", location.registration_number), ("Country code", location.address.country_code)]
     contact = [("Central phone", location.central_phone), ("Central email", location.central_email), ("Website", location.website_url), ("Address line 1", location.address.address_line1), ("Postal code", location.address.postal_code), ("Locality", location.address.locality)]
     return {
+        "danger": [label for label, value in primary if not value],
         "warning": [label for label, value in commercial if not value],
         "info": [label for label, value in contact if not value],
     }
