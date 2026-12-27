@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from parties.models import Company
 from .forms import CompanyContactForm, CompanyForm, LocationForm, LocationContactForm
 from parties.models import Location
@@ -52,10 +53,10 @@ def company_detail(request, pk):
         locations = locations.filter(relation_type=location_relation)
     location_sort_fields = {"name": "name", "relation": "relation_type", "locality": "address__locality"}
     locations = locations.order_by(location_sort_fields.get(location_sort, "name"), "pk")
-    contact_rows = [{"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": company.name, "company_pk": company.pk} for link in company.contact_links.all()]
+    contact_rows = [{"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": company.name, "company_pk": company.pk, "edit_url": reverse("companies:contact-link-edit", args=[company.pk, link.pk]), "delete_url": reverse("companies:contact-link-delete", args=[company.pk, link.pk])} for link in company.contact_links.all()]
     for location in company.locations.all():
         for link in location.contact_links.all():
-            contact_rows.append({"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": location.name, "location_pk": location.pk})
+            contact_rows.append({"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": location.name, "location_pk": location.pk, "edit_url": reverse("companies:location-contact-edit", args=[location.pk, link.pk]), "delete_url": reverse("companies:location-contact-delete", args=[location.pk, link.pk])})
     if contact_query:
         contact_rows = [row for row in contact_rows if contact_query.lower() in str(row["contact"]).lower() or contact_query.lower() in (row["contact"].email or "").lower() or contact_query.lower() in row["scope"].lower()]
     if contact_scope == "company":
@@ -65,7 +66,7 @@ def company_detail(request, pk):
     for row in contact_rows:
         row["display_name"] = f"{row['contact'].first_name} {row['contact'].last_name}".strip() if contact_sort != "last_first" else f"{row['contact'].last_name}, {row['contact'].first_name}".strip(", ")
     contact_rows.sort(key=lambda row: (row["display_name"].lower(), row["scope"].lower()) if contact_sort != "scope" else (row["scope"].lower(), row["display_name"].lower()))
-    return render(request, "companies/detail_v6.html", {"company": company, "locations": locations, "contact_rows": contact_rows, "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
+    return render(request, "companies/detail_v7.html", {"company": company, "locations": locations, "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
 
 @login_required
 @permission_required("parties.view_location", raise_exception=True)
