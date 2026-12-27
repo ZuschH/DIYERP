@@ -14,6 +14,14 @@ def _location_status(location):
     contact = all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality])
     return "warning" if not commercial else ("info" if not contact else "")
 
+def _location_missing_fields(location):
+    commercial = [("Legal name", location.legal_name), ("Tax identifier", location.tax_identifier), ("Registration number", location.registration_number), ("Country code", location.address.country_code)]
+    contact = [("Central phone", location.central_phone), ("Central email", location.central_email), ("Website", location.website_url), ("Address line 1", location.address.address_line1), ("Postal code", location.address.postal_code), ("Locality", location.address.locality)]
+    return {
+        "warning": [label for label, value in commercial if not value],
+        "info": [label for label, value in contact if not value],
+    }
+
 def _company_status(company):
     return "danger" if not company.locations.exists() or not company.contact_links.filter(is_primary=True).exists() else ""
 
@@ -147,7 +155,8 @@ def location_edit(request, company_pk, pk):
         form.save()
         record(request.user, "update", location, f"Location updated: {location.name} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
-    return render(request, "companies/location_form.html", {"form": form, "company": company, "location": location, "location_status": _location_status(location)})
+    status = _location_status(location)
+    return render(request, "companies/location_form.html", {"form": form, "company": company, "location": location, "location_status": status, "location_missing_fields": _location_missing_fields(location).get(status, [])})
 
 @login_required
 @permission_required("parties.delete_location", raise_exception=True)
