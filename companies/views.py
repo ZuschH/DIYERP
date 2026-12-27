@@ -47,7 +47,7 @@ def company_detail(request, pk):
     for row in contact_rows:
         row["display_name"] = f"{row['contact'].first_name} {row['contact'].last_name}".strip() if contact_sort != "last_first" else f"{row['contact'].last_name}, {row['contact'].first_name}".strip(", ")
     contact_rows.sort(key=lambda row: (row["display_name"].lower(), row["scope"].lower()) if contact_sort != "scope" else (row["scope"].lower(), row["display_name"].lower()))
-    return render(request, "companies/detail_v3.html", {"company": company, "locations": locations, "contact_rows": contact_rows, "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
+    return render(request, "companies/detail_v2.html", {"company": company, "locations": locations, "contact_rows": contact_rows, "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
 
 @login_required
 @permission_required("parties.view_location", raise_exception=True)
