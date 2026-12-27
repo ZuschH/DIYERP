@@ -36,6 +36,16 @@ class CompanyContactForm(forms.ModelForm):
         model = CompanyContact
         fields = ["contact", "role", "is_primary"]
 
+    def __init__(self, *args, **kwargs):
+        self.company = kwargs.pop("company", None)
+        super().__init__(*args, **kwargs)
+
+    def clean_contact(self):
+        contact = self.cleaned_data["contact"]
+        if self.company and CompanyContact.objects.filter(company=self.company, contact=contact).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("This contact is already linked to this company.")
+        return contact
+
 class LocationContactForm(forms.ModelForm):
     contact = forms.ModelChoiceField(queryset=Contact.objects.order_by("last_name", "first_name"), label="Contact")
     class Meta:

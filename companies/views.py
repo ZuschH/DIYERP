@@ -218,7 +218,7 @@ def location_contact_delete(request, location_pk, pk):
 @permission_required("parties.add_companycontact", raise_exception=True)
 def contact_link_create(request, company_pk):
     company = get_object_or_404(Company, pk=company_pk)
-    form = CompanyContactForm(request.POST or None)
+    form = CompanyContactForm(request.POST or None, company=company)
     if request.method == "POST" and form.is_valid():
         link = form.save(commit=False)
         link.company = company
@@ -254,7 +254,7 @@ def contact_link_delete(request, company_pk, pk):
 def contact_link_edit(request, company_pk, pk):
     company = get_object_or_404(Company, pk=company_pk)
     link = get_object_or_404(company.contact_links, pk=pk)
-    form = CompanyContactForm(request.POST or None, instance=link)
+    form = CompanyContactForm(request.POST or None, instance=link, company=company)
     if request.method == "POST" and form.is_valid():
         if form.cleaned_data["is_primary"]:
             company.contact_links.exclude(pk=link.pk).filter(is_primary=True).update(is_primary=False)
