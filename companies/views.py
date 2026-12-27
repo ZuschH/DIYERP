@@ -41,9 +41,7 @@ def company_list(request):
     def add_location(location, depth, parent_key):
         key = f"location-{location.pk}"
         company_rows.append({"location": location, "depth": depth, "key": key, "parent_key": parent_key})
-        commercial = all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code])
-        contact = all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality])
-        row_status[key] = "warning" if not commercial else ("info" if not contact else "")
+        row_status[key] = _location_status(location)
         for child_location in location.children.all():
             add_location(child_location, depth + 1, key)
 
