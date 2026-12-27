@@ -4,6 +4,8 @@ from django.urls import reverse
 
 from parties.models import Address, Company, CompanyContact, Contact, Location, OrganizationUnit
 from .forms import CompanyForm, LocationForm
+from .dashboard import get_dashboard_status
+from core.dashboard import DashboardSeverity
 
 
 class OrganizationParentFormTests(TestCase):
@@ -115,3 +117,21 @@ class CompanyDetailFilteringTests(TestCase):
 
         self.assertEqual(child_row["parent_key"], parent_row["key"])
         self.assertEqual(child_row["depth"], parent_row["depth"] + 1)
+
+    def test_company_status_is_red_without_location_or_primary_contact(self):
+        status = get_dashboard_status(self.user)
+        self.assertEqual(status.severity, DashboardSeverity.ERROR)
+
+    def test_location_status_is_yellow_for_missing_commercial_data(self):
+        location = Location.objects.create(company=self.company, name="Site", address=Address.objects.create(postal_code="75177", locality="Pforzheim"))
+        status = get_dashboard_status(self.user)
+        self.assertEqual(status.severity, DashboardSeverity.ERROR)
+        self.company.contact_links.create(contact=Contact.objects.create(first_name="Ada", last_name="Lovelace"), is_primary=True)
+        status = get_dashboard_status(self.user)
+        self.assertEqual(status.severity, DashboardSeverity.WARNING)
+
+    def test_location_status_is_blue_when_only_contact_data_is_missing(self):
+        location = Location.objects.create(company=self.company, name="Site", legal_name="Site GmbH", tax_identifier="DE123", registration_number="HRB1", address=Address.objects.create(postal_code="75177", locality="Pforzheim", country_code="DE", address_line1="Main Street 1"))
+        self.company.contact_links.create(contact=Contact.objects.create(first_name="Ada", last_name="Lovelace"), is_primary=True)
+        status = get_dashboard_status(self.user)
+        self.assertEqual(status.severity, DashboardSeverity.INFO)

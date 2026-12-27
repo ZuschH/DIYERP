@@ -36,6 +36,10 @@ def company_list(request):
             add_location(location, depth + 1, key)
         for child in company.children.all():
             add_company(child, depth + 1)
+        descendants = [row_status.get(row["key"], "") for row in company_rows if row.get("parent_key", "").startswith(key)]
+        priorities = {"": 0, "info": 1, "warning": 2, "danger": 3}
+        highest = max([row_status[key], *descendants], key=lambda value: priorities[value])
+        row_status[key] = highest
     roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
     for root in roots:
         add_company(root)
