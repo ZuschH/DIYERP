@@ -1,6 +1,8 @@
 from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.urls import reverse
 
-from parties.models import Address, Company, Location, OrganizationUnit
+from parties.models import Address, Company, CompanyContact, Contact, Location, OrganizationUnit
 from .forms import CompanyForm, LocationForm
 
 
@@ -62,3 +64,42 @@ class OrganizationParentFormTests(TestCase):
         child.refresh_from_db()
         self.assertEqual(child.parent, parent)
         self.assertEqual(child.organization_unit.parent.location, parent)
+
+
+class CompanyDetailFilteringTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_superuser(username="company-viewer", password="secret123")
+        self.client.login(username="company-viewer", password="secret123")
+        self.company = Company.objects.create(name="Company")
+
+    def test_locations_can_be_searched_and_sorted(self):
+        Location.objects.create(company=self.company, name="Zeta Site", address=Address.objects.create(postal_code="10000", locality="Berlin"))
+        Location.objects.create(company=self.company, name="Alpha Office", address=Address.objects.create(postal_code="20000", locality="Paris"))
+
+        response = self.client.get(reverse("companies:detail", args=[self.company.pk]), {"location_q": "Office", "location_sort": "name"})
+
+        self.assertContains(response, "Alpha Office")
+        self.assertNotContains(response, "Zeta Site")
+
+    def test_contacts_can_be_searched_and_sorted(self):
+        contact = Contact.objects.create(first_name="Ada", last_name="Lovelace", email="ada@example.test")
+        other = Contact.objects.create(first_name="Grace", last_name="Hopper")
+        CompanyContact.objects.create(company=self.company, contact=contact, role="Architect")
+        CompanyContact.objects.create(company=self.company, contact=other, role="Engineer")
+
+        response = self.client.get(reverse("companies:detail", args=[self.company.pk]), {"contact_q": "Ada", "contact_sort": "name"})
+
+        self.assertContains(response, "Ada Lovelace")
+        self.assertNotContains(response, "Grace Hopper")
+
+    def test_global_search_finds_location_locality(self):
+        location = Location.objects.create(
+            company=self.company,
+            name="German Site",
+            address=Address.objects.create(postal_code="75177", locality="Pforzheim"),
+        )
+
+        response = self.client.get(reverse("global-search"), {"q": "Pforzheim"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(any(result["title"] == location.name for result in response.json()["results"]))

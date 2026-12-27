@@ -21,7 +21,31 @@ def company_list(request):
 @permission_required("parties.view_company", raise_exception=True)
 def company_detail(request, pk):
     company = get_object_or_404(Company.objects.prefetch_related("locations__address", "locations__contact_links__contact", "contact_links__contact"), pk=pk)
-    return render(request, "companies/detail.html", {"company": company})
+    location_query = request.GET.get("location_q", "").strip()
+    location_relation = request.GET.get("location_relation", "")
+    contact_query = request.GET.get("contact_q", "").strip()
+    contact_scope = request.GET.get("contact_scope", "")
+    location_sort = request.GET.get("location_sort", "name")
+    contact_sort = request.GET.get("contact_sort", "name")
+    locations = company.locations.all()
+    if location_query:
+        locations = locations.filter(Q(name__icontains=location_query) | Q(legal_name__icontains=location_query) | Q(address__locality__icontains=location_query))
+    if location_relation:
+        locations = locations.filter(relation_type=location_relation)
+    location_sort_fields = {"name": "name", "relation": "relation_type", "locality": "address__locality"}
+    locations = locations.order_by(location_sort_fields.get(location_sort, "name"), "pk")
+    contact_rows = [{"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": company.name, "company_pk": company.pk} for link in company.contact_links.all()]
+    for location in company.locations.all():
+        for link in location.contact_links.all():
+            contact_rows.append({"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": location.name, "location_pk": location.pk})
+    if contact_query:
+        contact_rows = [row for row in contact_rows if contact_query.lower() in str(row["contact"]).lower() or contact_query.lower() in (row["contact"].email or "").lower() or contact_query.lower() in row["scope"].lower()]
+    if contact_scope == "company":
+        contact_rows = [row for row in contact_rows if row.get("company_pk")]
+    elif contact_scope == "location":
+        contact_rows = [row for row in contact_rows if row.get("location_pk")]
+    contact_rows.sort(key=lambda row: (str(row["contact"]).lower(), row["scope"].lower()) if contact_sort == "name" else (row["scope"].lower(), str(row["contact"]).lower()))
+    return render(request, "companies/detail_v2.html", {"company": company, "locations": locations, "contact_rows": contact_rows, "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
 
 @login_required
 @permission_required("parties.view_location", raise_exception=True)
