@@ -8,13 +8,11 @@ from .forms import CompanyContactForm, CompanyForm, LocationForm, LocationContac
 from parties.models import Location
 from parties.models import Contact, LocationContact
 from core.audit import record
+from .status import StatusIssue, location_issues, highest_priority
 
 def _location_status(location):
-    if not location.contact_links.filter(is_primary=True).exists():
-        return "danger"
-    commercial = all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code])
-    contact = all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality])
-    return "warning" if not commercial else ("info" if not contact else "")
+    issue = highest_priority(location_issues(location))
+    return issue.severity if issue else ""
 
 def _location_missing_fields(location):
     primary = [("Primary contact", location.contact_links.filter(is_primary=True).exists())]
@@ -107,7 +105,11 @@ def company_detail(request, pk):
 def location_detail(request, pk):
     location = get_object_or_404(Location.objects.select_related("company", "address").prefetch_related("children", "contact_links__contact"), pk=pk)
     status = _location_status(location)
-    return render(request, "companies/location_detail.html", {"location": location, "location_status": status, "location_missing_fields": _location_missing_fields(location).get(status, []), "missing_contacts": not location.contact_links.exists()})
+    issues = location_issues(location, contact_create_url=reverse("companies:location-contact-create", args=[location.pk]))
+    issue = highest_priority(issues)
+    if issue and issue.code != "location.primary_contact":
+        issue = StatusIssue(issue.severity, issue.code, issue.message, reverse("companies:location-edit", args=[location.company.pk, location.pk]))
+    return render(request, "companies/location_detail.html", {"location": location, "location_status": status, "location_missing_fields": _location_missing_fields(location).get(status, []), "missing_contacts": not location.contact_links.exists(), "status_issue": issue})
 
 @login_required
 @permission_required("parties.add_company", raise_exception=True)
