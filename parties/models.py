@@ -81,12 +81,10 @@ class Location(models.Model):
     is_customer = models.BooleanField(_("Customer"), default=False)
     is_supplier = models.BooleanField(_("Supplier"), default=False)
     address = models.OneToOneField(Address, on_delete=models.CASCADE, related_name="location")
-    is_headquarters = models.BooleanField(_("Headquarters"), default=False)
     latitude = models.DecimalField(_("Latitude"), max_digits=9, decimal_places=6, null=True, blank=True, validators=[MinValueValidator(-90), MaxValueValidator(90)])
     longitude = models.DecimalField(_("Longitude"), max_digits=9, decimal_places=6, null=True, blank=True, validators=[MinValueValidator(-180), MaxValueValidator(180)])
     class Meta:
         ordering = ["company", "name"]
-        constraints = [models.UniqueConstraint(fields=["company"], condition=models.Q(is_headquarters=True), name="one_headquarters_per_company")]
         verbose_name = _("Location")
         verbose_name_plural = _("Locations")
     def __str__(self):
@@ -121,7 +119,7 @@ class OrganizationUnit(models.Model):
         verbose_name = _("Organization unit")
         verbose_name_plural = _("Organization units")
     def __str__(self):
-        return self.name
+        return f"{self.get_unit_type_display()} · {self.name}"
 
 class LocationContact(models.Model):
     location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="contact_links")
