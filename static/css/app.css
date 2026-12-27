@@ -86,3 +86,11 @@ tr.border-danger .text-bg-danger{animation:company-status-pulse 1s ease-in-out i
 tr.border-danger{outline-color:var(--erp-status-danger);animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite!important}
 tr.border-danger .text-bg-danger{animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite!important}
 @media(prefers-reduced-motion:reduce){tr.border-danger,tr.border-danger .text-bg-danger{animation:none!important}}
+
+/* Every red status indicator uses the shared tile pulse. */
+.status-frame.border-danger,
+.border-danger.status-detail-marker,
+a.border-danger,
+button.border-danger,
+.text-bg-danger{animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.status-frame.border-danger,.border-danger.status-detail-marker,a.border-danger,button.border-danger,.text-bg-danger{animation:none}}
