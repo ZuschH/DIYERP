@@ -98,8 +98,9 @@ def company_detail(request, pk):
 @login_required
 @permission_required("parties.view_location", raise_exception=True)
 def location_detail(request, pk):
-    location = get_object_or_404(Location.objects.select_related("company", "address"), pk=pk)
-    return render(request, "companies/location_detail.html", {"location": location})
+    location = get_object_or_404(Location.objects.select_related("company", "address").prefetch_related("children", "contact_links__contact"), pk=pk)
+    status = _location_status(location)
+    return render(request, "companies/location_detail.html", {"location": location, "location_status": status, "location_missing_fields": _location_missing_fields(location).get(status, []), "missing_contacts": not location.contact_links.exists()})
 
 @login_required
 @permission_required("parties.add_company", raise_exception=True)
