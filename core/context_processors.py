@@ -60,8 +60,11 @@ def _breadcrumbs(request):
         try:
             from parties.models import Company, Location
             location = None
-            if match.url_name.startswith("location-") and match.kwargs.get("pk"):
-                location = Location.objects.select_related("company").get(pk=match.kwargs["pk"])
+            location_pk = match.kwargs.get("location_pk")
+            if location_pk is None and match.url_name in {"location-detail", "location-edit", "location-delete"}:
+                location_pk = match.kwargs.get("pk")
+            if match.url_name.startswith("location-") and location_pk:
+                location = Location.objects.select_related("company").get(pk=location_pk)
                 company = location.company
             else:
                 company = Company.objects.get(pk=match.kwargs.get("company_pk") or match.kwargs.get("pk"))
@@ -80,6 +83,22 @@ def _breadcrumbs(request):
                 items[-1]["current"] = True
             return items
         except (Company.DoesNotExist, Location.DoesNotExist, TypeError, ValueError):
+            pass
+    if match and parts[0] == "contacts" and match.url_name in {"detail", "edit", "delete"}:
+        try:
+            from parties.models import Contact
+            contact = Contact.objects.get(pk=match.kwargs["pk"])
+            items = [
+                {"label": _("Dashboard"), "url": f"{prefix}/"},
+                {"label": _("Contacts"), "url": f"{prefix}/contacts/"},
+                {"label": str(contact), "url": f"{prefix}/contacts/{contact.pk}/"},
+            ]
+            if match.url_name != "detail":
+                items.append({"label": labels.get(match.url_name, match.url_name.title()), "url": request.path_info, "current": True})
+            else:
+                items[-1]["current"] = True
+            return items
+        except (Contact.DoesNotExist, KeyError, TypeError, ValueError):
             pass
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}

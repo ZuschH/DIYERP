@@ -12,6 +12,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.core.management import call_command
 from django.utils.translation import override
+from parties.models import Address, Company, Contact, Location
 
 
 class UserManagementTests(TestCase):
@@ -88,6 +89,48 @@ class ModuleRegistryTests(TestCase):
         modules = {module.key for module in get_registered_modules()}
         self.assertIn("customers", modules)
         self.assertNotIn("products", modules)
+
+    def test_location_breadcrumb_uses_real_company_and_location_names(self):
+        admin = get_user_model().objects.create_superuser(username="breadcrumb-admin", password="secret123")
+        self.client.login(username="breadcrumb-admin", password="secret123")
+        company = Company.objects.create(name="Parent Company")
+        location = Location.objects.create(
+            company=company,
+            name="German Site",
+            address=Address.objects.create(postal_code="75177"),
+        )
+
+        response = self.client.get(reverse("companies:location-detail", args=[location.pk]))
+        labels = [item["label"] for item in response.context["breadcrumb_items"]]
+        urls = [item["url"] for item in response.context["breadcrumb_items"]]
+
+        self.assertEqual(labels[-2:], [company.name, location.name])
+        self.assertNotIn("Locations", labels)
+        self.assertIn(reverse("companies:detail", args=[company.pk]), urls)
+
+    def test_location_contact_breadcrumb_uses_location_parent(self):
+        admin = get_user_model().objects.create_superuser(username="location-contact-admin", password="secret123")
+        self.client.login(username="location-contact-admin", password="secret123")
+        company = Company.objects.create(name="Parent Company")
+        location = Location.objects.create(
+            company=company,
+            name="German Site",
+            address=Address.objects.create(postal_code="75177"),
+        )
+
+        response = self.client.get(reverse("companies:location-contact-create", args=[location.pk]))
+        labels = [item["label"] for item in response.context["breadcrumb_items"]]
+        self.assertEqual(labels[-1], "New")
+        self.assertEqual(labels[-3:-1], [company.name, location.name])
+
+    def test_contact_breadcrumb_uses_contact_name(self):
+        admin = get_user_model().objects.create_superuser(username="contact-admin", password="secret123")
+        self.client.login(username="contact-admin", password="secret123")
+        contact = Contact.objects.create(first_name="Ada", last_name="Lovelace")
+
+        response = self.client.get(reverse("contacts:detail", args=[contact.pk]))
+        labels = [item["label"] for item in response.context["breadcrumb_items"]]
+        self.assertEqual(labels[-1], "Ada Lovelace")
 
 
 class DashboardTaskTests(TestCase):
