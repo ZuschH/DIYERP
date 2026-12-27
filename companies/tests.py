@@ -103,3 +103,15 @@ class CompanyDetailFilteringTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(any(result["title"] == location.name for result in response.json()["results"]))
+
+    def test_company_tree_nests_child_locations(self):
+        parent = Location.objects.create(company=self.company, name="France", address=Address.objects.create(postal_code="69000"))
+        child = Location.objects.create(company=self.company, name="Germany", parent=parent, address=Address.objects.create(postal_code="75177"))
+
+        response = self.client.get(reverse("companies:list"))
+        rows = response.context["company_rows"]
+        child_row = next(row for row in rows if row.get("location") == child)
+        parent_row = next(row for row in rows if row.get("location") == parent)
+
+        self.assertEqual(child_row["parent_key"], parent_row["key"])
+        self.assertEqual(child_row["depth"], parent_row["depth"] + 1)
