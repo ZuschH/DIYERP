@@ -15,7 +15,17 @@ def company_list(request):
     companies = Company.objects.all()
     if query:
         companies = companies.filter(Q(name__icontains=query) | Q(notes__icontains=query))
-    return render(request, "companies/list.html", {"companies": companies, "query": query})
+    company_rows = []
+    def add_company(company, depth=0):
+        company_rows.append({"company": company, "depth": depth})
+        for location in company.locations.all():
+            company_rows.append({"location": location, "depth": depth + 1})
+        for child in company.children.all():
+            add_company(child, depth + 1)
+    roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
+    for root in roots:
+        add_company(root)
+    return render(request, "companies/list_v2.html", {"companies": companies, "company_rows": company_rows, "query": query})
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
