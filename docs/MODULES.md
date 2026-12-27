@@ -47,7 +47,7 @@ The `parties` app is the shared domain foundation for Contacts and Companies. It
 - `Location` belongs to a Company and owns one international `Address`.
 - `CompanyContact` links a Contact to many Companies and may carry a role.
 - Customer and Supplier behaviour belongs in AddOns layered on top of these records.
-- A Company may have only one primary Contact and one headquarters Location.
+- Companies and Locations form a nested organization tree through parent relationships; a separate headquarters flag is intentionally not used.
 
 ## Required components
 

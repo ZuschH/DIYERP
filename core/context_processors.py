@@ -54,6 +54,27 @@ def _breadcrumbs(request):
                 detail_label = str(User.objects.get(pk=match.kwargs["pk"]))
         except ObjectDoesNotExist:
             detail_label = None
+    # Companies use nested URL segments; build these breadcrumbs from the
+    # actual records so collection segments never become dead links.
+    if match and parts[0] == "companies":
+        try:
+            from parties.models import Company, Location
+            company = Company.objects.get(pk=match.kwargs.get("company_pk") or match.kwargs.get("pk"))
+            items = [
+                {"label": _("Dashboard"), "url": f"{prefix}/"},
+                {"label": _("Companies"), "url": f"{prefix}/companies/"},
+                {"label": company.name, "url": f"{prefix}/companies/{company.pk}/"},
+            ]
+            if match.kwargs.get("pk") and match.url_name.startswith("location-"):
+                location = Location.objects.get(pk=match.kwargs["pk"], company=company)
+                items.append({"label": location.name, "url": f"{prefix}/companies/{company.pk}/locations/{location.pk}/"})
+            if match.url_name.endswith("-edit") or match.url_name.endswith("-create"):
+                items.append({"label": labels.get("edit" if match.url_name.endswith("-edit") else "new"), "url": request.path_info, "current": True})
+            else:
+                items[-1]["current"] = True
+            return items
+        except (Company.DoesNotExist, Location.DoesNotExist, TypeError, ValueError):
+            pass
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
     master_data_categories = system_categories | {"customers", "products"}
