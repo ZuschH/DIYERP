@@ -8,7 +8,7 @@ from .forms import CompanyContactForm, CompanyForm, LocationForm, LocationContac
 from parties.models import Location
 from parties.models import Contact, LocationContact
 from core.audit import record
-from .status import StatusIssue, location_issues, highest_priority
+from .status import StatusIssue, company_issues, location_issues, highest_priority
 
 def _location_status(location):
     issue = highest_priority(location_issues(location))
@@ -25,7 +25,8 @@ def _location_missing_fields(location):
     }
 
 def _company_status(company):
-    return "danger" if not company.locations.exists() or not company.contact_links.filter(is_primary=True).exists() else ""
+    issue = highest_priority(company_issues(company))
+    return issue.severity if issue else ""
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
@@ -93,12 +94,10 @@ def company_detail(request, pk):
     contact_rows.sort(key=lambda row: (row["display_name"].lower(), row["scope"].lower()) if contact_sort != "scope" else (row["scope"].lower(), row["display_name"].lower()))
     for location in locations:
         location.status = _location_status(location)
-    company_missing_fields = []
-    if not company.locations.exists():
-        company_missing_fields.append("Locations")
-    if not company.contact_links.filter(is_primary=True).exists():
-        company_missing_fields.append("Primary contact")
-    return render(request, "companies/detail_v7.html", {"company": company, "locations": locations, "company_status": _company_status(company), "company_missing_fields": company_missing_fields, "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
+    company_issues_list = company_issues(company, location_create_url=reverse("companies:location-create", args=[company.pk]), contact_create_url=reverse("companies:contact-link-create", args=[company.pk]))
+    company_missing_fields = [issue.message for issue in company_issues_list]
+    company_issues_json = [{"severity": issue.severity, "code": issue.code, "message": issue.message, "target_url": issue.target_url} for issue in company_issues_list]
+    return render(request, "companies/detail_v7.html", {"company": company, "locations": locations, "company_status": _company_status(company), "company_missing_fields": company_missing_fields, "company_issues": company_issues_json, "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
 
 @login_required
 @permission_required("parties.view_location", raise_exception=True)
