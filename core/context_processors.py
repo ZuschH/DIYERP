@@ -59,14 +59,20 @@ def _breadcrumbs(request):
     if match and parts[0] == "companies":
         try:
             from parties.models import Company, Location
-            company = Company.objects.get(pk=match.kwargs.get("company_pk") or match.kwargs.get("pk"))
+            location = None
+            if match.url_name.startswith("location-") and match.kwargs.get("pk"):
+                location = Location.objects.select_related("company").get(pk=match.kwargs["pk"])
+                company = location.company
+            else:
+                company = Company.objects.get(pk=match.kwargs.get("company_pk") or match.kwargs.get("pk"))
             items = [
                 {"label": _("Dashboard"), "url": f"{prefix}/"},
                 {"label": _("Companies"), "url": f"{prefix}/companies/"},
                 {"label": company.name, "url": f"{prefix}/companies/{company.pk}/"},
             ]
-            if match.kwargs.get("pk") and match.url_name.startswith("location-"):
+            if location is None and match.kwargs.get("pk") and match.url_name.startswith("location-"):
                 location = Location.objects.get(pk=match.kwargs["pk"], company=company)
+            if location is not None:
                 items.append({"label": location.name, "url": f"{prefix}/companies/{company.pk}/locations/{location.pk}/"})
             if match.url_name.endswith("-edit") or match.url_name.endswith("-create"):
                 items.append({"label": labels.get("edit" if match.url_name.endswith("-edit") else "new"), "url": request.path_info, "current": True})
