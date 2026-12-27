@@ -4,3 +4,6 @@ class PartiesConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "parties"
     verbose_name = "Contacts and companies"
+
+    def ready(self):
+        from . import signals  # noqa: F401

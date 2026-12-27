@@ -1,6 +1,6 @@
 from django.db import IntegrityError, transaction
 from django.test import TestCase
-from .models import Address, Company, CompanyContact, Contact, Location, LocationContact
+from .models import Address, Company, CompanyContact, Contact, Location, LocationContact, OrganizationUnit
 
 
 class PartyDomainTests(TestCase):
@@ -47,3 +47,17 @@ class PartyDomainTests(TestCase):
         child = Company.objects.create(name="Operating Company", parent=parent)
         self.assertEqual(child.parent, parent)
         self.assertIn(child, list(parent.children.all()))
+
+    def test_organization_units_follow_company_and_location_hierarchy(self):
+        parent = Company.objects.create(name="Group")
+        child = Company.objects.create(name="Subsidiary", parent=parent)
+        address = Address.objects.create(postal_code="75177", country_code="DE")
+        location = Location.objects.create(company=child, name="Branch", address=address)
+        child.refresh_from_db()
+        location.refresh_from_db()
+        self.assertEqual(child.organization_unit.parent.company, parent)
+        self.assertEqual(location.organization_unit.parent.company, child)
+        child.name = "Subsidiary Renamed"
+        child.save()
+        child.organization_unit.refresh_from_db()
+        self.assertEqual(child.organization_unit.name, "Subsidiary Renamed")
