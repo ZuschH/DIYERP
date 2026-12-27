@@ -16,12 +16,18 @@ def company_list(request):
     if query:
         companies = companies.filter(Q(name__icontains=query) | Q(notes__icontains=query))
     company_rows = []
+    def add_location(location, depth, parent_key):
+        key = f"location-{location.pk}"
+        company_rows.append({"location": location, "depth": depth, "key": key, "parent_key": parent_key})
+        for child_location in location.children.all():
+            add_location(child_location, depth + 1, key)
+
     def add_company(company, depth=0):
         key = f"company-{company.pk}"
         parent_key = f"company-{company.parent_id}" if company.parent_id else ""
         company_rows.append({"company": company, "depth": depth, "key": key, "parent_key": parent_key})
-        for location in company.locations.all():
-            company_rows.append({"location": location, "depth": depth + 1, "key": f"location-{location.pk}", "parent_key": key})
+        for location in company.locations.filter(parent__isnull=True):
+            add_location(location, depth + 1, key)
         for child in company.children.all():
             add_company(child, depth + 1)
     roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
