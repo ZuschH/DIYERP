@@ -93,7 +93,12 @@ def company_detail(request, pk):
     contact_rows.sort(key=lambda row: (row["display_name"].lower(), row["scope"].lower()) if contact_sort != "scope" else (row["scope"].lower(), row["display_name"].lower()))
     for location in locations:
         location.status = _location_status(location)
-    return render(request, "companies/detail_v7.html", {"company": company, "locations": locations, "company_status": _company_status(company), "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
+    company_missing_fields = []
+    if not company.locations.exists():
+        company_missing_fields.append("Locations")
+    if not company.contact_links.filter(is_primary=True).exists():
+        company_missing_fields.append("Primary contact")
+    return render(request, "companies/detail_v7.html", {"company": company, "locations": locations, "company_status": _company_status(company), "company_missing_fields": company_missing_fields, "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
 
 @login_required
 @permission_required("parties.view_location", raise_exception=True)
