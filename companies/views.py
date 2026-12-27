@@ -227,7 +227,7 @@ def contact_link_create(request, company_pk):
         link.save()
         record(request.user, "create", link, f"Contact linked: {link.contact} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
-    return render(request, "companies/contact_link_form.html", {"form": form, "company": company})
+    return render(request, "companies/contact_link_form.html", {"form": form, "company": company, "selected_contact": getattr(form.instance, "contact", None)})
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
@@ -261,4 +261,4 @@ def contact_link_edit(request, company_pk, pk):
         form.save()
         record(request.user, "update", link, f"Company contact updated: {link.contact} @ {company.name}")
         return redirect("companies:detail", pk=company.pk)
-    return render(request, "companies/contact_link_form.html", {"form": form, "company": company, "link": link})
+    return render(request, "companies/contact_link_form.html", {"form": form, "company": company, "link": link, "selected_contact": link.contact})
