@@ -1,5 +1,7 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
+    const selectElement = event.target.closest("select");
+    if (selectElement?.selectedOptions?.[0]) selectElement.dataset.i18nSource = selectElement.selectedOptions[0].textContent.trim();
     const clickedText = event.target.closest(".alert")?.textContent.toLowerCase() || "";
     if (clickedText.includes("contact(s) missing phone or email") || clickedText.includes("companies issues found")) {
         const notice = document.createElement("div");
@@ -21,7 +23,7 @@ document.addEventListener("click", (event) => {
         event.stopImmediatePropagation();
         return;
     }
-    const sourceElement = event.target.closest("h1,h2,h3,h4,h5,h6,p,dt,label,th,button,a,option,.alert,.badge");
+    const sourceElement = event.target.closest("h1,h2,h3,h4,h5,h6,p,dt,label,th,button,a,select,option,.alert,.badge");
     if (sourceElement?.dataset.i18nSource && !sourceElement.dataset.i18nKey) {
         const slug = sourceElement.dataset.i18nSource.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
         sourceElement.dataset.i18nKey = `ui.${sourceElement.tagName.toLowerCase()}.${slug}`;
