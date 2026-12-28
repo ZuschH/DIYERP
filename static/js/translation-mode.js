@@ -1,6 +1,10 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
     const selectElement = event.target.closest("select");
+    if (selectElement?.dataset.translationHandled === "1") {
+        delete selectElement.dataset.translationHandled;
+        return;
+    }
     if (selectElement?.selectedOptions?.[0]) selectElement.dataset.i18nSource = selectElement.selectedOptions[0].textContent.trim();
     const clickedText = event.target.closest(".alert")?.textContent.toLowerCase() || "";
     if (clickedText.includes("contact(s) missing phone or email") || clickedText.includes("companies issues found")) {
@@ -46,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!document.body.classList.contains("translation-mode")) return;
             const text = select.selectedOptions[0]?.textContent.trim() || "";
             select.dataset.i18nSource = text;
+            select.dataset.translationHandled = "1";
+            setTimeout(() => delete select.dataset.translationHandled, 250);
             const modal = document.getElementById("translationContextModal");
             if (!modal || !text) return;
             const key = "ui.option." + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
