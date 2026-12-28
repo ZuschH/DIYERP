@@ -51,8 +51,10 @@ def contact_detail(request, pk):
     phones = list(contact.phone_numbers.all())
     primary_email = next((item.email for item in emails if item.is_primary), emails[0].email if emails else contact.email)
     primary_phone = next((item.phone for item in phones if item.is_primary), phones[0].phone if phones else contact.phone)
-    contact.email = primary_email
-    contact.phone = primary_phone
+    # Email and phone are displayed exclusively in the channel sections below.
+    # Keep the legacy fields only as migration fallback, not as a second UI source.
+    contact.email = ""
+    contact.phone = ""
     return render(request, "contacts/detail.html", {"contact": contact, "primary_email": primary_email, "primary_phone": primary_phone})
 
 @login_required
