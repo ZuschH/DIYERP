@@ -7,6 +7,10 @@ from parties.models import Contact, ContactEmail, ContactPhone, ContactAddress
 from .forms import ContactForm, ContactEmailForm, ContactPhoneForm, ContactAddressForm
 from core.audit import record
 from parties.sync import contact_payload
+from parties.vcard import import_vcard
+
+def _vcard_escape(value):
+    return str(value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n").replace("\r", "")
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
@@ -41,21 +45,31 @@ def contact_detail(request, pk):
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_vcard(request, pk):
-    contact = get_object_or_404(Contact, pk=pk)
+    contact = get_object_or_404(Contact.objects.prefetch_related("email_addresses", "phone_numbers", "contact_addresses__address"), pk=pk)
     data = contact_payload(contact)
     lines = [
         "BEGIN:VCARD", "VERSION:3.0",
-        f"N:{data['last_name']};{data['first_name']};{data['middle_name']};{data['name_suffix']}",
-        f"FN:{data['preferred_name'] or str(contact)}",
+        f"N:{_vcard_escape(data['last_name'])};{_vcard_escape(data['first_name'])};{_vcard_escape(data['middle_name'])};{_vcard_escape(data['name_suffix'])}",
+        f"FN:{_vcard_escape(data['preferred_name'] or str(contact))}",
     ]
     if data["organization"]:
-        lines.append(f"ORG:{data['organization']}")
+        lines.append(f"ORG:{_vcard_escape(data['organization'])}")
     if data["job_title"]:
-        lines.append(f"TITLE:{data['job_title']}")
-    if data["email"]:
+        lines.append(f"TITLE:{_vcard_escape(data['job_title'])}")
+    emails = list(contact.email_addresses.all())
+    phones = list(contact.phone_numbers.all())
+    for item in emails:
+        lines.append(f"EMAIL;TYPE=internet{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.email)}")
+    if not emails and data["email"]:
         lines.append(f"EMAIL;TYPE=internet:{data['email']}")
-    if data["phone"]:
+    for item in phones:
+        lines.append(f"TEL;TYPE=voice{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.phone)}")
+    if not phones and data["phone"]:
         lines.append(f"TEL;TYPE=voice:{data['phone']}")
+    for item in contact.contact_addresses.all():
+        address = item.address
+        adr = ";".join(["", "", address.address_line1, address.locality, address.administrative_area, address.postal_code, address.country_code])
+        lines.append(f"ADR;TYPE={item.label or 'other'}{';PREF=1' if item.is_primary else ''}:{adr}")
     if data["website"]:
         lines.append(f"URL:{data['website']}")
     if data["birthday"]:
@@ -64,6 +78,14 @@ def contact_vcard(request, pk):
     response = HttpResponse("\r\n".join(lines), content_type="text/vcard; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{contact.pk}.vcf"'
     return response
+
+@login_required
+@permission_required("parties.add_contact", raise_exception=True)
+def contact_vcard_import(request):
+    if request.method == "POST" and request.FILES.get("vcard"):
+        contact = import_vcard(request.FILES["vcard"].read().decode("utf-8-sig"))
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/vcard_import.html")
 
 @login_required
 @permission_required("parties.add_contact", raise_exception=True)
