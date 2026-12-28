@@ -67,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (status === "pending") row.classList.add("translation-status-pending");
     });
     const cards = [...document.querySelectorAll(".status-frame")];
+    if (!document.querySelector('[data-i18n-source="Modules"], [data-i18n-source="Master data"], h1 + p.lead')) return;
     if (!cards.length) return;
     const pageKey = document.querySelector('[data-i18n-source="Master data"]') ? "master-data" : "dashboard";
     const cardEntries = cards.map((card, index) => {
