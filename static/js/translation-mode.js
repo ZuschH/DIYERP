@@ -44,8 +44,16 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("select").forEach((select) => {
         select.addEventListener("change", () => {
             if (!document.body.classList.contains("translation-mode")) return;
-            select.dataset.i18nSource = select.selectedOptions[0]?.textContent.trim() || "";
-            select.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+            const text = select.selectedOptions[0]?.textContent.trim() || "";
+            select.dataset.i18nSource = text;
+            const modal = document.getElementById("translationContextModal");
+            if (!modal || !text) return;
+            const key = "ui.option." + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            document.getElementById("translationKey").textContent = key;
+            document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
+            document.getElementById("translationText").textContent = text;
+            document.getElementById("translationSuggestLink").href = "/translations/suggestion/?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
+            bootstrap.Modal.getOrCreateInstance(modal).show();
         });
     });
     const translationModal = document.getElementById("translationContextModal");
