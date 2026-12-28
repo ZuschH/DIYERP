@@ -1,0 +1,1 @@
+{% extends "companies/list_v3.html" %}{% load static %}{% block content %}{{ block.super }}{{ row_status|json_script:"row-status" }}<script src="{% static 'js/company-list.js' %}"></script>{% endblock %}

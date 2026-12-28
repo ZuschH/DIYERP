@@ -60,7 +60,7 @@ def company_list(request):
     roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
     for root in roots:
         add_company(root)
-    return render(request, "companies/list_v8.html", {"companies": companies, "company_rows": company_rows, "row_status": row_status, "query": query})
+    return render(request, "companies/list_flat.html", {"companies": companies, "company_rows": company_rows, "row_status": row_status, "query": query})
 
 @login_required
 @permission_required("parties.view_company", raise_exception=True)
@@ -97,7 +97,7 @@ def company_detail(request, pk):
     company_issues_list = company_issues(company, location_create_url=reverse("companies:location-create", args=[company.pk]), contact_create_url=reverse("companies:contact-link-create", args=[company.pk]))
     company_missing_fields = [issue.message for issue in company_issues_list]
     company_issues_json = [{"severity": issue.severity, "code": issue.code, "message": issue.message, "target_url": issue.target_url} for issue in company_issues_list]
-    return render(request, "companies/detail_v7.html", {"company": company, "locations": locations, "company_status": _company_status(company), "company_missing_fields": company_missing_fields, "company_issues": company_issues_json, "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
+    return render(request, "companies/detail_flat.html", {"company": company, "locations": locations, "company_status": _company_status(company), "company_missing_fields": company_missing_fields, "company_issues": company_issues_json, "contact_rows": contact_rows, "contact_actions": [{"edit": row["edit_url"], "delete": row["delete_url"]} for row in contact_rows], "location_query": location_query, "location_relation": location_relation, "contact_query": contact_query, "contact_scope": contact_scope, "location_sort": location_sort, "contact_sort": contact_sort})
 
 @login_required
 @permission_required("parties.view_location", raise_exception=True)

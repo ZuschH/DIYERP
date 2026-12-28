@@ -145,6 +145,32 @@ class ModuleRegistryTests(TestCase):
         self.assertIn(str(contact), labels)
         self.assertIn("Phone numbers", labels)
 
+    def test_user_edit_breadcrumb_uses_username_and_real_user_list_url(self):
+        admin = get_user_model().objects.create_superuser(username="breadcrumb-user-admin", password="secret123")
+        edited = get_user_model().objects.create_user(username="sascha")
+        self.client.login(username=admin.username, password="secret123")
+
+        response = self.client.get(reverse("user-edit", args=[edited.pk]))
+        items = response.context["breadcrumb_items"]
+        self.assertEqual(items[-2]["label"], edited.username)
+        self.assertEqual(items[-2]["url"], reverse("user-list"))
+        self.assertEqual(items[-1]["label"], "Edit")
+
+    def test_private_location_breadcrumb_has_no_dead_company_link(self):
+        admin = get_user_model().objects.create_superuser(username="private-location-admin", password="secret123")
+        self.client.login(username=admin.username, password="secret123")
+        location = Location.objects.create(
+            name="Private address",
+            address_type="private",
+            address=Address.objects.create(address_line1="Main Street 1", postal_code="12345", locality="Exampletown"),
+        )
+
+        response = self.client.get(reverse("companies:location-detail", args=[location.pk]))
+        items = response.context["breadcrumb_items"]
+        urls = [item["url"] for item in items]
+        self.assertIn(reverse("companies:location-detail", args=[location.pk]), urls)
+        self.assertNotIn("/companies/None/", " ".join(urls))
+
 
 class DashboardTaskTests(TestCase):
     def test_overdue_priority_escalates(self):
