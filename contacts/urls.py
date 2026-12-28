@@ -2,4 +2,4 @@ from django.urls import path
 from . import views
 
 app_name = "contacts"
-urlpatterns = [path("", views.contact_list, name="list"), path("new/", views.contact_create, name="create"), path("<int:pk>/", views.contact_detail, name="detail"), path("<int:pk>/edit/", views.contact_edit, name="edit"), path("<int:pk>/delete/", views.contact_delete, name="delete"), path("<int:contact_pk>/emails/new/", views.email_create, name="email-create"), path("<int:contact_pk>/emails/<int:pk>/edit/", views.email_edit, name="email-edit")]
+urlpatterns = [path("", views.contact_list, name="list"), path("new/", views.contact_create, name="create"), path("<int:pk>/", views.contact_detail, name="detail"), path("<int:pk>/edit/", views.contact_edit, name="edit"), path("<int:pk>/delete/", views.contact_delete, name="delete"), path("<int:contact_pk>/emails/new/", views.email_create, name="email-create"), path("<int:contact_pk>/emails/<int:pk>/edit/", views.email_edit, name="email-edit"), path("<int:contact_pk>/phones/new/", views.phone_create, name="phone-create"), path("<int:contact_pk>/addresses/new/", views.address_create, name="address-create")]

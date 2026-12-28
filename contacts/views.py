@@ -1,8 +1,8 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from parties.models import Contact, ContactEmail
-from .forms import ContactForm, ContactEmailForm
+from parties.models import Contact, ContactEmail, ContactPhone, ContactAddress
+from .forms import ContactForm, ContactEmailForm, ContactPhoneForm, ContactAddressForm
 from core.audit import record
 
 @login_required
@@ -77,3 +77,26 @@ def email_edit(request, contact_pk, pk):
         form.save()
         return redirect("contacts:detail", pk=contact.pk)
     return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit email address"})
+
+def _channel_create(request, contact_pk, form_class, relation, title):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    form = form_class(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.contact = contact
+        relation.filter(is_primary=True).update(is_primary=False) if item.is_primary else None
+        item.save()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": title})
+
+@login_required
+@permission_required("parties.add_contactphone", raise_exception=True)
+def phone_create(request, contact_pk):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    return _channel_create(request, contact_pk, ContactPhoneForm, contact.phone_numbers, "Add phone number")
+
+@login_required
+@permission_required("parties.add_contactaddress", raise_exception=True)
+def address_create(request, contact_pk):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    return _channel_create(request, contact_pk, ContactAddressForm, contact.contact_addresses, "Add contact address")
