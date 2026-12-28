@@ -28,7 +28,7 @@ def sync_location_unit(sender, instance, **kwargs):
         location=instance,
         defaults={"unit_type": "location", "name": instance.name},
     )
-    parent = instance.parent.organization_unit if instance.parent_id and hasattr(instance.parent, "organization_unit") else instance.company.organization_unit
+    parent = instance.parent.organization_unit if instance.parent_id and hasattr(instance.parent, "organization_unit") else (instance.company.organization_unit if instance.company_id else None)
     updates = []
     if unit.name != instance.name:
         unit.name = instance.name
