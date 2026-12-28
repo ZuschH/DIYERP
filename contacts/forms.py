@@ -4,7 +4,7 @@ from parties.models import Contact, ContactAddress, ContactEmail, ContactPhone
 class ContactForm(forms.ModelForm):
     class Meta:
         model = Contact
-        fields = ["salutation", "first_name", "middle_name", "last_name", "name_suffix", "nickname", "preferred_name", "job_title", "department", "organization", "email", "phone", "website", "birthday", "notes", "thumbnail"]
+        fields = ["salutation", "first_name", "middle_name", "last_name", "name_suffix", "nickname", "preferred_name", "job_title", "department", "organization", "website", "birthday", "notes", "thumbnail"]
 
 class ContactEmailForm(forms.ModelForm):
     class Meta:
