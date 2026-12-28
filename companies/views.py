@@ -6,7 +6,7 @@ from django.urls import reverse
 from parties.models import Company
 from .forms import CompanyContactForm, CompanyForm, LocationForm, LocationContactForm
 from parties.models import Location
-from parties.models import Contact, LocationContact
+from parties.models import Contact, ContactAddress, LocationContact
 from core.audit import record
 from .status import StatusIssue, company_issues, location_issues, highest_priority
 
@@ -157,15 +157,37 @@ def location_create(request, company_pk):
 @login_required
 @permission_required("parties.add_location", raise_exception=True)
 def private_location_create(request):
+    contact = get_object_or_404(Contact, pk=request.GET.get("contact")) if request.GET.get("contact") else None
     form = LocationForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         location = form.save(commit=False)
         location.company = None
         location.address_type = "private"
         location.save()
+        if contact:
+            ContactAddress.objects.create(contact=contact, address=location.address, location=location, label="Private", is_primary=not contact.contact_addresses.filter(is_primary=True).exists())
         record(request.user, "create", location, f"Private location created: {location.name}")
-        return redirect("contacts:list")
+        return redirect("contacts:detail", pk=contact.pk) if contact else redirect("contacts:list")
     return render(request, "companies/location_form.html", {"form": form, "company": None, "private_location": True})
+
+@login_required
+@permission_required("parties.change_location", raise_exception=True)
+def private_location_edit(request, pk):
+    location = get_object_or_404(Location, pk=pk, company__isnull=True, address_type="private")
+    form = LocationForm(request.POST or None, request.FILES or None, instance=location)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("contacts:list")
+    return render(request, "companies/location_form.html", {"form": form, "company": None, "location": location, "private_location": True})
+
+@login_required
+@permission_required("parties.delete_location", raise_exception=True)
+def private_location_delete(request, pk):
+    location = get_object_or_404(Location, pk=pk, company__isnull=True, address_type="private")
+    if request.method == "POST":
+        location.delete()
+        return redirect("contacts:list")
+    return render(request, "companies/delete.html", {"object": location, "location": location})
 
 @login_required
 @permission_required("parties.change_location", raise_exception=True)
