@@ -61,7 +61,7 @@ def master_data(request):
             continue
         status = module.status_provider(request.user) if module.status_provider else OK_STATUS
         cards.append({"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3})
-    return render(request, "core/master_data.html", {"modules": cards})
+    return render(request, "core/master_data_v2.html", {"modules": cards})
 
 
 def health(request):
