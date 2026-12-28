@@ -121,3 +121,21 @@ document.addEventListener("DOMContentLoaded", () => {
         apply(compact);
     });
 });
+
+// Company detail: mirror Contacts' live filtering and sorting controls.
+document.addEventListener("DOMContentLoaded", () => {
+    if (!location.pathname.match(/^\/companies\/\d+\/$/)) return;
+    const forms = [...document.querySelectorAll("form.row")];
+    const tables = [...document.querySelectorAll("table")];
+    const enhance = (form, table, options) => {
+        if (!form || !table) return;
+        const input = form.querySelector("input[type=text]"), old = form.querySelector("select"), apply = form.querySelector("button"), reset = form.querySelector("a");
+        if (!input || !old) return;
+        const sort = document.createElement("select"); sort.className = "form-select"; sort.innerHTML = options; old.replaceWith(sort);
+        const direction = document.createElement("select"); direction.className = "form-select"; direction.innerHTML = '<option value="asc">Ascending</option><option value="desc">Descending</option>'; sort.parentElement.appendChild(direction);
+        const run = () => { const q = input.value.toLowerCase(), rows = [...table.querySelectorAll("tbody tr")]; rows.forEach(row => row.hidden = !!q && !row.textContent.toLowerCase().includes(q)); const key = row => { const cells = [...row.cells].map(cell => cell.textContent.trim().toLowerCase()); if (sort.value === "relation") return cells[1] || ""; if (sort.value === "locality") return cells[2] || ""; if (sort.value === "scope") return cells[2] || ""; if (sort.value === "last_first") return cells[0]?.split(/\s+/).reverse().join(" ") || ""; return cells[0] || ""; }; rows.sort((a,b) => key(a).localeCompare(key(b)) * (direction.value === "desc" ? -1 : 1)).forEach(row => table.querySelector("tbody").appendChild(row)); input.focus(); };
+        let timer; input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 300); }); apply?.addEventListener("click", e => { e.preventDefault(); run(); }); sort.addEventListener("change", run); direction.addEventListener("change", run); reset?.addEventListener("click", () => setTimeout(() => input.focus(), 0));
+    };
+    enhance(forms[0], tables[tables.length - 1], '<option value="name">Location</option><option value="relation">Relation type</option><option value="locality">Locality</option>');
+    enhance(forms[1], tables[0], '<option value="first_last">First Last</option><option value="last_first">Last, First</option><option value="scope">Assignment</option>');
+});

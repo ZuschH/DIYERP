@@ -280,6 +280,16 @@ def contact_search(request):
     return JsonResponse({"results": results})
 
 @login_required
+@permission_required("parties.view_location", raise_exception=True)
+def location_search(request):
+    query = request.GET.get("q", "").strip()
+    locations = Location.objects.select_related("company", "address").order_by("company__name", "name")
+    if query:
+        locations = locations.filter(Q(name__icontains=query) | Q(company__name__icontains=query) | Q(address__locality__icontains=query))
+    results = [{"id": location.pk, "label": f"{location.company.name if location.company_id else 'Private'} · {location.name} ({location.get_address_type_display()})"} for location in locations[:20]]
+    return JsonResponse({"results": results})
+
+@login_required
 @permission_required("parties.delete_companycontact", raise_exception=True)
 def contact_link_delete(request, company_pk, pk):
     company = get_object_or_404(Company, pk=company_pk)
