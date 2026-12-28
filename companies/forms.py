@@ -2,6 +2,18 @@ from django import forms
 from django.db.models import Q
 from parties.models import Address, Company, CompanyContact, Contact, Location, LocationContact, OrganizationUnit
 
+COUNTRY_CODES = tuple((code, code) for code in "AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split())
+TAX_IDENTIFIER_TYPES = (
+    ("vat", "VAT / Umsatzsteuer-ID"),
+    ("tax", "Tax number / Steuernummer"),
+    ("tin", "TIN"),
+    ("ein", "EIN (US Employer Identification Number)"),
+    ("gst", "GST number"),
+    ("abn", "ABN (Australian Business Number)"),
+    ("uen", "UEN (Singapore)"),
+    ("other", "Other"),
+)
+
 class CompanyForm(forms.ModelForm):
     organization_parent = forms.ModelChoiceField(queryset=OrganizationUnit.objects.filter(unit_type="company"), required=False, label="Parent organization")
     def __init__(self, *args, **kwargs):
@@ -60,7 +72,8 @@ class LocationForm(forms.ModelForm):
     postal_code = forms.CharField(max_length=20, label="Postal code", help_text="Use the postal code format of the country.", widget=forms.TextInput(attrs={"title": "Country-specific postal code."}))
     locality = forms.CharField(max_length=100, label="Locality", help_text="City, town, village or equivalent local area.", widget=forms.TextInput(attrs={"title": "City, town, village or equivalent local area."}))
     administrative_area = forms.CharField(max_length=100, label="Administrative area", required=False, help_text="Optional state, province, prefecture or region.", widget=forms.TextInput(attrs={"title": "State, province, prefecture or region."}))
-    country_code = forms.CharField(max_length=2, label="Country code", initial="DE", help_text="ISO 3166-1 alpha-2 code, for example DE, US or JP.", widget=forms.TextInput(attrs={"title": "ISO 3166-1 alpha-2 country code."}))
+    country_code = forms.ChoiceField(choices=COUNTRY_CODES, label="Country code", initial="DE", help_text="ISO 3166-1 alpha-2 code.", widget=forms.Select(attrs={"title": "ISO 3166-1 alpha-2 country code."}))
+    tax_identifier_type = forms.ChoiceField(choices=(("", "—"),) + TAX_IDENTIFIER_TYPES, required=False, label="Tax identifier type")
 
     def __init__(self, *args, **kwargs):
         self.company = kwargs.pop("company", None)
