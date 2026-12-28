@@ -185,7 +185,20 @@ def phone_create(request, contact_pk):
 @permission_required("parties.add_contactaddress", raise_exception=True)
 def address_create(request, contact_pk):
     contact = get_object_or_404(Contact, pk=contact_pk)
-    return _channel_create(request, contact_pk, ContactAddressForm, contact.contact_addresses, "Add contact address")
+    form = ContactAddressForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        location = form.cleaned_data["location"]
+        if ContactAddress.objects.filter(address=location.address).exclude(contact=contact).exists():
+            form.add_error("location", "This location is already assigned as an address to another contact.")
+        else:
+            item = form.save(commit=False)
+            item.contact = contact
+            item.address = location.address
+            if item.is_primary:
+                contact.contact_addresses.filter(is_primary=True).update(is_primary=False)
+            item.save()
+            return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Add contact address"})
 
 @login_required
 @permission_required("parties.change_contactphone", raise_exception=True)
@@ -207,9 +220,15 @@ def address_edit(request, contact_pk, pk):
     item = get_object_or_404(ContactAddress, pk=pk, contact=contact)
     form = ContactAddressForm(request.POST or None, instance=item)
     if request.method == "POST" and form.is_valid():
+        location = form.cleaned_data["location"]
+        if ContactAddress.objects.filter(address=location.address).exclude(pk=item.pk).exists():
+            form.add_error("location", "This location is already assigned as an address to another contact.")
+            return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit contact address"})
         if form.cleaned_data["is_primary"]:
             contact.contact_addresses.exclude(pk=item.pk).filter(is_primary=True).update(is_primary=False)
-        form.save()
+        item = form.save(commit=False)
+        item.address = location.address
+        item.save()
         return redirect("contacts:detail", pk=contact.pk)
     return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit contact address"})
 

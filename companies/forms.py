@@ -54,6 +54,7 @@ class LocationContactForm(forms.ModelForm):
 
 class LocationForm(forms.ModelForm):
     organization_parent = forms.ModelChoiceField(queryset=OrganizationUnit.objects.none(), required=False, label="Parent organization")
+    address_type = forms.ChoiceField(choices=Location.ADDRESS_TYPES, required=False, initial="business", label="Address type")
     address_line1 = forms.CharField(max_length=200, label="Address line 1", help_text="Primary address line; use the local format.", widget=forms.TextInput(attrs={"title": "Primary address line; use the local format."}))
     address_line2 = forms.CharField(max_length=200, label="Address line 2", required=False, help_text="Optional second line, such as a unit, building or district.", widget=forms.TextInput(attrs={"title": "Optional second address line."}))
     postal_code = forms.CharField(max_length=20, label="Postal code", help_text="Use the postal code format of the country.", widget=forms.TextInput(attrs={"title": "Country-specific postal code."}))
@@ -80,7 +81,7 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["name", "relation_type", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "latitude", "longitude", "thumbnail", "organization_parent"]
+        fields = ["name", "relation_type", "address_type", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "latitude", "longitude", "thumbnail", "organization_parent"]
 
     def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:

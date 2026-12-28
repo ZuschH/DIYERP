@@ -16,11 +16,11 @@ def highest_priority(issues):
 
 def location_issues(location, *, contact_create_url=""):
     issues = []
-    if not location.contact_links.filter(is_primary=True).exists():
+    if location.address_type == "business" and not location.contact_links.filter(is_primary=True).exists():
         issues.append(StatusIssue("danger", "location.primary_contact", "Primary contact missing", contact_create_url))
-    if not all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code]):
+    if location.address_type == "business" and not all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code]):
         issues.append(StatusIssue("warning", "location.commercial_data", "Commercial data incomplete"))
-    if not all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality]):
+    if location.address_type == "business" and not all([location.central_phone, location.central_email, location.website_url, location.address.address_line1, location.address.postal_code, location.address.locality]):
         issues.append(StatusIssue("info", "location.contact_data", "Contact or address data incomplete"))
     return issues
 

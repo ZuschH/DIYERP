@@ -6,6 +6,7 @@ from parties.models import Address, Company, CompanyContact, Contact, Location, 
 from .forms import CompanyForm, LocationForm
 from .dashboard import get_dashboard_status
 from core.dashboard import DashboardSeverity
+from .status import location_issues
 
 
 class OrganizationParentFormTests(TestCase):
@@ -22,6 +23,16 @@ class OrganizationParentFormTests(TestCase):
         form.save()
         child.refresh_from_db()
         self.assertEqual(child.parent, parent)
+
+    def test_private_location_does_not_require_business_contact_data(self):
+        company = Company.objects.create(name="Private address holder")
+        location = Location.objects.create(
+            company=company,
+            name="Private address",
+            address_type="private",
+            address=Address.objects.create(address_line1="Main Street 1", postal_code="10000", locality="Berlin"),
+        )
+        self.assertEqual(location_issues(location), [])
 
     def test_location_parent_is_selected_and_saved(self):
         company = Company.objects.create(name="Company")

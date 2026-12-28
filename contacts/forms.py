@@ -1,6 +1,10 @@
 from django import forms
 from parties.models import Contact, ContactAddress, ContactEmail, ContactPhone, Location
 
+class LocationChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, location):
+        return f"{location.company.name} · {location.name} ({location.get_address_type_display()})"
+
 class ContactForm(forms.ModelForm):
     class Meta:
         model = Contact
@@ -17,7 +21,7 @@ class ContactPhoneForm(forms.ModelForm):
         fields = ["phone", "label", "is_primary"]
 
 class ContactAddressForm(forms.ModelForm):
-    location = forms.ModelChoiceField(queryset=Location.objects.select_related("company").order_by("company__name", "name"), required=False, label="Company location")
+    location = LocationChoiceField(queryset=Location.objects.select_related("company").order_by("company__name", "name"), required=True, label="Company location")
     class Meta:
         model = ContactAddress
-        fields = ["location", "address", "label", "is_primary"]
+        fields = ["location", "label", "is_primary"]
