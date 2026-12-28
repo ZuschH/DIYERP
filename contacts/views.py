@@ -60,6 +60,9 @@ def contact_detail(request, pk):
     contact.status = contact_status(contact)
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
+    contact.email_status = "danger" if not emails else ""
+    contact.phone_status = "danger" if not phones else ""
+    contact.address_status = "warning" if not contact.contact_addresses.exists() else ""
     return render(request, "contacts/detail.html", {"contact": contact})
 
 @login_required

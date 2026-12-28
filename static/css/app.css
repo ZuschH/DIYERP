@@ -94,6 +94,10 @@ a.border-danger,
 button.border-danger,
 .text-bg-danger{animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite}
 .status-detail-marker{border:2px solid transparent;border-radius:.35rem;padding:.75rem}
+.status-frame{border:2px solid transparent;border-radius:.35rem;padding:.25rem}
+.status-frame.border-danger{border-color:var(--erp-status-danger)}
+.status-frame.border-warning{border-color:#ffc107}
+.status-frame.border-info{border-color:#0dcaf0}
 .status-detail-marker.border-danger{border-color:var(--erp-status-danger)}
 .status-detail-marker.border-warning{border-color:#ffc107}
 .status-detail-marker.border-info{border-color:#0dcaf0}
