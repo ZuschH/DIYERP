@@ -3,7 +3,8 @@ from parties.models import Contact, ContactAddress, ContactEmail, ContactPhone, 
 
 class LocationChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, location):
-        return f"{location.company.name} · {location.name} ({location.get_address_type_display()})"
+        owner = location.company.name if location.company_id else "Private"
+        return f"{owner} · {location.name} ({location.get_address_type_display()})"
 
 class ContactForm(forms.ModelForm):
     class Meta:
