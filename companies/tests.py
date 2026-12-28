@@ -84,7 +84,7 @@ class CompanyDetailFilteringTests(TestCase):
         self.assertNotContains(response, "Zeta Site")
 
     def test_contacts_can_be_searched_and_sorted(self):
-        contact = Contact.objects.create(first_name="Ada", last_name="Lovelace", email="ada@example.test")
+        contact = Contact.objects.create(first_name="Ada", last_name="Lovelace")
         other = Contact.objects.create(first_name="Grace", last_name="Hopper")
         CompanyContact.objects.create(company=self.company, contact=contact, role="Architect")
         CompanyContact.objects.create(company=self.company, contact=other, role="Engineer")

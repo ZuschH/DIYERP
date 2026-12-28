@@ -84,7 +84,7 @@ def company_detail(request, pk):
         for link in location.contact_links.all():
             contact_rows.append({"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": location.name, "location_pk": location.pk, "edit_url": reverse("companies:location-contact-edit", args=[location.pk, link.pk]), "delete_url": reverse("companies:location-contact-delete", args=[location.pk, link.pk])})
     if contact_query:
-        contact_rows = [row for row in contact_rows if contact_query.lower() in str(row["contact"]).lower() or contact_query.lower() in (row["contact"].email or "").lower() or contact_query.lower() in row["scope"].lower()]
+        contact_rows = [row for row in contact_rows if contact_query.lower() in str(row["contact"]).lower() or any(contact_query.lower() in item.email.lower() for item in row["contact"].email_addresses.all()) or any(contact_query.lower() in item.phone.lower() for item in row["contact"].phone_numbers.all()) or contact_query.lower() in row["scope"].lower()]
     if contact_scope == "company":
         contact_rows = [row for row in contact_rows if row.get("company_pk")]
     elif contact_scope == "location":
@@ -234,10 +234,15 @@ def contact_link_create(request, company_pk):
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_search(request):
     query = request.GET.get("q", "").strip()
-    contacts = Contact.objects.all()
+    contacts = Contact.objects.prefetch_related("email_addresses", "phone_numbers")
     if query:
-        contacts = contacts.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(email__icontains=query))
-    return JsonResponse({"results": [{"id": c.pk, "label": str(c), "email": c.email} for c in contacts.order_by("last_name", "first_name")[:20]]})
+        contacts = contacts.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(email_addresses__email__icontains=query) | Q(phone_numbers__phone__icontains=query)).distinct()
+    results = []
+    for contact in contacts.order_by("last_name", "first_name")[:20]:
+        emails = list(contact.email_addresses.all())
+        primary = next((item.email for item in emails if item.is_primary), emails[0].email if emails else "")
+        results.append({"id": contact.pk, "label": str(contact), "email": primary})
+    return JsonResponse({"results": results})
 
 @login_required
 @permission_required("parties.delete_companycontact", raise_exception=True)

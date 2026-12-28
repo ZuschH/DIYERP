@@ -31,7 +31,7 @@ def contact_list(request):
     query = request.GET.get("q", "").strip()
     contacts = Contact.objects.all()
     if query:
-        contacts = contacts.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(email__icontains=query) | Q(phone__icontains=query))
+        contacts = contacts.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(email_addresses__email__icontains=query) | Q(phone_numbers__phone__icontains=query)).distinct()
     return render(request, "contacts/list.html", {"contacts": contacts, "query": query})
 
 @login_required
@@ -49,13 +49,7 @@ def contact_detail(request, pk):
         item.delete_url = reverse("contacts:address-delete", args=[contact.pk, item.pk])
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
-    primary_email = next((item.email for item in emails if item.is_primary), emails[0].email if emails else contact.email)
-    primary_phone = next((item.phone for item in phones if item.is_primary), phones[0].phone if phones else contact.phone)
-    # Email and phone are displayed exclusively in the channel sections below.
-    # Keep the legacy fields only as migration fallback, not as a second UI source.
-    contact.email = ""
-    contact.phone = ""
-    return render(request, "contacts/detail.html", {"contact": contact, "primary_email": primary_email, "primary_phone": primary_phone})
+    return render(request, "contacts/detail.html", {"contact": contact})
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
@@ -82,13 +76,9 @@ def contact_vcard(request, pk):
     for item in emails:
         label = _vcard_escape(item.label or "internet")
         lines.append(f"EMAIL;TYPE={label}{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.email)}")
-    if not emails and data["email"]:
-        lines.append(f"EMAIL;TYPE=internet:{data['email']}")
     for item in phones:
         label = _vcard_escape(item.label or "voice")
         lines.append(f"TEL;TYPE={label}{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.phone)}")
-    if not phones and data["phone"]:
-        lines.append(f"TEL;TYPE=voice:{data['phone']}")
     for item in contact.contact_addresses.all():
         address = item.address
         adr = ";".join(_vcard_escape(value) for value in ["", address.address_line2, address.address_line1, address.locality, address.administrative_area, address.postal_code, address.country_code])

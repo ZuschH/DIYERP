@@ -9,6 +9,10 @@ def sync_hash(values):
 
 
 def contact_payload(contact):
+    emails = list(contact.email_addresses.all())
+    phones = list(contact.phone_numbers.all())
+    primary_email = next((item.email for item in emails if item.is_primary), emails[0].email if emails else "")
+    primary_phone = next((item.phone for item in phones if item.is_primary), phones[0].phone if phones else "")
     return {
         "first_name": contact.first_name,
         "middle_name": contact.middle_name,
@@ -19,8 +23,8 @@ def contact_payload(contact):
         "job_title": contact.job_title,
         "department": contact.department,
         "organization": contact.organization,
-        "email": contact.email,
-        "phone": contact.phone,
+        "email": primary_email,
+        "phone": primary_phone,
         "website": contact.website,
         "birthday": contact.birthday.isoformat() if contact.birthday else None,
     }

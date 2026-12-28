@@ -14,8 +14,6 @@ class Contact(models.Model):
     job_title = models.CharField(_("Job title"), max_length=150, blank=True)
     department = models.CharField(_("Department"), max_length=150, blank=True)
     organization = models.CharField(_("Organization"), max_length=200, blank=True)
-    email = models.EmailField(_("Email"), blank=True)
-    phone = models.CharField(_("Phone"), max_length=50, blank=True)
     website = models.URLField(_("Website"), blank=True)
     birthday = models.DateField(_("Birthday"), null=True, blank=True)
     external_source = models.CharField(_("External source"), max_length=50, blank=True)
