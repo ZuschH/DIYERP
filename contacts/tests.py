@@ -38,3 +38,9 @@ class ContactVCardTests(TestCase):
 
         with self.assertRaisesMessage(ValueError, "invalid birthday"):
             import_vcard("BEGIN:VCARD\nVERSION:3.0\nN:Test;Tina;;;\nBDAY:20230230\nEND:VCARD\n")
+
+    def test_import_normalizes_country_name(self):
+        from parties.vcard import import_vcard
+
+        contact = import_vcard("BEGIN:VCARD\nVERSION:3.0\nN:Test;Tina;;;\nADR:;;Main 1;Berlin;;12345;Germany\nEND:VCARD\n")
+        self.assertEqual(contact.contact_addresses.get().address.country_code, "DE")

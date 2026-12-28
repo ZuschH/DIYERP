@@ -12,6 +12,18 @@ def _label_from_parameters(parameters):
 def _unescape(value):
     return value.replace("\\n", chr(10)).replace("\\;", ";").replace("\\,", ",").replace("\\\\", "\\")
 
+def _country_code(value):
+    value = (value or "").strip()
+    if not value:
+        return "DE"
+    if len(value) == 2 and value.isalpha():
+        return value.upper()
+    names = {"GERMANY": "DE", "DEUTSCHLAND": "DE", "UNITED KINGDOM": "GB", "GREAT BRITAIN": "GB", "UNITED STATES": "US", "USA": "US", "FRANCE": "FR", "ITALY": "IT", "PORTUGAL": "PT", "JAPAN": "JP", "CHINA": "CN"}
+    code = names.get(value.upper())
+    if code:
+        return code
+    raise ValueError("The vCard contains an unsupported country value. Please use a two-letter country code and try again.")
+
 def parse_vcard(text):
     values = {}
     emails = []
@@ -87,6 +99,6 @@ def import_vcard(text):
     for index, item in enumerate(data.get("phones", [])):
         ContactPhone.objects.create(contact=contact, phone=item["phone"], label=item.get("label", ""), is_primary=index == 0)
     for index, item in enumerate(data.get("addresses", [])):
-        address = Address.objects.create(address_line1=item["address_line1"], locality=item["locality"], administrative_area=item["administrative_area"], postal_code=item["postal_code"], country_code=item["country_code"] or "DE")
+        address = Address.objects.create(address_line1=item["address_line1"], locality=item["locality"], administrative_area=item["administrative_area"], postal_code=item["postal_code"], country_code=_country_code(item["country_code"]))
         ContactAddress.objects.create(contact=contact, address=address, label=item.get("label", ""), is_primary=index == 0)
     return contact
