@@ -187,7 +187,7 @@ def private_location_delete(request, pk):
     if request.method == "POST":
         location.delete()
         return redirect("contacts:list")
-    return render(request, "companies/delete.html", {"object": location, "location": location})
+    return render(request, "companies/private_location_delete.html", {"location": location})
 
 @login_required
 @permission_required("parties.change_location", raise_exception=True)
