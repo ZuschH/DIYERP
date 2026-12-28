@@ -40,6 +40,7 @@ def _breadcrumbs(request):
     module_segment = parts[0] if parts else ""
     labels = {"master-data": _("Master data"), "users": _("Users"), "new": _("New"), "edit": _("Edit"), "profile": _("Profile"), "audit": _("Audit"), "translations": _("Translations"), "suggestion": _("Suggestion"), "customers": _("Customers"), "products": _("Products"), "password-reset": _("Password reset"), "done": _("Done"), "login": _("Sign in"), "logout": _("Log out")}
     detail_label = None
+    labels["delete"] = _("Delete")
     match = getattr(request, "resolver_match", None)
     if match and match.kwargs.get("pk"):
         try:
@@ -63,7 +64,7 @@ def _breadcrumbs(request):
             location_pk = match.kwargs.get("location_pk")
             if location_pk is None and match.url_name in {"location-detail", "location-edit", "location-delete"}:
                 location_pk = match.kwargs.get("pk")
-            if match.url_name.startswith("location-") and location_pk:
+            if location_pk:
                 location = Location.objects.select_related("company").get(pk=location_pk)
                 company = location.company
             else:
@@ -74,7 +75,7 @@ def _breadcrumbs(request):
             if location is None and match.kwargs.get("pk") and match.url_name.startswith("location-"):
                 location = Location.objects.get(pk=match.kwargs["pk"], company=company)
             if location is not None:
-                location_url = f"{prefix}/companies/{company.pk}/locations/{location.pk}/" if company else f"{prefix}/companies/locations/{location.pk}/"
+                location_url = f"{prefix}/companies/locations/{location.pk}/"
                 items.append({"label": location.name, "url": location_url})
             if match.url_name.endswith("-edit") or match.url_name.endswith("-create"):
                 items.append({"label": labels.get("edit" if match.url_name.endswith("-edit") else "new"), "url": request.path_info, "current": True})
@@ -113,8 +114,8 @@ def _breadcrumbs(request):
                 {"label": _("Dashboard"), "url": f"{prefix}/"},
                 {"label": _("Master data"), "url": f"{prefix}/master-data/"},
                 {"label": _("System"), "url": f"{prefix}/system/"},
-                {"label": _("Users"), "url": f"{prefix}/system/users/"},
-                {"label": user.username, "url": f"{prefix}/system/users/", "current": False},
+                {"label": _("Users"), "url": f"{prefix}/users/"},
+                {"label": user.username, "url": f"{prefix}/users/", "current": False},
                 {"label": labels["edit"], "url": request.path_info, "current": True},
             ]
         except (User.DoesNotExist, KeyError, TypeError, ValueError):
