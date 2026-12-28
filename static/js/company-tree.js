@@ -19,8 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
     descendants(row).forEach((child) => { child.hidden = collapsed; });
     localStorage.setItem(stateKey, "custom");
   }));
-  const form = document.querySelector("main form.mb-3");
-  const input = form?.querySelector("input[name=q]");
+  const input = document.querySelector('main form input[name="q"]');
+  const form = input?.form;
   const searchButton = form?.querySelector("button");
   const reset = form?.querySelector("a");
   if (form && input) {
