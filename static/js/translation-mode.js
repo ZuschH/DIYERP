@@ -6,7 +6,7 @@ document.addEventListener("click", (event) => {
         sourceElement.dataset.i18nKey = `ui.${sourceElement.tagName.toLowerCase()}.${slug}`;
     }
     const source = event.target.closest("[data-i18n-source]");
-    if ((event.target.closest(".status-frame") || event.target.closest(".alert")) && !source?.dataset.i18nSource) {
+    if ((event.target.closest(".status-frame") || event.target.closest(".alert")) && !sourceElement && !source?.dataset.i18nSource) {
         const notice = document.createElement("div");
         notice.className = "translation-notice";
         notice.textContent = document.documentElement.lang === "de" ? "Sammelmeldungen können nicht als einzelner Text übersetzt werden." : "Summary messages cannot be translated as a single text.";
