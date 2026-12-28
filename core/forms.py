@@ -51,6 +51,8 @@ class TranslationSuggestionForm(forms.ModelForm):
         cleaned = super().clean()
         source = cleaned.get("source_text", "")
         target = cleaned.get("suggested_text", "")
+        if "contact(s) missing phone or email" in source.lower() or "companies issues found" in source.lower():
+            raise forms.ValidationError("Summary status messages cannot be translated as a single text.")
         source_variables = sorted(re.findall(r"%(?:\([^)]+\))?[#0+\- ]?(?:\d+|\*)?(?:\.\d+|\.\*)?[a-zA-Z]", source))
         target_variables = sorted(re.findall(r"%(?:\([^)]+\))?[#0+\- ]?(?:\d+|\*)?(?:\.\d+|\.\*)?[a-zA-Z]", target))
         if source_variables != target_variables:
