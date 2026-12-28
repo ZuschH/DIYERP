@@ -83,18 +83,23 @@ def _breadcrumbs(request):
             return items
         except (Company.DoesNotExist, Location.DoesNotExist, TypeError, ValueError):
             pass
-    if match and parts[0] == "contacts" and match.url_name in {"detail", "edit", "delete"}:
+    if match and parts[0] == "contacts" and (match.url_name in {"detail", "edit", "delete"} or match.url_name in {"email-create", "email-edit", "email-delete", "phone-create", "phone-edit", "phone-delete", "address-create", "address-edit", "address-delete"}):
         try:
             from parties.models import Contact
-            contact = Contact.objects.get(pk=match.kwargs["pk"])
+            contact = Contact.objects.get(pk=match.kwargs.get("contact_pk") or match.kwargs["pk"])
             items = [
                 {"label": _("Dashboard"), "url": f"{prefix}/"},
                 {"label": _("Master data"), "url": f"{prefix}/master-data/"},
                 {"label": _("Contacts"), "url": f"{prefix}/contacts/"},
                 {"label": str(contact), "url": f"{prefix}/contacts/{contact.pk}/"},
             ]
-            if match.url_name != "detail":
-                items.append({"label": labels.get(match.url_name, match.url_name.title()), "url": request.path_info, "current": True})
+            channel_labels = {"email": _("Email addresses"), "phone": _("Phone numbers"), "address": _("Contact addresses")}
+            if match.url_name not in {"detail"}:
+                if match.url_name.startswith("email-"): items.append({"label": channel_labels["email"], "url": f"{prefix}/contacts/{contact.pk}/"})
+                elif match.url_name.startswith("phone-"): items.append({"label": channel_labels["phone"], "url": f"{prefix}/contacts/{contact.pk}/"})
+                elif match.url_name.startswith("address-"): items.append({"label": channel_labels["address"], "url": f"{prefix}/contacts/{contact.pk}/"})
+                action = "edit" if match.url_name.endswith("-edit") else "delete" if match.url_name.endswith("-delete") else "new"
+                items.append({"label": labels.get(action, action.title()), "url": request.path_info, "current": True})
             else:
                 items[-1]["current"] = True
             return items
