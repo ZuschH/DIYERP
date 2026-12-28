@@ -93,6 +93,10 @@ tr.border-danger .text-bg-danger{animation:erp-status-blink var(--erp-status-pul
 a.border-danger,
 button.border-danger,
 .text-bg-danger{animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite}
+.status-detail-marker{border:2px solid transparent;border-radius:.35rem;padding:.75rem}
+.status-detail-marker.border-danger{border-color:var(--erp-status-danger)}
+.status-detail-marker.border-warning{border-color:#ffc107}
+.status-detail-marker.border-info{border-color:#0dcaf0}
 @media(prefers-reduced-motion:reduce){.status-frame.border-danger,.border-danger.status-detail-marker,a.border-danger,button.border-danger,.text-bg-danger{animation:none}}
 tr.erp-status-danger{outline:2px solid var(--erp-status-danger);outline-offset:-2px;animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite!important}
 tr.erp-status-warning{outline:2px solid #ffc107;outline-offset:-2px}
