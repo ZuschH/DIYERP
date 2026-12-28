@@ -35,9 +35,11 @@ def dashboard(request):
     module_cards = []
     master_data_modules = []
     for module in visible_modules:
+        if module.key == "customers":
+            continue
         status = module.status_provider(request.user) if module.status_provider else OK_STATUS
         card = {"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3}
-        if module.key in {"core", "customers", "products"}:
+        if module.key in {"core", "products"}:
             master_data_modules.append(card)
         else:
             module_cards.append(card)
@@ -53,7 +55,7 @@ def dashboard(request):
 def master_data(request):
     cards = []
     for module in get_registered_modules():
-        if module.key not in {"core", "customers", "products"}:
+        if module.key not in {"core", "products"}:
             continue
         if module.permission and not request.user.has_perm(module.permission) and not (module.key == "core" and request.user.is_staff):
             continue
