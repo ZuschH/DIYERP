@@ -94,7 +94,8 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("translationKey").textContent = key;
             document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
             document.getElementById("translationText").textContent = text;
-            document.getElementById("translationSuggestLink").href = "/translations/suggestion/?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
+            const suggestionBase = document.getElementById("translationSuggestLink").href.split("?")[0];
+            document.getElementById("translationSuggestLink").href = suggestionBase + "?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
             bootstrap.Modal.getOrCreateInstance(modal).show();
         });
     });
@@ -233,7 +234,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("translationKey").textContent = key;
         document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
         document.getElementById("translationText").textContent = text;
-        document.getElementById("translationSuggestLink").href = "/translations/suggestion/?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
+        const suggestionBase = document.getElementById("translationSuggestLink").href.split("?")[0];
+        document.getElementById("translationSuggestLink").href = suggestionBase + "?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
         bootstrap.Modal.getOrCreateInstance(modal).show();
     };
     const wrappers = selects.map((select) => {
