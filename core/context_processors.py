@@ -68,15 +68,14 @@ def _breadcrumbs(request):
                 company = location.company
             else:
                 company = Company.objects.get(pk=match.kwargs.get("company_pk") or match.kwargs.get("pk"))
-            items = [
-                {"label": _("Dashboard"), "url": f"{prefix}/"},
-                {"label": _("Companies"), "url": f"{prefix}/companies/"},
-                {"label": company.name, "url": f"{prefix}/companies/{company.pk}/"},
-            ]
+            items = [{"label": _("Dashboard"), "url": f"{prefix}/"}, {"label": _("Master data"), "url": f"{prefix}/master-data/"}, {"label": _("Companies"), "url": f"{prefix}/companies/"}]
+            if company is not None:
+                items.append({"label": company.name, "url": f"{prefix}/companies/{company.pk}/"})
             if location is None and match.kwargs.get("pk") and match.url_name.startswith("location-"):
                 location = Location.objects.get(pk=match.kwargs["pk"], company=company)
             if location is not None:
-                items.append({"label": location.name, "url": f"{prefix}/companies/{company.pk}/locations/{location.pk}/"})
+                location_url = f"{prefix}/companies/{company.pk}/locations/{location.pk}/" if company else f"{prefix}/companies/locations/{location.pk}/"
+                items.append({"label": location.name, "url": location_url})
             if match.url_name.endswith("-edit") or match.url_name.endswith("-create"):
                 items.append({"label": labels.get("edit" if match.url_name.endswith("-edit") else "new"), "url": request.path_info, "current": True})
             else:
@@ -90,6 +89,7 @@ def _breadcrumbs(request):
             contact = Contact.objects.get(pk=match.kwargs["pk"])
             items = [
                 {"label": _("Dashboard"), "url": f"{prefix}/"},
+                {"label": _("Master data"), "url": f"{prefix}/master-data/"},
                 {"label": _("Contacts"), "url": f"{prefix}/contacts/"},
                 {"label": str(contact), "url": f"{prefix}/contacts/{contact.pk}/"},
             ]
@@ -102,7 +102,7 @@ def _breadcrumbs(request):
             pass
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
-    master_data_categories = system_categories | {"customers", "products"}
+    master_data_categories = system_categories | {"customers", "products", "contacts", "companies"}
     if parts and parts[0] in master_data_categories:
         items.append({"label": _("Master data"), "url": f"{prefix}/master-data/"})
     if parts and parts[0] in system_categories:
