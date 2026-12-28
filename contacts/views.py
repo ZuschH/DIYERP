@@ -29,10 +29,18 @@ def _fold_vcard_lines(lines, width=75):
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_list(request):
     query = request.GET.get("q", "").strip()
+    name_order = request.GET.get("name_order", "first_last")
+    direction = request.GET.get("direction", "asc")
     contacts = Contact.objects.all()
     if query:
         contacts = contacts.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(email_addresses__email__icontains=query) | Q(phone_numbers__phone__icontains=query)).distinct()
-    return render(request, "contacts/list.html", {"contacts": contacts, "query": query})
+    order_fields = ["first_name", "last_name"] if name_order == "first_last" else ["last_name", "first_name"]
+    if direction == "desc":
+        order_fields = [f"-{field}" for field in order_fields]
+    contacts = contacts.order_by(*order_fields)
+    for contact in contacts:
+        contact.display_name = f"{contact.first_name} {contact.last_name}".strip() if name_order == "first_last" else f"{contact.last_name}, {contact.first_name}".strip(", ")
+    return render(request, "contacts/list.html", {"contacts": contacts, "query": query, "name_order": name_order, "direction": direction})
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
