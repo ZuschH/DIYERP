@@ -138,7 +138,7 @@ class Company(models.Model):
 class Location(models.Model):
     RELATION_TYPES = [("branch", _("Branch")), ("site", _("Site")), ("office", _("Office")), ("other", _("Other"))]
     ADDRESS_TYPES = [("business", _("Business")), ("private", _("Private"))]
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="locations")
+    company = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True, blank=True, related_name="locations")
     parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", verbose_name=_("Parent location"))
     relation_type = models.CharField(_("Relation type"), max_length=20, choices=RELATION_TYPES, default="site")
     address_type = models.CharField(_("Address type"), max_length=20, choices=ADDRESS_TYPES, default="business")
@@ -162,7 +162,7 @@ class Location(models.Model):
         verbose_name = _("Location")
         verbose_name_plural = _("Locations")
     def __str__(self):
-        return f"{self.company} - {self.name}"
+        return f"{self.company} - {self.name}" if self.company_id else self.name
 
     def save(self, *args, **kwargs):
         if self.thumbnail and not self.thumbnail._committed:

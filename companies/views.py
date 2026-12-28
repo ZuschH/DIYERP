@@ -155,6 +155,19 @@ def location_create(request, company_pk):
     return render(request, "companies/location_form.html", {"form": form, "company": company})
 
 @login_required
+@permission_required("parties.add_location", raise_exception=True)
+def private_location_create(request):
+    form = LocationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        location = form.save(commit=False)
+        location.company = None
+        location.address_type = "private"
+        location.save()
+        record(request.user, "create", location, f"Private location created: {location.name}")
+        return redirect("contacts:list")
+    return render(request, "companies/location_form.html", {"form": form, "company": None, "private_location": True})
+
+@login_required
 @permission_required("parties.change_location", raise_exception=True)
 def location_edit(request, company_pk, pk):
     company = get_object_or_404(Company, pk=company_pk)

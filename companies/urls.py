@@ -5,6 +5,7 @@ app_name = "companies"
 urlpatterns = [
     path("", views.company_list, name="list"),
     path("new/", views.company_create, name="create"),
+    path("locations/private/new/", views.private_location_create, name="private-location-create"),
     path("locations/<int:pk>/", views.location_detail, name="location-detail"),
     path("<int:pk>/", views.company_detail, name="detail"),
     path("<int:pk>/edit/", views.company_edit, name="edit"),
