@@ -4,10 +4,20 @@ from django.utils.translation import gettext_lazy as _
 from .images import prepare_thumbnail
 
 class Contact(models.Model):
+    salutation = models.CharField(_("Salutation"), max_length=50, blank=True)
     first_name = models.CharField(_("First name"), max_length=100)
+    middle_name = models.CharField(_("Middle name"), max_length=100, blank=True)
     last_name = models.CharField(_("Last name"), max_length=100)
+    name_suffix = models.CharField(_("Name suffix"), max_length=50, blank=True)
+    nickname = models.CharField(_("Nickname"), max_length=100, blank=True)
+    preferred_name = models.CharField(_("Preferred display name"), max_length=200, blank=True)
+    job_title = models.CharField(_("Job title"), max_length=150, blank=True)
+    department = models.CharField(_("Department"), max_length=150, blank=True)
+    organization = models.CharField(_("Organization"), max_length=200, blank=True)
     email = models.EmailField(_("Email"), blank=True)
     phone = models.CharField(_("Phone"), max_length=50, blank=True)
+    website = models.URLField(_("Website"), blank=True)
+    birthday = models.DateField(_("Birthday"), null=True, blank=True)
     notes = models.TextField(_("Notes"), blank=True)
     thumbnail = models.ImageField(_("Thumbnail"), upload_to="thumbnails/contacts/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -23,6 +33,39 @@ class Contact(models.Model):
         if self.thumbnail and not self.thumbnail._committed:
             self.thumbnail = prepare_thumbnail(self.thumbnail)
         super().save(*args, **kwargs)
+
+class ContactEmail(models.Model):
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="email_addresses")
+    email = models.EmailField(_("Email"))
+    label = models.CharField(_("Label"), max_length=30, blank=True)
+    is_primary = models.BooleanField(_("Primary"), default=False)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["contact", "email"], name="unique_contact_email"),
+            models.UniqueConstraint(fields=["contact"], condition=models.Q(is_primary=True), name="one_primary_email_per_contact"),
+        ]
+
+class ContactPhone(models.Model):
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="phone_numbers")
+    phone = models.CharField(_("Phone"), max_length=50)
+    label = models.CharField(_("Label"), max_length=30, blank=True)
+    is_primary = models.BooleanField(_("Primary"), default=False)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["contact", "phone"], name="unique_contact_phone"),
+            models.UniqueConstraint(fields=["contact"], condition=models.Q(is_primary=True), name="one_primary_phone_per_contact"),
+        ]
+
+class ContactAddress(models.Model):
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="contact_addresses")
+    address = models.OneToOneField("Address", on_delete=models.CASCADE, related_name="contact_address")
+    label = models.CharField(_("Label"), max_length=30, blank=True)
+    is_primary = models.BooleanField(_("Primary"), default=False)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["contact", "address"], name="unique_contact_address"),
+            models.UniqueConstraint(fields=["contact"], condition=models.Q(is_primary=True), name="one_primary_address_per_contact"),
+        ]
 
 class Address(models.Model):
     address_line1 = models.CharField(_("Address line 1"), max_length=200, blank=True)

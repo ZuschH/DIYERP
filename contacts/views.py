@@ -1,8 +1,8 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from parties.models import Contact
-from .forms import ContactForm
+from parties.models import Contact, ContactEmail
+from .forms import ContactForm, ContactEmailForm
 from core.audit import record
 
 @login_required
@@ -17,7 +17,7 @@ def contact_list(request):
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_detail(request, pk):
-    contact = get_object_or_404(Contact.objects.prefetch_related("company_links__company", "location_links__location__company"), pk=pk)
+    contact = get_object_or_404(Contact.objects.prefetch_related("company_links__company", "location_links__location__company", "email_addresses", "phone_numbers", "contact_addresses__address"), pk=pk)
     return render(request, "contacts/detail.html", {"contact": contact})
 
 @login_required
@@ -50,3 +50,30 @@ def contact_delete(request, pk):
         contact.delete()
         return redirect("contacts:list")
     return render(request, "contacts/delete.html", {"contact": contact})
+
+@login_required
+@permission_required("parties.add_contactemail", raise_exception=True)
+def email_create(request, contact_pk):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    form = ContactEmailForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.contact = contact
+        if item.is_primary:
+            contact.email_addresses.filter(is_primary=True).update(is_primary=False)
+        item.save()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Add email address"})
+
+@login_required
+@permission_required("parties.change_contactemail", raise_exception=True)
+def email_edit(request, contact_pk, pk):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    item = get_object_or_404(ContactEmail, pk=pk, contact=contact)
+    form = ContactEmailForm(request.POST or None, instance=item)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["is_primary"]:
+            contact.email_addresses.exclude(pk=item.pk).filter(is_primary=True).update(is_primary=False)
+        form.save()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit email address"})
