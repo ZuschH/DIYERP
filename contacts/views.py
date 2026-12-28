@@ -100,3 +100,29 @@ def phone_create(request, contact_pk):
 def address_create(request, contact_pk):
     contact = get_object_or_404(Contact, pk=contact_pk)
     return _channel_create(request, contact_pk, ContactAddressForm, contact.contact_addresses, "Add contact address")
+
+@login_required
+@permission_required("parties.change_contactphone", raise_exception=True)
+def phone_edit(request, contact_pk, pk):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    item = get_object_or_404(ContactPhone, pk=pk, contact=contact)
+    form = ContactPhoneForm(request.POST or None, instance=item)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["is_primary"]:
+            contact.phone_numbers.exclude(pk=item.pk).filter(is_primary=True).update(is_primary=False)
+        form.save()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit phone number"})
+
+@login_required
+@permission_required("parties.change_contactaddress", raise_exception=True)
+def address_edit(request, contact_pk, pk):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    item = get_object_or_404(ContactAddress, pk=pk, contact=contact)
+    form = ContactAddressForm(request.POST or None, instance=item)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["is_primary"]:
+            contact.contact_addresses.exclude(pk=item.pk).filter(is_primary=True).update(is_primary=False)
+        form.save()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit contact address"})
