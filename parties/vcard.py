@@ -1,15 +1,36 @@
+def _label_from_parameters(parameters):
+    preferred = {"HOME": "Home", "WORK": "Work", "CELL": "Cell", "MOBILE": "Cell", "OTHER": "Other"}
+    found = []
+    for parameter in parameters.split(";"):
+        if parameter.upper().startswith("TYPE="):
+            found.extend(value.strip().upper() for value in parameter[5:].split(","))
+    for value in found:
+        if value in preferred:
+            return preferred[value]
+    return found[0].capitalize() if found else ""
+
+def _unescape(value):
+    return value.replace("\\n", chr(10)).replace("\\;", ";").replace("\\,", ",").replace("\\\\", "\\")
+
 def parse_vcard(text):
     values = {}
     emails = []
     phones = []
     addresses = []
+    unfolded = []
     for raw_line in text.splitlines():
+        if raw_line.startswith((" ", "	")) and unfolded:
+            unfolded[-1] += raw_line[1:]
+        else:
+            unfolded.append(raw_line)
+    for raw_line in unfolded:
         line = raw_line.strip()
         if not line or line in {"BEGIN:VCARD", "END:VCARD"}:
             continue
         key, separator, value = line.partition(":")
         if not separator:
             continue
+        value = _unescape(value)
         name, _, params = key.partition(";")
         if name == "N":
             parts = value.split(";") + ["", "", "", ""]
@@ -23,12 +44,12 @@ def parse_vcard(text):
         elif name == "BDAY":
             values["birthday"] = value
         elif name == "EMAIL":
-            emails.append({"email": value, "parameters": params})
+            emails.append({"email": value, "label": _label_from_parameters(params)})
         elif name == "TEL":
-            phones.append({"phone": value, "parameters": params})
+            phones.append({"phone": value, "label": _label_from_parameters(params)})
         elif name == "ADR":
             parts = value.split(";") + ["", "", "", "", "", "", ""]
-            addresses.append({"address_line1": parts[2], "locality": parts[3], "administrative_area": parts[4], "postal_code": parts[5], "country_code": parts[6], "parameters": params})
+            addresses.append({"address_line1": parts[2], "locality": parts[3], "administrative_area": parts[4], "postal_code": parts[5], "country_code": parts[6], "label": _label_from_parameters(params)})
     values["emails"] = emails
     values["phones"] = phones
     values["addresses"] = addresses
@@ -43,8 +64,14 @@ from .models import Address, Contact, ContactAddress, ContactEmail, ContactPhone
 def import_vcard(text):
     data = parse_vcard(text)
     birthday = None
-    if data.get("birthday") and len(data["birthday"]) == 8:
-        birthday = date(int(data["birthday"][:4]), int(data["birthday"][4:6]), int(data["birthday"][6:]))
+    if data.get("birthday"):
+        birthday_value = data["birthday"]
+        if len(birthday_value) != 8 or not birthday_value.isdigit():
+            raise ValueError("The vCard contains an invalid birthday. Please correct it and try again.")
+        try:
+            birthday = date(int(birthday_value[:4]), int(birthday_value[4:6]), int(birthday_value[6:]))
+        except ValueError:
+            raise ValueError("The vCard contains an invalid birthday. Please correct it and try again.")
     contact = Contact.objects.create(
         first_name=data.get("first_name", ""),
         middle_name=data.get("middle_name", ""),
@@ -56,10 +83,10 @@ def import_vcard(text):
         birthday=birthday,
     )
     for index, item in enumerate(data.get("emails", [])):
-        ContactEmail.objects.create(contact=contact, email=item["email"], label=item.get("parameters", ""), is_primary=index == 0)
+        ContactEmail.objects.create(contact=contact, email=item["email"], label=item.get("label", ""), is_primary=index == 0)
     for index, item in enumerate(data.get("phones", [])):
-        ContactPhone.objects.create(contact=contact, phone=item["phone"], label=item.get("parameters", ""), is_primary=index == 0)
+        ContactPhone.objects.create(contact=contact, phone=item["phone"], label=item.get("label", ""), is_primary=index == 0)
     for index, item in enumerate(data.get("addresses", [])):
         address = Address.objects.create(address_line1=item["address_line1"], locality=item["locality"], administrative_area=item["administrative_area"], postal_code=item["postal_code"], country_code=item["country_code"] or "DE")
-        ContactAddress.objects.create(contact=contact, address=address, label=item.get("parameters", ""), is_primary=index == 0)
+        ContactAddress.objects.create(contact=contact, address=address, label=item.get("label", ""), is_primary=index == 0)
     return contact

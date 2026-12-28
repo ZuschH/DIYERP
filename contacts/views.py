@@ -59,17 +59,19 @@ def contact_vcard(request, pk):
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
     for item in emails:
-        lines.append(f"EMAIL;TYPE=internet{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.email)}")
+        label = _vcard_escape(item.label or "internet")
+        lines.append(f"EMAIL;TYPE={label}{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.email)}")
     if not emails and data["email"]:
         lines.append(f"EMAIL;TYPE=internet:{data['email']}")
     for item in phones:
-        lines.append(f"TEL;TYPE=voice{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.phone)}")
+        label = _vcard_escape(item.label or "voice")
+        lines.append(f"TEL;TYPE={label}{';PREF=1' if item.is_primary else ''}:{_vcard_escape(item.phone)}")
     if not phones and data["phone"]:
         lines.append(f"TEL;TYPE=voice:{data['phone']}")
     for item in contact.contact_addresses.all():
         address = item.address
-        adr = ";".join(["", "", address.address_line1, address.locality, address.administrative_area, address.postal_code, address.country_code])
-        lines.append(f"ADR;TYPE={item.label or 'other'}{';PREF=1' if item.is_primary else ''}:{adr}")
+        adr = ";".join(_vcard_escape(value) for value in ["", "", address.address_line1, address.locality, address.administrative_area, address.postal_code, address.country_code])
+        lines.append(f"ADR;TYPE={_vcard_escape(item.label or 'other')}{';PREF=1' if item.is_primary else ''}:{adr}")
     if data["website"]:
         lines.append(f"URL:{data['website']}")
     if data["birthday"]:
@@ -83,7 +85,13 @@ def contact_vcard(request, pk):
 @permission_required("parties.add_contact", raise_exception=True)
 def contact_vcard_import(request):
     if request.method == "POST" and request.FILES.get("vcard"):
-        contact = import_vcard(request.FILES["vcard"].read().decode("utf-8-sig"))
+        try:
+            raw_vcard = request.FILES["vcard"].read()
+            contact = import_vcard(raw_vcard.decode("utf-8-sig"))
+        except (UnicodeDecodeError, ValueError) as error:
+            if isinstance(error, UnicodeDecodeError):
+                error = ValueError("The vCard could not be read as UTF-8. Please export it again and retry.")
+            return render(request, "contacts/vcard_import.html", {"import_error": str(error)})
         return redirect("contacts:detail", pk=contact.pk)
     return render(request, "contacts/vcard_import.html")
 

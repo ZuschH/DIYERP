@@ -1,9 +1,16 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from parties.models import Address, Contact, ContactEmail, ContactPhone, ContactAddress
 
 
 class ContactVCardTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(username="tester", password="secret")
+        user.user_permissions.add(Permission.objects.get(codename="view_contact"))
+        self.client.force_login(user)
+
     def test_vcard_contains_all_primary_channels(self):
         contact = Contact.objects.create(first_name="Ada", last_name="Lovelace", email="legacy@example.com", phone="+49123")
         ContactEmail.objects.create(contact=contact, email="ada@example.com", is_primary=True)
@@ -11,4 +18,23 @@ class ContactVCardTests(TestCase):
         address = Address.objects.create(address_line1="Main, 1", postal_code="12345", locality="Berlin", country_code="DE")
         ContactAddress.objects.create(contact=contact, address=address, is_primary=True)
         response = self.client.get(reverse("contacts:vcard", args=[contact.pk]))
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn("N:Lovelace;Ada;;", content)
+        self.assertIn("EMAIL;TYPE=internet;PREF=1:ada@example.com", content)
+        self.assertIn("TEL;TYPE=voice;PREF=1:+49456", content)
+        self.assertIn("ADR;TYPE=other;PREF=1:;;Main\\, 1;Berlin;;12345;DE", content)
+
+    def test_import_maps_common_channel_labels(self):
+        from parties.vcard import import_vcard
+
+        contact = import_vcard("""BEGIN:VCARD\nVERSION:3.0\nN:Test;Tina;;;\nFN:Tina Test\nEMAIL;TYPE=HOME:tina@example.com\nTEL;TYPE=CELL:+49123\nEND:VCARD\n""")
+        self.assertEqual(contact.first_name, "Tina")
+        self.assertEqual(contact.email_addresses.get().label, "Home")
+        self.assertEqual(contact.phone_numbers.get().label, "Cell")
+
+    def test_import_rejects_invalid_birthday(self):
+        from parties.vcard import import_vcard
+
+        with self.assertRaisesMessage(ValueError, "invalid birthday"):
+            import_vcard("BEGIN:VCARD\nVERSION:3.0\nN:Test;Tina;;;\nBDAY:20230230\nEND:VCARD\n")
