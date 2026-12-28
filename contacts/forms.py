@@ -1,5 +1,5 @@
 from django import forms
-from parties.models import Contact, ContactAddress, ContactEmail, ContactPhone
+from parties.models import Contact, ContactAddress, ContactEmail, ContactPhone, Location
 
 class ContactForm(forms.ModelForm):
     class Meta:
@@ -17,6 +17,7 @@ class ContactPhoneForm(forms.ModelForm):
         fields = ["phone", "label", "is_primary"]
 
 class ContactAddressForm(forms.ModelForm):
+    location = forms.ModelChoiceField(queryset=Location.objects.select_related("company").order_by("company__name", "name"), required=False, label="Company location")
     class Meta:
         model = ContactAddress
-        fields = ["address", "label", "is_primary"]
+        fields = ["location", "address", "label", "is_primary"]

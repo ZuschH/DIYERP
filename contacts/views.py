@@ -37,7 +37,7 @@ def contact_list(request):
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_detail(request, pk):
-    contact = get_object_or_404(Contact.objects.prefetch_related("company_links__company", "location_links__location__company", "email_addresses", "phone_numbers", "contact_addresses__address"), pk=pk)
+    contact = get_object_or_404(Contact.objects.prefetch_related("company_links__company", "location_links__location__company", "email_addresses", "phone_numbers", "contact_addresses__address", "contact_addresses__location__company"), pk=pk)
     for item in contact.email_addresses.all():
         item.edit_url = reverse("contacts:email-edit", args=[contact.pk, item.pk])
         item.delete_url = reverse("contacts:email-delete", args=[contact.pk, item.pk])

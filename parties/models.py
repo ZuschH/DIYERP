@@ -82,6 +82,7 @@ class ContactPhone(models.Model):
 class ContactAddress(models.Model):
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="contact_addresses")
     address = models.OneToOneField("Address", on_delete=models.CASCADE, related_name="contact_address")
+    location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True, related_name="contact_addresses")
     label = models.CharField(_("Label"), max_length=30, blank=True)
     is_primary = models.BooleanField(_("Primary"), default=False)
     external_source = models.CharField(_("External source"), max_length=50, blank=True)
@@ -136,9 +137,11 @@ class Company(models.Model):
 
 class Location(models.Model):
     RELATION_TYPES = [("branch", _("Branch")), ("site", _("Site")), ("office", _("Office")), ("other", _("Other"))]
+    ADDRESS_TYPES = [("business", _("Business")), ("private", _("Private"))]
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="locations")
     parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", verbose_name=_("Parent location"))
     relation_type = models.CharField(_("Relation type"), max_length=20, choices=RELATION_TYPES, default="site")
+    address_type = models.CharField(_("Address type"), max_length=20, choices=ADDRESS_TYPES, default="business")
     name = models.CharField(_("Location name"), max_length=100)
     legal_name = models.CharField(_("Legal name"), max_length=200, blank=True)
     tax_identifier = models.CharField(_("Tax identifier"), max_length=100, blank=True)
