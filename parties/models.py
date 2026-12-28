@@ -18,6 +18,11 @@ class Contact(models.Model):
     phone = models.CharField(_("Phone"), max_length=50, blank=True)
     website = models.URLField(_("Website"), blank=True)
     birthday = models.DateField(_("Birthday"), null=True, blank=True)
+    external_source = models.CharField(_("External source"), max_length=50, blank=True)
+    external_id = models.CharField(_("External ID"), max_length=200, blank=True)
+    external_updated_at = models.DateTimeField(_("External update time"), null=True, blank=True)
+    sync_hash = models.CharField(_("Synchronization hash"), max_length=64, blank=True)
+    last_synced_at = models.DateTimeField(_("Last synchronized"), null=True, blank=True)
     notes = models.TextField(_("Notes"), blank=True)
     thumbnail = models.ImageField(_("Thumbnail"), upload_to="thumbnails/contacts/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -39,6 +44,11 @@ class ContactEmail(models.Model):
     email = models.EmailField(_("Email"))
     label = models.CharField(_("Label"), max_length=30, blank=True)
     is_primary = models.BooleanField(_("Primary"), default=False)
+    external_source = models.CharField(_("External source"), max_length=50, blank=True)
+    external_id = models.CharField(_("External ID"), max_length=200, blank=True)
+    external_updated_at = models.DateTimeField(_("External update time"), null=True, blank=True)
+    sync_hash = models.CharField(_("Synchronization hash"), max_length=64, blank=True)
+    last_synced_at = models.DateTimeField(_("Last synchronized"), null=True, blank=True)
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["contact", "email"], name="unique_contact_email"),
@@ -50,6 +60,11 @@ class ContactPhone(models.Model):
     phone = models.CharField(_("Phone"), max_length=50)
     label = models.CharField(_("Label"), max_length=30, blank=True)
     is_primary = models.BooleanField(_("Primary"), default=False)
+    external_source = models.CharField(_("External source"), max_length=50, blank=True)
+    external_id = models.CharField(_("External ID"), max_length=200, blank=True)
+    external_updated_at = models.DateTimeField(_("External update time"), null=True, blank=True)
+    sync_hash = models.CharField(_("Synchronization hash"), max_length=64, blank=True)
+    last_synced_at = models.DateTimeField(_("Last synchronized"), null=True, blank=True)
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["contact", "phone"], name="unique_contact_phone"),
@@ -61,6 +76,11 @@ class ContactAddress(models.Model):
     address = models.OneToOneField("Address", on_delete=models.CASCADE, related_name="contact_address")
     label = models.CharField(_("Label"), max_length=30, blank=True)
     is_primary = models.BooleanField(_("Primary"), default=False)
+    external_source = models.CharField(_("External source"), max_length=50, blank=True)
+    external_id = models.CharField(_("External ID"), max_length=200, blank=True)
+    external_updated_at = models.DateTimeField(_("External update time"), null=True, blank=True)
+    sync_hash = models.CharField(_("Synchronization hash"), max_length=64, blank=True)
+    last_synced_at = models.DateTimeField(_("Last synchronized"), null=True, blank=True)
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["contact", "address"], name="unique_contact_address"),

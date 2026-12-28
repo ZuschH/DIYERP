@@ -1,10 +1,12 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from parties.models import Contact, ContactEmail, ContactPhone, ContactAddress
 from .forms import ContactForm, ContactEmailForm, ContactPhoneForm, ContactAddressForm
 from core.audit import record
+from parties.sync import contact_payload
 
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
@@ -28,7 +30,40 @@ def contact_detail(request, pk):
     for item in contact.contact_addresses.all():
         item.edit_url = reverse("contacts:address-edit", args=[contact.pk, item.pk])
         item.delete_url = reverse("contacts:address-delete", args=[contact.pk, item.pk])
-    return render(request, "contacts/detail.html", {"contact": contact})
+    emails = list(contact.email_addresses.all())
+    phones = list(contact.phone_numbers.all())
+    primary_email = next((item.email for item in emails if item.is_primary), emails[0].email if emails else contact.email)
+    primary_phone = next((item.phone for item in phones if item.is_primary), phones[0].phone if phones else contact.phone)
+    contact.email = primary_email
+    contact.phone = primary_phone
+    return render(request, "contacts/detail.html", {"contact": contact, "primary_email": primary_email, "primary_phone": primary_phone})
+
+@login_required
+@permission_required("parties.view_contact", raise_exception=True)
+def contact_vcard(request, pk):
+    contact = get_object_or_404(Contact, pk=pk)
+    data = contact_payload(contact)
+    lines = [
+        "BEGIN:VCARD", "VERSION:3.0",
+        f"N:{data['last_name']};{data['first_name']};{data['middle_name']};{data['name_suffix']}",
+        f"FN:{data['preferred_name'] or str(contact)}",
+    ]
+    if data["organization"]:
+        lines.append(f"ORG:{data['organization']}")
+    if data["job_title"]:
+        lines.append(f"TITLE:{data['job_title']}")
+    if data["email"]:
+        lines.append(f"EMAIL;TYPE=internet:{data['email']}")
+    if data["phone"]:
+        lines.append(f"TEL;TYPE=voice:{data['phone']}")
+    if data["website"]:
+        lines.append(f"URL:{data['website']}")
+    if data["birthday"]:
+        lines.append(f"BDAY:{data['birthday'].replace('-', '')}")
+    lines += ["END:VCARD", ""]
+    response = HttpResponse("\r\n".join(lines), content_type="text/vcard; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{contact.pk}.vcf"'
+    return response
 
 @login_required
 @permission_required("parties.add_contact", raise_exception=True)
