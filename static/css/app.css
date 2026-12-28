@@ -98,7 +98,7 @@ button.border-danger,
 .status-frame.border-danger{border-color:var(--erp-status-danger)}
 .status-frame.border-warning{border-color:#ffc107}
 .status-frame.border-info{border-color:#0dcaf0}
-.status-required{border:2px solid #198754!important;box-shadow:0 0 0 .1rem rgba(25,135,84,.18)}
+.status-required{border:3px solid #39e58c!important;box-shadow:0 0 0 .12rem rgba(57,229,140,.28),0 0 8px rgba(57,229,140,.18)}
 .status-detail-marker.border-danger{border-color:var(--erp-status-danger)}
 .status-detail-marker.border-warning{border-color:#ffc107}
 .status-detail-marker.border-info{border-color:#0dcaf0}
