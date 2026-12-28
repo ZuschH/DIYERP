@@ -71,6 +71,8 @@ body.theme-dark { background:radial-gradient(circle at top right,#17304a 0,var(-
 .dashboard-compact .status-frame .card-body > p { display:none; }
 .dashboard-compact .status-frame .card-body { padding-top:.7rem; padding-bottom:.7rem; }
 .dashboard-compact .status-frame { min-height:0!important; }
+/* Keep the dashboard tile grid aligned with the full content container. */
+main > .row.g-3 { width:100%; }
 .translation-mode [data-i18n-key] { outline:1px dashed var(--erp-accent); outline-offset:3px; cursor:pointer; }
 .translation-mode [data-i18n-key]:hover { background:rgba(80,213,255,.12); }
 .translation-mode nav a,.translation-mode nav button,.translation-mode main h1,.translation-mode main h2,.translation-mode main h3,.translation-mode main label,.translation-mode main th,.translation-mode main .btn { outline:1px dashed rgba(80,213,255,.55); outline-offset:2px; }
