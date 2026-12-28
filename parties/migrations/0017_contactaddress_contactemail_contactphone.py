@@ -3,6 +3,16 @@
 import django.db.models.deletion
 from django.db import migrations, models
 
+def copy_legacy_contact_channels(apps, schema_editor):
+    Contact = apps.get_model("parties", "Contact")
+    ContactEmail = apps.get_model("parties", "ContactEmail")
+    ContactPhone = apps.get_model("parties", "ContactPhone")
+    for contact in Contact.objects.all():
+        if contact.email:
+            ContactEmail.objects.get_or_create(contact_id=contact.pk, email=contact.email, defaults={"is_primary": True})
+        if contact.phone:
+            ContactPhone.objects.get_or_create(contact_id=contact.pk, phone=contact.phone, defaults={"is_primary": True})
+
 
 class Migration(migrations.Migration):
 
@@ -50,4 +60,5 @@ class Migration(migrations.Migration):
                 'constraints': [models.UniqueConstraint(fields=('contact', 'phone'), name='unique_contact_phone'), models.UniqueConstraint(condition=models.Q(('is_primary', True)), fields=('contact',), name='one_primary_phone_per_contact')],
             },
         ),
+        migrations.RunPython(copy_legacy_contact_channels, migrations.RunPython.noop),
     ]
