@@ -21,6 +21,7 @@ class ContactVCardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode()
         self.assertIn("N:Lovelace;Ada;;", content)
+        self.assertIn(f"UID:erp-contact-{contact.pk}", content)
         self.assertIn("EMAIL;TYPE=internet;PREF=1:ada@example.com", content)
         self.assertIn("TEL;TYPE=voice;PREF=1:+49456", content)
         self.assertIn("ADR;TYPE=other;PREF=1:;;Main\\, 1;Berlin;;12345;DE", content)
@@ -44,3 +45,35 @@ class ContactVCardTests(TestCase):
 
         contact = import_vcard("BEGIN:VCARD\nVERSION:3.0\nN:Test;Tina;;;\nADR:;;Main 1;Berlin;;12345;Germany\nEND:VCARD\n")
         self.assertEqual(contact.contact_addresses.get().address.country_code, "DE")
+
+    def test_import_accepts_iso_birthday_format(self):
+        from parties.vcard import import_vcard
+
+        contact = import_vcard("BEGIN:VCARD\nVERSION:3.0\nN:Test;Tina;;;\nBDAY:1974-03-15\nEND:VCARD\n")
+        self.assertEqual(str(contact.birthday), "1974-03-15")
+
+    def test_import_preserves_vcard_uid(self):
+        from parties.vcard import import_vcard
+
+        contact = import_vcard("BEGIN:VCARD\nVERSION:3.0\nUID:thunderbird-123\nN:Test;Tina;;;\nEND:VCARD\n")
+        self.assertEqual(contact.external_source, "vcard")
+        self.assertEqual(contact.external_id, "thunderbird-123")
+
+    def test_import_rejects_duplicate_vcard_uid(self):
+        from parties.vcard import import_vcard
+
+        source = "BEGIN:VCARD\nVERSION:3.0\nUID:thunderbird-duplicate\nN:Test;Tina;;;\nEND:VCARD\n"
+        import_vcard(source)
+        with self.assertRaisesMessage(ValueError, "already exists"):
+            import_vcard(source)
+
+    def test_export_preserves_external_vcard_uid(self):
+        contact = Contact.objects.create(first_name="Ada", last_name="Lovelace", external_source="vcard", external_id="outlook-456")
+        response = self.client.get(reverse("contacts:vcard", args=[contact.pk]))
+        self.assertIn("UID:outlook-456", response.content.decode())
+
+    def test_import_preserves_second_address_line(self):
+        from parties.vcard import import_vcard
+
+        contact = import_vcard("BEGIN:VCARD\nVERSION:3.0\nUID:address-2\nN:Test;Tina;;;\nADR:;Building A;Main 1;Berlin;;12345;DE\nEND:VCARD\n")
+        self.assertEqual(contact.contact_addresses.get().address.address_line2, "Building A")

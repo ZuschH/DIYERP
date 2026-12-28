@@ -12,6 +12,19 @@ from parties.vcard import import_vcard
 def _vcard_escape(value):
     return str(value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n").replace("\r", "")
 
+def _fold_vcard_lines(lines, width=75):
+    folded = []
+    for line in lines:
+        if len(line) <= width:
+            folded.append(line)
+            continue
+        folded.append(line[:width])
+        rest = line[width:]
+        while rest:
+            folded.append(" " + rest[:width - 1])
+            rest = rest[width - 1:]
+    return folded
+
 @login_required
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_list(request):
@@ -49,13 +62,19 @@ def contact_vcard(request, pk):
     data = contact_payload(contact)
     lines = [
         "BEGIN:VCARD", "VERSION:3.0",
-        f"N:{_vcard_escape(data['last_name'])};{_vcard_escape(data['first_name'])};{_vcard_escape(data['middle_name'])};{_vcard_escape(data['name_suffix'])}",
+        f"UID:{_vcard_escape(contact.external_id or f'erp-contact-{contact.pk}')}",
+        f"REV:{contact.updated_at.isoformat()}",
+        f"N:{_vcard_escape(data['last_name'])};{_vcard_escape(data['first_name'])};{_vcard_escape(data['middle_name'])};{_vcard_escape(contact.salutation)};{_vcard_escape(data['name_suffix'])}",
         f"FN:{_vcard_escape(data['preferred_name'] or str(contact))}",
     ]
     if data["organization"]:
         lines.append(f"ORG:{_vcard_escape(data['organization'])}")
     if data["job_title"]:
         lines.append(f"TITLE:{_vcard_escape(data['job_title'])}")
+    if contact.nickname:
+        lines.append(f"NICKNAME:{_vcard_escape(contact.nickname)}")
+    if contact.notes:
+        lines.append(f"NOTE:{_vcard_escape(contact.notes)}")
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
     for item in emails:
@@ -70,14 +89,14 @@ def contact_vcard(request, pk):
         lines.append(f"TEL;TYPE=voice:{data['phone']}")
     for item in contact.contact_addresses.all():
         address = item.address
-        adr = ";".join(_vcard_escape(value) for value in ["", "", address.address_line1, address.locality, address.administrative_area, address.postal_code, address.country_code])
+        adr = ";".join(_vcard_escape(value) for value in ["", address.address_line2, address.address_line1, address.locality, address.administrative_area, address.postal_code, address.country_code])
         lines.append(f"ADR;TYPE={_vcard_escape(item.label or 'other')}{';PREF=1' if item.is_primary else ''}:{adr}")
     if data["website"]:
         lines.append(f"URL:{data['website']}")
     if data["birthday"]:
         lines.append(f"BDAY:{data['birthday'].replace('-', '')}")
     lines += ["END:VCARD", ""]
-    response = HttpResponse("\r\n".join(lines), content_type="text/vcard; charset=utf-8")
+    response = HttpResponse("\r\n".join(_fold_vcard_lines(lines)), content_type="text/vcard; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{contact.pk}.vcf"'
     return response
 
