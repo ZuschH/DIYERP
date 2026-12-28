@@ -32,6 +32,16 @@ class Contact(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name}".strip()
 
+    @property
+    def email(self):
+        channel = self.email_addresses.filter(is_primary=True).first() or self.email_addresses.first()
+        return channel.email if channel else ""
+
+    @property
+    def phone(self):
+        channel = self.phone_numbers.filter(is_primary=True).first() or self.phone_numbers.first()
+        return channel.phone if channel else ""
+
     def save(self, *args, **kwargs):
         if self.thumbnail and not self.thumbnail._committed:
             self.thumbnail = prepare_thumbnail(self.thumbnail)
