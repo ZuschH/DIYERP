@@ -18,6 +18,12 @@ def contact_list(request):
 @permission_required("parties.view_contact", raise_exception=True)
 def contact_detail(request, pk):
     contact = get_object_or_404(Contact.objects.prefetch_related("company_links__company", "location_links__location__company", "email_addresses", "phone_numbers", "contact_addresses__address"), pk=pk)
+    for item in contact.email_addresses.all():
+        item.edit_url = reverse("contacts:email-edit", args=[contact.pk, item.pk])
+    for item in contact.phone_numbers.all():
+        item.edit_url = reverse("contacts:phone-edit", args=[contact.pk, item.pk])
+    for item in contact.contact_addresses.all():
+        item.edit_url = reverse("contacts:address-edit", args=[contact.pk, item.pk])
     return render(request, "contacts/detail.html", {"contact": contact})
 
 @login_required
