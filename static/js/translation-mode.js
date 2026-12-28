@@ -223,6 +223,47 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+    const selects = [...document.querySelectorAll("select")];
+    if (!selects.length) return;
+    const openOptionTranslation = (text) => {
+        const modal = document.getElementById("translationContextModal");
+        if (!modal || !text) return;
+        const key = "ui.option." + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        document.getElementById("translationKey").textContent = key;
+        document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
+        document.getElementById("translationText").textContent = text;
+        document.getElementById("translationSuggestLink").href = "/translations/suggestion/?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    };
+    const wrappers = selects.map((select) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "translation-select-wrapper position-relative";
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "form-select text-start translation-select-button";
+        const menu = document.createElement("div");
+        menu.className = "dropdown-menu translation-select-menu w-100";
+        const render = () => {
+            button.textContent = select.selectedOptions[0]?.textContent || "";
+            menu.innerHTML = "";
+            [...select.options].forEach((option) => {
+                const item = document.createElement("button"); item.type = "button"; item.className = "dropdown-item"; item.textContent = option.textContent;
+                item.addEventListener("click", (event) => { event.stopPropagation(); select.value = option.value; button.textContent = option.textContent; menu.classList.remove("show"); openOptionTranslation(option.textContent.trim()); });
+                menu.appendChild(item);
+            });
+        };
+        button.addEventListener("click", (event) => { event.stopPropagation(); render(); menu.classList.toggle("show"); });
+        wrapper.append(button, menu);
+        return { select, wrapper, button, menu };
+    });
+    const sync = () => { const active = document.body.classList.contains("translation-mode"); wrappers.forEach(({select,wrapper,button}) => { select.style.display = active ? "none" : ""; button.style.display = active ? "block" : "none"; if (active) button.textContent = select.selectedOptions[0]?.textContent || ""; }); };
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    sync();
+});
+
 // Company detail: mirror Contacts' live filtering and sorting controls.
 document.addEventListener("DOMContentLoaded", () => {
     if (!location.pathname.match(/^\/companies\/\d+\/$/)) return;
