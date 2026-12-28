@@ -8,6 +8,7 @@ from .forms import ContactForm, ContactEmailForm, ContactPhoneForm, ContactAddre
 from core.audit import record
 from parties.sync import contact_payload
 from parties.vcard import import_vcard
+from .status import contact_status
 
 def _vcard_escape(value):
     return str(value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n").replace("\r", "")
@@ -40,6 +41,7 @@ def contact_list(request):
     contacts = contacts.order_by(*order_fields)
     for contact in contacts:
         contact.display_name = f"{contact.first_name} {contact.last_name}".strip() if name_order == "first_last" else f"{contact.last_name}, {contact.first_name}".strip(", ")
+        contact.status = contact_status(contact)
     return render(request, "contacts/list.html", {"contacts": contacts, "query": query, "name_order": name_order, "direction": direction})
 
 @login_required

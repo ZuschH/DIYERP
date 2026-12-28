@@ -94,3 +94,7 @@ a.border-danger,
 button.border-danger,
 .text-bg-danger{animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.status-frame.border-danger,.border-danger.status-detail-marker,a.border-danger,button.border-danger,.text-bg-danger{animation:none}}
+tr.erp-status-danger{outline:2px solid var(--erp-status-danger);outline-offset:-2px;animation:erp-status-blink var(--erp-status-pulse-duration) ease-in-out infinite!important}
+tr.erp-status-warning{outline:2px solid #ffc107;outline-offset:-2px}
+tr.erp-status-info{outline:2px solid #0dcaf0;outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){tr.erp-status-danger{animation:none!important}}
