@@ -332,6 +332,9 @@ def translation_suggest(request):
         "source_language": request.GET.get("source", "en-us"),
         "target_language": request.GET.get("target", ""),
     }
+    source_text = initial["source_text"].lower()
+    if "contact(s) missing phone or email" in source_text or "companies issues found" in source_text:
+        return redirect("dashboard")
     form = TranslationSuggestionForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         suggestion = form.save(commit=False)
