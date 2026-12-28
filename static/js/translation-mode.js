@@ -1,5 +1,16 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
+    const clickedText = event.target.closest(".alert")?.textContent.toLowerCase() || "";
+    if (clickedText.includes("contact(s) missing phone or email") || clickedText.includes("companies issues found")) {
+        const notice = document.createElement("div");
+        notice.className = "translation-notice";
+        notice.textContent = document.documentElement.lang === "de" ? "Sammelmeldungen können nicht als einzelner Text übersetzt werden." : "Summary messages cannot be translated as a single text.";
+        document.body.appendChild(notice);
+        setTimeout(() => notice.remove(), 2600);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+    }
     if (event.target.closest(".alert[data-status-summary]")) {
         const notice = document.createElement("div");
         notice.className = "translation-notice";
