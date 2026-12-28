@@ -133,3 +133,26 @@ def address_edit(request, contact_pk, pk):
         form.save()
         return redirect("contacts:detail", pk=contact.pk)
     return render(request, "contacts/channel_form.html", {"form": form, "contact": contact, "title": "Edit contact address"})
+
+def _channel_delete(request, contact_pk, pk, model):
+    contact = get_object_or_404(Contact, pk=contact_pk)
+    item = get_object_or_404(model, pk=pk, contact=contact)
+    if request.method == "POST":
+        item.delete()
+        return redirect("contacts:detail", pk=contact.pk)
+    return render(request, "contacts/channel_delete.html", {"contact": contact, "item": item})
+
+@login_required
+@permission_required("parties.delete_contactemail", raise_exception=True)
+def email_delete(request, contact_pk, pk):
+    return _channel_delete(request, contact_pk, pk, ContactEmail)
+
+@login_required
+@permission_required("parties.delete_contactphone", raise_exception=True)
+def phone_delete(request, contact_pk, pk):
+    return _channel_delete(request, contact_pk, pk, ContactPhone)
+
+@login_required
+@permission_required("parties.delete_contactaddress", raise_exception=True)
+def address_delete(request, contact_pk, pk):
+    return _channel_delete(request, contact_pk, pk, ContactAddress)
