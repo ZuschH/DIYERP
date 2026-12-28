@@ -12,7 +12,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.core.management import call_command
 from django.utils.translation import override
-from parties.models import Address, Company, Contact, Location
+from parties.models import Address, Company, Contact, ContactPhone, Location
 
 
 class UserManagementTests(TestCase):
@@ -131,6 +131,19 @@ class ModuleRegistryTests(TestCase):
         response = self.client.get(reverse("contacts:detail", args=[contact.pk]))
         labels = [item["label"] for item in response.context["breadcrumb_items"]]
         self.assertEqual(labels[-1], "Ada Lovelace")
+
+    def test_phone_edit_breadcrumb_uses_contact_and_channel_names(self):
+        admin = get_user_model().objects.create_superuser(username="phone-breadcrumb-admin", password="secret123")
+        self.client.login(username="phone-breadcrumb-admin", password="secret123")
+        contact = Contact.objects.create(first_name="Ada", last_name="Lovelace")
+        phone = ContactPhone.objects.create(contact=contact, phone="+49123")
+
+        response = self.client.get(reverse("contacts:phone-edit", args=[contact.pk, phone.pk]))
+        labels = [str(item["label"]) for item in response.context["breadcrumb_items"]]
+        self.assertEqual(labels[-3:], [str(contact), "Phone numbers", "Edit"])
+        self.assertNotIn(str(contact.pk), labels)
+        self.assertIn(str(contact), labels)
+        self.assertIn("Phone numbers", labels)
 
 
 class DashboardTaskTests(TestCase):

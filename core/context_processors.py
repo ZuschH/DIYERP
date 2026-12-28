@@ -105,6 +105,20 @@ def _breadcrumbs(request):
             return items
         except (Contact.DoesNotExist, KeyError, TypeError, ValueError):
             pass
+    if match and match.url_name == "user-edit":
+        try:
+            from .models import User
+            user = User.objects.get(pk=match.kwargs["pk"])
+            return [
+                {"label": _("Dashboard"), "url": f"{prefix}/"},
+                {"label": _("Master data"), "url": f"{prefix}/master-data/"},
+                {"label": _("System"), "url": f"{prefix}/system/"},
+                {"label": _("Users"), "url": f"{prefix}/system/users/"},
+                {"label": user.username, "url": f"{prefix}/system/users/", "current": False},
+                {"label": labels["edit"], "url": request.path_info, "current": True},
+            ]
+        except (User.DoesNotExist, KeyError, TypeError, ValueError):
+            pass
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
     master_data_categories = system_categories | {"customers", "products", "contacts", "companies"}
