@@ -43,7 +43,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (translationModal) translationModal.addEventListener("shown.bs.modal", () => {
         const text = document.getElementById("translationText")?.textContent.toLowerCase() || "";
         const edit = document.getElementById("translationSuggestLink");
-        if (edit && (text.includes("contact(s) missing phone or email") || text.includes("companies issues found"))) {
+        if (!edit) return;
+        edit.classList.remove("disabled");
+        edit.removeAttribute("aria-disabled");
+        edit.title = "";
+        edit.textContent = document.documentElement.lang === "de" ? "Vorschlag bearbeiten" : "Edit suggestion";
+        if (text.includes("contact(s) missing phone or email") || text.includes("companies issues found")) {
             edit.classList.add("disabled");
             edit.setAttribute("aria-disabled", "true");
             edit.removeAttribute("href");
