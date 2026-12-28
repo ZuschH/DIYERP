@@ -57,6 +57,7 @@ def contact_detail(request, pk):
     for item in contact.contact_addresses.all():
         item.edit_url = reverse("contacts:address-edit", args=[contact.pk, item.pk])
         item.delete_url = reverse("contacts:address-delete", args=[contact.pk, item.pk])
+    contact.status = contact_status(contact)
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
     return render(request, "contacts/detail.html", {"contact": contact})
