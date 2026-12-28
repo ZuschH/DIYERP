@@ -51,6 +51,33 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("select").forEach((select) => {
+        select.addEventListener("mousedown", (event) => {
+            if (!document.body.classList.contains("translation-mode")) return;
+            event.preventDefault();
+            let menu = select.nextElementSibling;
+            if (!menu?.classList.contains("translation-option-menu")) {
+                menu = document.createElement("div");
+                menu.className = "translation-option-menu dropdown-menu show";
+                menu.style.position = "absolute";
+                menu.style.zIndex = "4000";
+                select.parentElement.style.position = "relative";
+                select.parentElement.appendChild(menu);
+            }
+            menu.innerHTML = "";
+            [...select.options].forEach((option) => {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "dropdown-item";
+                item.textContent = option.textContent;
+                item.addEventListener("click", () => {
+                    select.value = option.value;
+                    menu.classList.remove("show");
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+                menu.appendChild(item);
+            });
+            menu.classList.add("show");
+        });
         select.addEventListener("change", () => {
             if (!document.body.classList.contains("translation-mode")) return;
             const text = select.selectedOptions[0]?.textContent.trim() || "";
