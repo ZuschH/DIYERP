@@ -41,6 +41,13 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("select").forEach((select) => {
+        select.addEventListener("change", () => {
+            if (!document.body.classList.contains("translation-mode")) return;
+            select.dataset.i18nSource = select.selectedOptions[0]?.textContent.trim() || "";
+            select.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        });
+    });
     const translationModal = document.getElementById("translationContextModal");
     if (translationModal) translationModal.addEventListener("shown.bs.modal", () => {
         const text = document.getElementById("translationText")?.textContent.toLowerCase() || "";
