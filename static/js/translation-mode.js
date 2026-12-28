@@ -39,6 +39,18 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    const translationModal = document.getElementById("translationContextModal");
+    if (translationModal) translationModal.addEventListener("shown.bs.modal", () => {
+        const text = document.getElementById("translationText")?.textContent.toLowerCase() || "";
+        const edit = document.getElementById("translationSuggestLink");
+        if (edit && (text.includes("contact(s) missing phone or email") || text.includes("companies issues found"))) {
+            edit.classList.add("disabled");
+            edit.setAttribute("aria-disabled", "true");
+            edit.removeAttribute("href");
+            edit.title = "Summary messages cannot be translated as a single text.";
+            edit.textContent = document.documentElement.lang === "de" ? "Sammelmeldung nicht übersetzbar" : "Summary cannot be translated";
+        }
+    });
     document.querySelectorAll(".alert[data-i18n-source]").forEach((alert) => {
         if (alert.querySelector("strong")) alert.dataset.statusSummary = "true";
     });
