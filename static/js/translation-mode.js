@@ -1,5 +1,15 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
+    if (event.target.closest(".alert[data-status-summary]")) {
+        const notice = document.createElement("div");
+        notice.className = "translation-notice";
+        notice.textContent = document.documentElement.lang === "de" ? "Sammelmeldungen können nicht als einzelner Text übersetzt werden." : "Summary messages cannot be translated as a single text.";
+        document.body.appendChild(notice);
+        setTimeout(() => notice.remove(), 2600);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+    }
     const sourceElement = event.target.closest("h1,h2,h3,h4,h5,h6,p,dt,label,th,button,a,.alert,.badge");
     if (sourceElement?.dataset.i18nSource && !sourceElement.dataset.i18nKey) {
         const slug = sourceElement.dataset.i18nSource.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
@@ -18,6 +28,9 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".alert[data-i18n-source]").forEach((alert) => {
+        if (alert.querySelector("strong")) alert.dataset.statusSummary = "true";
+    });
     const uiLanguage = document.documentElement.lang;
     const uiText = uiLanguage === "de" ? { search: "Suchen", noResults: "Keine Ergebnisse gefunden.", compact: "Kompaktansicht", detailed: "Detailansicht", move: "Kachel verschieben" } : { search: "Search", noResults: "No results found.", compact: "Compact view", detailed: "Detailed view", move: "Move tile" };
     const nav = document.querySelector("nav.navbar .container > .d-flex");
