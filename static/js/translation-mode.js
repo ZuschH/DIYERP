@@ -72,14 +72,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.addEventListener("click", () => {
                     select.value = option.value;
                     menu.classList.remove("show");
+                    select.dataset.customTranslationSelection = "1";
                     select.dispatchEvent(new Event("change", { bubbles: true }));
                 });
                 menu.appendChild(item);
             });
             menu.classList.add("show");
+            menu.style.display = "block";
         });
         select.addEventListener("change", () => {
             if (!document.body.classList.contains("translation-mode")) return;
+            if (select.dataset.customTranslationSelection !== "1") return;
+            delete select.dataset.customTranslationSelection;
             const text = select.selectedOptions[0]?.textContent.trim() || "";
             select.dataset.i18nSource = text;
             select.dataset.translationHandled = "1";
