@@ -33,6 +33,8 @@ def navigation(request):
                 active_tenant = membership.location
             else:
                 request.session.pop("tenant_location_id", None)
+    if active_tenant:
+        selected = f"{selected} · {active_tenant.name}"
     return {"navigation_modules": modules, "selected_navigation_label": selected, "breadcrumb_items": _breadcrumbs(request), "active_tenant": active_tenant}
 
 
