@@ -331,7 +331,10 @@ def _render_markdown(source):
 
 @staff_member_required
 def user_list(request):
-    return render(request, "core/users/list.html", {"users": User.objects.order_by("username")})
+    users = User.objects.select_related("contact").prefetch_related("groups").order_by("username")
+    for user in users:
+        user.display_email = user.email or (user.contact.email if user.contact else "")
+    return render(request, "core/users/list.html", {"users": users})
 
 
 @staff_member_required
