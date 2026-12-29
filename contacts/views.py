@@ -63,6 +63,7 @@ def contact_detail(request, pk):
     contact.email_status = "danger" if not emails else ""
     contact.phone_status = "danger" if not phones else ""
     is_employee = contact_is_employee(contact)
+    contact.is_employee = is_employee
     contact.address_status = "warning" if is_employee and not contact.contact_addresses.exists() else ""
     return render(request, "contacts/detail.html", {"contact": contact})
 
