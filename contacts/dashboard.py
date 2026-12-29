@@ -7,10 +7,13 @@ from core.dashboard import DashboardSeverity, DashboardStatus, OK_STATUS
 from parties.models import Contact
 
 
-def get_dashboard_status(user):
+def get_dashboard_status(user, tenant_location_id=None):
     contacts = Contact.objects.all()
     missing_channels = contacts.filter(email_addresses__isnull=True).union(contacts.filter(phone_numbers__isnull=True)).count()
-    missing_addresses = contacts.filter(location_links__location__address_type="business", contact_addresses__isnull=True).distinct().count()
+    address_filter = {"location_links__location__address_type": "business", "contact_addresses__isnull": True}
+    if tenant_location_id:
+        address_filter["location_links__location_id"] = tenant_location_id
+    missing_addresses = contacts.filter(**address_filter).distinct().count()
     today = timezone.localdate()
     horizon = today + timedelta(days=30)
     birthday_count = 0

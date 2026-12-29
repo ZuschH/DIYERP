@@ -59,7 +59,7 @@ def dashboard(request):
     for module in visible_modules:
         if module.key == "customers":
             continue
-        status = module.status_provider(request.user) if module.status_provider else OK_STATUS
+        status = module.status_provider(request.user, tenant_location_id=request.session.get("tenant_location_id")) if module.key == "contacts" and module.status_provider else (module.status_provider(request.user) if module.status_provider else OK_STATUS)
         card = {"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3}
         if module.key in {"core", "products", "contacts", "companies"}:
             master_data_modules.append(card)
@@ -81,7 +81,7 @@ def master_data(request):
             continue
         if module.permission and not request.user.has_perm(module.permission) and not (module.key == "core" and request.user.is_staff):
             continue
-        status = module.status_provider(request.user) if module.status_provider else OK_STATUS
+        status = module.status_provider(request.user, tenant_location_id=request.session.get("tenant_location_id")) if module.key == "contacts" and module.status_provider else (module.status_provider(request.user) if module.status_provider else OK_STATUS)
         cards.append({"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3})
     return render(request, "core/master_data_v2.html", {"modules": cards})
 
