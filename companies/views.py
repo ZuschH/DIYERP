@@ -79,6 +79,8 @@ def company_detail(request, pk):
         locations = locations.filter(relation_type=location_relation)
     location_sort_fields = {"name": "name", "relation": "relation_type", "locality": "address__locality"}
     locations = locations.order_by(location_sort_fields.get(location_sort, "name"), "pk")
+    for location in locations:
+        location.status = _location_status(location)
     contact_rows = [{"contact": link.contact, "role": link.role, "is_primary": link.is_primary, "scope": company.name, "company_pk": company.pk, "edit_url": reverse("companies:contact-link-edit", args=[company.pk, link.pk]), "delete_url": reverse("companies:contact-link-delete", args=[company.pk, link.pk])} for link in company.contact_links.all()]
     for location in company.locations.all():
         for link in location.contact_links.all():
