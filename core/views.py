@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
+from django.utils.translation import get_supported_language_variant
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -71,6 +72,16 @@ def dashboard(request):
     overall_status = combine_statuses([card["status"] for card in module_cards])
     overall_source = next((card["status"].source_text for card in module_cards if card["status"].severity == overall_status.severity and card["status"].source_text), "")
     return render(request, "core/dashboard.html", {"modules": module_cards, "overall_status": overall_status, "overall_source": overall_source})
+
+
+def root_redirect(request):
+    requested = request.user.preferred_language if request.user.is_authenticated else request.COOKIES.get("django_language")
+    requested = requested or request.META.get("HTTP_ACCEPT_LANGUAGE", "").split(",", 1)[0].split(";", 1)[0]
+    try:
+        language = get_supported_language_variant(requested)
+    except LookupError:
+        language = settings.LANGUAGE_CODE
+    return redirect(f"/{language}/")
 
 
 @login_required

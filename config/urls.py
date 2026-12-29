@@ -6,6 +6,7 @@ from core import views as core_views
 
 
 urlpatterns = [
+    path("", core_views.root_redirect, name="root-redirect"),
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
     path("search/", core_views.global_search, name="global-search-root"),
