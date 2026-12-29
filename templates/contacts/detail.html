@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{{ contact }} · ERP{% endblock %}
 {% block content %}
+<script>document.addEventListener('click',function(event){if(event.target.closest('a[href*="/contacts/"]')){event.stopImmediatePropagation();}},true);</script>
 <div class="d-flex justify-content-between align-items-center mb-4 status-detail-marker{% if contact.status %} border-{{ contact.status }}{% endif %}">
   <div class="entity-header mb-0">{% if contact.thumbnail %}<img class="entity-thumbnail" src="{{ contact.thumbnail.url }}" alt="{{ contact }}">{% endif %}<h1>{{ contact }}{% if contact.is_employee %} <span class="badge text-bg-secondary">Employee</span>{% endif %}</h1></div>
   <div><a class="btn btn-outline-secondary" href="{% url 'contacts:vcard' contact.pk %}">vCard</a> <a class="btn btn-primary" href="{% url 'contacts:edit' contact.pk %}">Edit</a> <a class="btn btn-outline-danger" href="{% url 'contacts:delete' contact.pk %}">Delete</a></div>
