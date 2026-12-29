@@ -109,3 +109,5 @@ tr.erp-status-danger{outline:2px solid var(--erp-status-danger);outline-offset:-
 tr.erp-status-warning{outline:2px solid #ffc107;outline-offset:-2px}
 tr.erp-status-info{outline:2px solid #0dcaf0;outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){tr.erp-status-danger{animation:none!important}}
+.login-form-grid{display:grid;grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.6fr);gap:.75rem 1rem;align-items:center}.login-form-grid input,.login-form-grid select{width:100%}.login-form-grid ul{grid-column:2;margin:0;padding-left:1rem;color:var(--erp-status-danger)}
+@media(max-width:576px){.login-form-grid{grid-template-columns:1fr}.login-form-grid ul{grid-column:1}}
