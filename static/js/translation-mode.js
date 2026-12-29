@@ -1,6 +1,6 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
-    if (event.target.closest("[data-no-translate], a[href*='/contacts/'], tr, .entity-header, input:not([type='submit']), textarea")) {
+    if (event.target.closest("[data-no-translate], a[href*='/contacts/'], tr, .entity-header, .navbar-brand, input:not([type='submit']), textarea")) {
         event.stopImmediatePropagation();
         return;
     }
