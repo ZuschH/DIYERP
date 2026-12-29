@@ -2,6 +2,8 @@
 name = "erp-framework"
 version = "1.0.0"
 description = "Modular ERP foundation"
+license = {text = "MIT"}
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "Django>=6.1,<6.2",

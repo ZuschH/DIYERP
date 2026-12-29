@@ -63,6 +63,10 @@ systemctl restart erp-framework.service
 
 The `v1.0.0` release is created only after the complete test suite passes, no migrations are pending, and the production environment has been reviewed.
 
+## License
+
+ERP Framework is released under the [MIT License](LICENSE).
+
 ## Architecture and AddOns
 
 Architecture and integration rules are documented in `docs/`. The [AddOn Rules](docs/ADDONS.md) are mandatory for optional extensions. Technical documentation is written in US-English.
