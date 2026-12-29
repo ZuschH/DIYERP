@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth import views as auth_views
+from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -193,9 +194,16 @@ def system_configuration(request):
         ("smtp", "EMAIL_USE_TLS", False), ("smtp", "DEFAULT_FROM_EMAIL", False),
         ("storage", "MEDIA_ROOT", False), ("storage", "MEDIA_URL", False),
     ]
+    known_values = {"DB_ENGINE": settings.DATABASES["default"].get("ENGINE", ""), "DB_NAME": str(settings.DATABASES["default"].get("NAME", "")), "DB_HOST": settings.DATABASES["default"].get("HOST", ""), "DB_PORT": str(settings.DATABASES["default"].get("PORT", "")), "EMAIL_HOST": settings.EMAIL_HOST, "EMAIL_PORT": str(settings.EMAIL_PORT), "EMAIL_HOST_USER": settings.EMAIL_HOST_USER, "EMAIL_USE_TLS": "true" if settings.EMAIL_USE_TLS else "false", "DEFAULT_FROM_EMAIL": settings.DEFAULT_FROM_EMAIL, "MEDIA_ROOT": str(settings.MEDIA_ROOT), "MEDIA_URL": settings.MEDIA_URL}
     for category, key, is_secret in defaults:
-        SystemConfiguration.objects.get_or_create(key=key, defaults={"category": category, "is_secret": is_secret})
+        configuration, _ = SystemConfiguration.objects.get_or_create(key=key, defaults={"category": category, "is_secret": is_secret})
+        if not configuration.value and not configuration.is_secret and known_values.get(key):
+            configuration.value = known_values[key]
+            configuration.save(update_fields=["value", "updated_at"])
     configurations = list(SystemConfiguration.objects.all())
+    choices = {"DB_ENGINE": [("django.db.backends.sqlite3", "SQLite"), ("django.db.backends.postgresql", "PostgreSQL"), ("django.db.backends.mysql", "MySQL")], "EMAIL_USE_TLS": [("true", "Enabled"), ("false", "Disabled")]}
+    for configuration in configurations:
+        configuration.select_choices = choices.get(configuration.key)
     if request.method == "POST":
         for configuration in configurations:
             value = request.POST.get(f"config_{configuration.pk}", "")
@@ -203,7 +211,7 @@ def system_configuration(request):
                 configuration.value = value
                 configuration.save(update_fields=["value", "updated_at"])
         return redirect("system-configuration")
-    return render(request, "core/system/configuration.html", {"configurations": configurations})
+    return render(request, "core/system/configuration.html", {"configurations": configurations, "choices": choices})
 
 
 def _documentation_files():
