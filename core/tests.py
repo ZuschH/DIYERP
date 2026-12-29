@@ -84,6 +84,16 @@ class ModuleRegistryTests(TestCase):
         self.assertTrue(admin.has_perm("customers.delete_customer"))
         self.assertTrue(admin.has_perm("products.change_product"))
 
+    def test_system_overview_uses_erp_permissions_instead_of_admin_login(self):
+        call_command("setup_roles", verbosity=0)
+        user = get_user_model().objects.create_user(username="system-admin", password="secret123")
+        user.groups.add(Group.objects.get(name="Administration"))
+        self.client.login(username=user.username, password="secret123")
+
+        response = self.client.get(reverse("system-overview"))
+
+        self.assertEqual(response.status_code, 200)
+
     @override_settings(ERP_DISABLED_MODULES={"products"})
     def test_disabled_module_is_not_registered(self):
         modules = {module.key for module in get_registered_modules()}

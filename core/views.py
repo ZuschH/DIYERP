@@ -151,7 +151,8 @@ def profile(request):
     return render(request, "core/profile.html", {"form": form})
 
 
-@staff_member_required
+@login_required
+@permission_required("parties.change_location", raise_exception=True)
 def system_overview(request):
     translation_status = get_translation_review_status(request.user)
     return render(request, "core/system/overview.html", {"translation_status": translation_status, "translation_status_css": status_css(translation_status)})
