@@ -22,5 +22,7 @@ jobs:
         run: python manage.py check
       - name: Verify migrations
         run: python manage.py makemigrations --check --dry-run
+      - name: Verify static assets
+        run: python manage.py collectstatic --noinput --dry-run
       - name: Tests
         run: python manage.py test
