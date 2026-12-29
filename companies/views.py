@@ -60,6 +60,11 @@ def company_list(request):
     roots = companies.filter(parent__isnull=True).prefetch_related("locations", "children")
     for root in roots:
         add_company(root)
+    priorities = {"": 0, "info": 1, "warning": 2, "danger": 3}
+    for row in reversed(company_rows):
+        parent_key = row.get("parent_key")
+        if parent_key and priorities[row_status.get(row["key"], "")] > priorities[row_status.get(parent_key, "")]:
+            row_status[parent_key] = row_status[row["key"]]
     return render(request, "companies/list_flat.html", {"companies": companies, "company_rows": company_rows, "row_status": row_status, "query": query})
 
 @login_required
