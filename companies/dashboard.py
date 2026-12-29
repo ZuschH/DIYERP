@@ -3,6 +3,7 @@ from django.utils.translation import gettext as _, ngettext
 
 from core.dashboard import DashboardMessage, DashboardSeverity, DashboardStatus, OK_STATUS
 from parties.models import Company
+from .status import company_has_primary_contact
 
 
 def get_dashboard_status(user):
@@ -13,7 +14,7 @@ def get_dashboard_status(user):
     for company in companies:
         if not company.locations.exists():
             messages.append(DashboardMessage(_("%(company)s has no locations assigned.") % {"company": company.name}, reverse("companies:detail", args=[company.pk]), DashboardSeverity.ERROR, 3))
-        if not company.contact_links.filter(is_primary=True).exists():
+        if not company_has_primary_contact(company):
             messages.append(DashboardMessage(_("%(company)s has no primary contact assigned.") % {"company": company.name}, reverse("companies:detail", args=[company.pk]), DashboardSeverity.ERROR, 3))
         for location in company.locations.all():
             if not all([location.legal_name, location.tax_identifier, location.registration_number, location.address.country_code]):

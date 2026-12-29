@@ -8,7 +8,7 @@ from .forms import CompanyContactForm, CompanyForm, LocationForm, LocationContac
 from parties.models import Location
 from parties.models import Contact, ContactAddress, LocationContact
 from core.audit import record
-from .status import StatusIssue, company_issues, location_issues, highest_priority
+from .status import StatusIssue, company_has_primary_contact, company_issues, location_issues, highest_priority
 
 def _location_status(location):
     issue = highest_priority(location_issues(location))
@@ -48,7 +48,7 @@ def company_list(request):
         key = f"company-{company.pk}"
         parent_key = f"company-{company.parent_id}" if company.parent_id else ""
         company_rows.append({"company": company, "depth": depth, "key": key, "parent_key": parent_key})
-        row_status[key] = "danger" if not company.locations.exists() or not company.contact_links.filter(is_primary=True).exists() else ""
+        row_status[key] = "danger" if not company.locations.exists() or not company_has_primary_contact(company) else ""
         for location in company.locations.filter(parent__isnull=True):
             add_location(location, depth + 1, key)
         for child in company.children.all():

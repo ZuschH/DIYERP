@@ -14,6 +14,10 @@ def highest_priority(issues):
     return max(issues, key=lambda issue: priorities[issue.severity], default=None)
 
 
+def company_has_primary_contact(company):
+    return company.contact_links.filter(is_primary=True).exists() or company.locations.filter(contact_links__is_primary=True).exists()
+
+
 def location_issues(location, *, contact_create_url=""):
     issues = []
     if location.address_type == "business" and not location.contact_links.filter(is_primary=True).exists():
@@ -29,6 +33,6 @@ def company_issues(company, *, location_create_url="", contact_create_url=""):
     issues = []
     if not company.locations.exists():
         issues.append(StatusIssue("danger", "company.locations", "No location assigned", location_create_url))
-    if not company.contact_links.filter(is_primary=True).exists():
+    if not company_has_primary_contact(company):
         issues.append(StatusIssue("danger", "company.primary_contact", "Primary contact missing", contact_create_url))
     return issues
