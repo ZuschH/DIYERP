@@ -35,14 +35,14 @@ class ProductViewsTests(TestCase):
 
     def test_low_stock_is_reported_on_dashboard(self):
         Product.objects.create(sku="A-102", name="Kritischer Artikel", stock_quantity=1, minimum_stock=5)
-        with override("en-us"):
+        with override("en"):
             response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Review required")
         self.assertContains(response, "1 products are below minimum stock.")
 
     def test_empty_stock_is_reported_as_error(self):
         Product.objects.create(sku="A-103", name="Nicht verfügbar", stock_quantity=0, minimum_stock=5)
-        with override("en-us"):
+        with override("en"):
             response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Error")
         self.assertContains(response, "1 active products are out of stock.")
