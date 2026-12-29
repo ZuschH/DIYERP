@@ -21,6 +21,9 @@ class TenantMembership(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "location"], name="unique_user_tenant_membership")]
         ordering = ["location__name"]
 
+    def __str__(self):
+        return str(self.location)
+
 
 class AuditLog(models.Model):
     ACTIONS = [("create", "Created"), ("update", "Updated"), ("delete", "Deleted")]
