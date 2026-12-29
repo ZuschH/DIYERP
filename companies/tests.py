@@ -133,6 +133,15 @@ class CompanyDetailFilteringTests(TestCase):
         status = get_dashboard_status(self.user)
         self.assertEqual(status.severity, DashboardSeverity.ERROR)
 
+    def test_child_location_primary_contact_issue_reaches_company_dashboard(self):
+        location = Location.objects.create(company=self.company, name="Site", address=Address.objects.create(postal_code="75177", locality="Pforzheim", country_code="DE"))
+        self.company.contact_links.create(contact=Contact.objects.create(first_name="Company", last_name="Primary"), is_primary=True)
+
+        status = get_dashboard_status(self.user)
+
+        self.assertEqual(status.severity, DashboardSeverity.ERROR)
+        self.assertTrue(any("primary contact" in message.text.lower() for message in status.messages))
+
     def test_location_status_is_yellow_for_missing_commercial_data(self):
         location = Location.objects.create(company=self.company, name="Site", address=Address.objects.create(postal_code="75177", locality="Pforzheim"))
         status = get_dashboard_status(self.user)
