@@ -17,7 +17,8 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from django.conf import settings
 from .forms import LanguagePreferenceForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
-from .models import AuditLog, TranslationSuggestion, User
+from .models import AuditLog, TenantMembership, TranslationSuggestion, User
+from parties.models import Location
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, get_translation_review_status, status_css
 from .modules import get_registered_modules, get_search_definitions
@@ -135,6 +136,30 @@ def profile(request):
 def system_overview(request):
     translation_status = get_translation_review_status(request.user)
     return render(request, "core/system/overview.html", {"translation_status": translation_status, "translation_status_css": status_css(translation_status)})
+
+
+@login_required
+@permission_required("parties.change_location", raise_exception=True)
+def tenant_management(request):
+    if request.method == "POST":
+        location = get_object_or_404(Location, pk=request.POST.get("location"), address_type="business")
+        action = request.POST.get("action")
+        if action == "toggle":
+            location.is_tenant = not location.is_tenant
+            location.save(update_fields=["is_tenant"])
+            if not location.is_tenant:
+                TenantMembership.objects.filter(location=location).update(active=False)
+        elif action == "membership":
+            user = get_object_or_404(User, pk=request.POST.get("user"))
+            membership, _ = TenantMembership.objects.get_or_create(user=user, location=location)
+            membership.active = request.POST.get("enabled") == "1"
+            membership.save(update_fields=["active", "updated_at"])
+        return redirect("tenant-management")
+    locations = Location.objects.filter(address_type="business").select_related("company").prefetch_related("tenant_memberships__user")
+    for location in locations:
+        location.authorized_user_ids = {membership.user_id for membership in location.tenant_memberships.all() if membership.active}
+    users = User.objects.filter(is_active=True).order_by("username")
+    return render(request, "core/system/tenants.html", {"locations": locations, "users": users})
 
 
 def _documentation_files():
