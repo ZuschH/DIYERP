@@ -1,6 +1,9 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
-    if (event.target.closest("[data-no-translate], a[href*='/contacts/']")) return;
+    if (event.target.closest("[data-no-translate], a[href*='/contacts/']")) {
+        event.stopImmediatePropagation();
+        return;
+    }
     const selectElement = event.target.closest("select");
     if (selectElement && selectElement.dataset.translationHandled !== "1") {
         event.preventDefault();
