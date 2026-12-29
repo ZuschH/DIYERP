@@ -2,7 +2,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
-from parties.models import Address, Contact, ContactEmail, ContactPhone, ContactAddress
+from parties.models import Address, Contact, ContactEmail, ContactPhone, ContactAddress, Location, LocationContact
+from .status import contact_status
 
 
 class ContactVCardTests(TestCase):
@@ -77,3 +78,16 @@ class ContactVCardTests(TestCase):
 
         contact = import_vcard("BEGIN:VCARD\nVERSION:3.0\nUID:address-2\nN:Test;Tina;;;\nADR:;Building A;Main 1;Berlin;;12345;DE\nEND:VCARD\n")
         self.assertEqual(contact.contact_addresses.get().address.address_line2, "Building A")
+
+    def test_missing_contact_address_is_only_warning_for_business_employees(self):
+        external = Contact.objects.create(first_name="External", last_name="Contact")
+        employee = Contact.objects.create(first_name="Internal", last_name="Employee")
+        ContactEmail.objects.create(contact=external, email="external@example.test")
+        ContactPhone.objects.create(contact=external, phone="+49123")
+        ContactEmail.objects.create(contact=employee, email="employee@example.test")
+        ContactPhone.objects.create(contact=employee, phone="+49456")
+        location = Location.objects.create(name="Office", address_type="business", address=Address.objects.create(postal_code="75177"))
+        LocationContact.objects.create(location=location, contact=employee)
+
+        self.assertNotEqual(contact_status(external), "warning")
+        self.assertEqual(contact_status(employee), "warning")

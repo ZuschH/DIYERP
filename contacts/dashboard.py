@@ -10,7 +10,7 @@ from parties.models import Contact
 def get_dashboard_status(user):
     contacts = Contact.objects.all()
     missing_channels = contacts.filter(email_addresses__isnull=True).union(contacts.filter(phone_numbers__isnull=True)).count()
-    missing_addresses = contacts.filter(contact_addresses__isnull=True).count()
+    missing_addresses = contacts.filter(location_links__location__address_type="business", contact_addresses__isnull=True).distinct().count()
     today = timezone.localdate()
     horizon = today + timedelta(days=30)
     birthday_count = 0

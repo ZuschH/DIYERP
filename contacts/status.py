@@ -6,7 +6,8 @@ def contact_status(contact):
     has_phone = contact.phone_numbers.exists()
     if not has_email or not has_phone:
         return "danger"
-    if not contact.contact_addresses.exists():
+    is_employee = contact.location_links.filter(location__address_type="business").exists()
+    if is_employee and not contact.contact_addresses.exists():
         return "warning"
     if contact.birthday:
         today = timezone.localdate()
