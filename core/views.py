@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth import views as auth_views
 from django.conf import settings
+from django.core.mail import send_mail
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -204,14 +205,22 @@ def system_configuration(request):
     choices = {"DB_ENGINE": [("django.db.backends.sqlite3", "SQLite"), ("django.db.backends.postgresql", "PostgreSQL"), ("django.db.backends.mysql", "MySQL")], "EMAIL_USE_TLS": [("true", "Enabled"), ("false", "Disabled")]}
     for configuration in configurations:
         configuration.select_choices = choices.get(configuration.key)
+    status_message = ""
     if request.method == "POST":
+        if request.POST.get("action") == "test_email":
+            if request.user.email:
+                send_mail("ERP test email", "This is a test email from the ERP system.", settings.DEFAULT_FROM_EMAIL, [request.user.email], fail_silently=False)
+                status_message = f"Test email sent to {request.user.email}."
+            else:
+                status_message = "The signed-in user has no email address."
+            return render(request, "core/system/configuration.html", {"configurations": configurations, "status_message": status_message})
         for configuration in configurations:
             value = request.POST.get(f"config_{configuration.pk}", "")
             if not configuration.is_secret or value:
                 configuration.value = value
                 configuration.save(update_fields=["value", "updated_at"])
         return redirect("system-configuration")
-    return render(request, "core/system/configuration.html", {"configurations": configurations, "choices": choices})
+    return render(request, "core/system/configuration.html", {"configurations": configurations, "status_message": status_message})
 
 
 def _documentation_files():
