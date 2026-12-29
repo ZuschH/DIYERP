@@ -23,7 +23,17 @@ def navigation(request):
                 break
         if path[0] in {"system", "users", "audit", "translations", "profile", "password-reset"}:
             selected = _("System")
-    return {"navigation_modules": modules, "selected_navigation_label": selected, "breadcrumb_items": _breadcrumbs(request)}
+    active_tenant = None
+    if request.user.is_authenticated:
+        tenant_id = request.session.get("tenant_location_id")
+        if tenant_id:
+            from .models import TenantMembership
+            membership = TenantMembership.objects.filter(user=request.user, location_id=tenant_id, active=True, location__is_tenant=True, location__address_type="business").select_related("location", "location__company").first()
+            if membership:
+                active_tenant = membership.location
+            else:
+                request.session.pop("tenant_location_id", None)
+    return {"navigation_modules": modules, "selected_navigation_label": selected, "breadcrumb_items": _breadcrumbs(request), "active_tenant": active_tenant}
 
 
 def _breadcrumbs(request):
