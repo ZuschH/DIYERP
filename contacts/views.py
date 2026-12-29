@@ -9,6 +9,12 @@ from core.audit import record
 from parties.sync import contact_payload
 from parties.vcard import import_vcard
 from .status import contact_is_employee, contact_status
+from core.models import TenantMembership
+
+def _active_tenant_location_id(request):
+    tenant_id = request.session.get("tenant_location_id")
+    membership = TenantMembership.objects.filter(user=request.user, location_id=tenant_id, active=True, location__is_tenant=True, location__address_type="business").first() if tenant_id else None
+    return membership.location_id if membership else None
 
 def _vcard_escape(value):
     return str(value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n").replace("\r", "")
@@ -39,7 +45,7 @@ def contact_list(request):
     if direction == "desc":
         order_fields = [f"-{field}" for field in order_fields]
     contacts = contacts.order_by(*order_fields)
-    tenant_location_id = request.session.get("tenant_location_id")
+    tenant_location_id = _active_tenant_location_id(request)
     for contact in contacts:
         contact.display_name = f"{contact.first_name} {contact.last_name}".strip() if name_order == "first_last" else f"{contact.last_name}, {contact.first_name}".strip(", ")
         contact.is_employee = contact_is_employee(contact, tenant_location_id)
@@ -59,12 +65,13 @@ def contact_detail(request, pk):
     for item in contact.contact_addresses.all():
         item.edit_url = reverse("contacts:address-edit", args=[contact.pk, item.pk])
         item.delete_url = reverse("contacts:address-delete", args=[contact.pk, item.pk])
-    contact.status = contact_status(contact, request.session.get("tenant_location_id"))
+    tenant_location_id = _active_tenant_location_id(request)
+    contact.status = contact_status(contact, tenant_location_id)
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
     contact.email_status = "danger" if not emails else ""
     contact.phone_status = "danger" if not phones else ""
-    is_employee = contact_is_employee(contact, request.session.get("tenant_location_id"))
+    is_employee = contact_is_employee(contact, tenant_location_id)
     contact.is_employee = is_employee
     contact.address_status = "warning" if is_employee and not contact.contact_addresses.exists() else ""
     return render(request, "contacts/detail.html", {"contact": contact})
