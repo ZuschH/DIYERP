@@ -1,13 +1,11 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% if edited_user %}{% translate "Edit user" %}{% else %}{% translate "New user" %}{% endif %} · ERP{% endblock %}
-{% block content %}
-<h1 class="mb-4">{% if edited_user %}{% translate "Edit user" %}{% else %}{% translate "New user" %}{% endif %}</h1>
-<form method="post" class="card card-body shadow-sm">{% csrf_token %}
-<div class="mb-3"><label class="form-label">{% translate "Username" %}</label>{{ form.username }}</div>
-<div class="mb-3"><label class="form-label">{% translate "Contact" %}</label>{{ form.contact }}</div>
-<div class="mb-3"><label class="form-label">{% translate "Preferred language" %}</label>{{ form.preferred_language }}</div>
-<div class="mb-3"><label class="form-label">{% translate "Groups" %}</label>{{ form.groups }}</div>
-<div class="mb-3 form-check">{{ form.is_active }}<label class="form-check-label">{% translate "Active" %}</label></div>
-<div class="mb-3"><label class="form-label">{% translate "Password" %}</label>{{ form.password }}</div>
-<button class="btn btn-primary">{% translate "Save" %}</button></form>
-{% endblock %}
+{% block content %}<h1 class="mb-4">{% if edited_user %}{% translate "Edit user" %}{% else %}{% translate "New user" %}{% endif %}</h1>
+<form method="post" class="card card-body shadow-sm">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+<div class="mb-3"><label class="form-label">{% translate "Username" %}</label>{{ form.username }}{{ form.username.errors }}</div>
+<div class="mb-3"><label class="form-label">{% translate "Contact" %}</label>{{ form.contact }}{{ form.contact.errors }}</div>
+<div class="mb-3"><label class="form-label">{% translate "Preferred language" %}</label>{{ form.preferred_language }}{{ form.preferred_language.errors }}</div>
+<div class="mb-3"><label class="form-label">{% translate "Groups" %}</label>{{ form.groups }}{{ form.groups.errors }}</div>
+<div class="mb-3 form-check">{{ form.is_active }}<label class="form-check-label">{% translate "Active" %}</label>{{ form.is_active.errors }}</div>
+<div class="mb-3"><label class="form-label">{% translate "Password" %}</label>{{ form.password }}{% if form.password.help_text %}<div class="form-text">{{ form.password.help_text }}</div>{% endif %}{{ form.password.errors }}</div>
+<button class="btn btn-primary">{% translate "Save" %}</button></form>{% endblock %}

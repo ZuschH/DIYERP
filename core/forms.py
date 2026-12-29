@@ -8,7 +8,7 @@ from .validators import validate_password_policy
 
 
 class UserForm(forms.ModelForm):
-    password = forms.CharField(label="Password", widget=forms.PasswordInput, required=False, validators=[validate_password_policy])
+    password = forms.CharField(label="Password", widget=forms.PasswordInput, required=False, validators=[validate_password_policy], help_text="At least 12 characters with uppercase, lowercase, number and special character; no spaces or control characters.")
 
     class Meta:
         model = User
