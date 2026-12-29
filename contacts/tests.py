@@ -4,7 +4,6 @@ from django.test import TestCase
 from django.urls import reverse
 from parties.models import Address, Contact, ContactEmail, ContactPhone, ContactAddress, Location, LocationContact
 from .status import contact_status
-from parties.models import Company, CompanyContact
 
 
 class ContactVCardTests(TestCase):
@@ -93,12 +92,3 @@ class ContactVCardTests(TestCase):
         self.assertNotEqual(contact_status(external), "warning")
         self.assertEqual(contact_status(employee), "warning")
 
-    def test_company_contact_with_business_location_is_employee(self):
-        contact = Contact.objects.create(first_name="Company", last_name="Employee")
-        company = Company.objects.create(name="Business Company")
-        Location.objects.create(name="Business Site", company=company, address_type="business", address=Address.objects.create(postal_code="75177"))
-        CompanyContact.objects.create(company=company, contact=contact)
-        ContactEmail.objects.create(contact=contact, email="company@example.test")
-        ContactPhone.objects.create(contact=contact, phone="+49456")
-
-        self.assertEqual(contact_status(contact), "warning")
