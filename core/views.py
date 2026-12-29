@@ -38,6 +38,12 @@ class TenantLoginView(auth_views.LoginView):
         return response
 
 
+def tenant_options(request):
+    username = request.GET.get("username", "").strip()
+    memberships = TenantMembership.objects.filter(user__username=username, user__is_active=True, active=True, location__is_tenant=True, location__address_type="business").select_related("location")
+    return JsonResponse({"tenants": [{"id": membership.pk, "label": str(membership)} for membership in memberships]})
+
+
 @login_required
 def dashboard(request):
     visible_modules = []
