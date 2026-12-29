@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const actions = JSON.parse(document.getElementById("contact-actions").textContent);
   const tables = [...document.querySelectorAll("table")];
   const locationTable = tables[0], contactTable = tables[1];
-  if (contactTable) [...contactTable.querySelectorAll("tbody tr")].forEach((row, i) => { const a=actions[i]; if(!a)return; const cell=document.createElement("td"); cell.innerHTML=`<a href="${a.edit}">Edit</a> <a class="text-danger" href="${a.delete}">Delete</a>`; row.appendChild(cell); });
+  if (contactTable) [...contactTable.querySelectorAll("tbody tr")].forEach((row, i) => { const a=actions[i]; if(!a||row.cells.length>3)return; const cell=document.createElement("td"); cell.innerHTML=`<a href="${a.edit}">Edit</a> <a class="text-danger" href="${a.delete}">Delete</a>`; row.appendChild(cell); });
   document.querySelectorAll("form.row").forEach((form, index) => {
     const table=index===0?locationTable:contactTable, input=form.querySelector("input[type=text]"), old=form.querySelector("select"), apply=form.querySelector("button"), reset=form.querySelector("a"); if(!table||!input||!old)return;
     const sort=document.createElement("select"); sort.className="form-select"; sort.innerHTML=index===0?'<option value="name">Location</option><option value="relation">Relation type</option><option value="locality">Locality</option>':'<option value="name">First Last</option><option value="last">Last, First</option><option value="scope">Assignment</option>'; old.replaceWith(sort);
