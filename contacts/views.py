@@ -62,7 +62,8 @@ def contact_detail(request, pk):
     phones = list(contact.phone_numbers.all())
     contact.email_status = "danger" if not emails else ""
     contact.phone_status = "danger" if not phones else ""
-    contact.address_status = "warning" if not contact.contact_addresses.exists() else ""
+    is_employee = contact.location_links.filter(location__address_type="business").exists()
+    contact.address_status = "warning" if is_employee and not contact.contact_addresses.exists() else ""
     return render(request, "contacts/detail.html", {"contact": contact})
 
 @login_required
