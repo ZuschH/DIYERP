@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 from django.urls import reverse
 from django.utils import timezone
+from django.db import models
 
 from core.dashboard import DashboardSeverity, DashboardStatus, OK_STATUS
 from parties.models import Contact
@@ -10,7 +11,11 @@ from parties.models import Contact
 def get_dashboard_status(user):
     contacts = Contact.objects.all()
     missing_channels = contacts.filter(email_addresses__isnull=True).union(contacts.filter(phone_numbers__isnull=True)).count()
-    missing_addresses = contacts.filter(location_links__location__address_type="business", contact_addresses__isnull=True).distinct().count()
+    missing_addresses = contacts.filter(
+        models.Q(location_links__location__address_type="business")
+        | models.Q(company_links__company__locations__address_type="business"),
+        contact_addresses__isnull=True,
+    ).distinct().count()
     today = timezone.localdate()
     horizon = today + timedelta(days=30)
     birthday_count = 0

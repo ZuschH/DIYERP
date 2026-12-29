@@ -8,7 +8,7 @@ from .forms import ContactForm, ContactEmailForm, ContactPhoneForm, ContactAddre
 from core.audit import record
 from parties.sync import contact_payload
 from parties.vcard import import_vcard
-from .status import contact_status
+from .status import contact_is_employee, contact_status
 
 def _vcard_escape(value):
     return str(value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n").replace("\r", "")
@@ -62,7 +62,7 @@ def contact_detail(request, pk):
     phones = list(contact.phone_numbers.all())
     contact.email_status = "danger" if not emails else ""
     contact.phone_status = "danger" if not phones else ""
-    is_employee = contact.location_links.filter(location__address_type="business").exists()
+    is_employee = contact_is_employee(contact)
     contact.address_status = "warning" if is_employee and not contact.contact_addresses.exists() else ""
     return render(request, "contacts/detail.html", {"contact": contact})
 
