@@ -32,6 +32,15 @@ python manage.py collectstatic --noinput
 
 The `/health/` endpoint can then be used for monitoring and reverse-proxy checks.
 
+## Minimal OS installers
+
+The repository includes two bootstrap paths:
+
+- `deployment/build_deb.sh` builds a self-contained Debian package. Run it on Debian or another system with `dpkg-deb` and `rsync`, then install the result with `apt install ./dist/erp-framework_1.0.0_all.deb`.
+- `deployment/install_manjaro.sh` installs directly on a minimal Manjaro system. Set `REPO_URL` when the application is not already present in `APP_DIR`.
+
+Both installers create the dedicated `erp` service account, a Python virtual environment, the database schema, static assets, default roles, and a systemd service. They create `.env` from `.env.example` only when no `.env` exists. Review the generated environment file and configure PostgreSQL, HTTPS, and SMTP before starting the service.
+
 Production secrets such as `DJANGO_SECRET_KEY` and `DB_PASSWORD` must be provided exclusively through the environment or a secret store.
 
 ## Security warnings before go-live
