@@ -1,5 +1,5 @@
 SUPPORTED_LANGUAGES = (
-    ("en-us", "English (US)"),
+    ("en", "English (US)"),
     ("de", "Deutsch"),
     ("fr", "Français"),
     ("it", "Italiano"),
