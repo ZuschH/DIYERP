@@ -90,7 +90,7 @@ class ContactVCardTests(TestCase):
         LocationContact.objects.create(location=location, contact=employee)
 
         self.assertNotEqual(contact_status(external), "warning")
-        self.assertEqual(contact_status(employee), "warning")
+        self.assertEqual(contact_status(employee, location.pk), "warning")
 
     def test_company_only_contact_is_not_treated_as_employee(self):
         contact = Contact.objects.create(first_name="External", last_name="Advisor")

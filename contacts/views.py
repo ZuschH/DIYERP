@@ -39,10 +39,11 @@ def contact_list(request):
     if direction == "desc":
         order_fields = [f"-{field}" for field in order_fields]
     contacts = contacts.order_by(*order_fields)
+    tenant_location_id = request.session.get("tenant_location_id")
     for contact in contacts:
         contact.display_name = f"{contact.first_name} {contact.last_name}".strip() if name_order == "first_last" else f"{contact.last_name}, {contact.first_name}".strip(", ")
-        contact.is_employee = contact_is_employee(contact)
-        contact.status = contact_status(contact)
+        contact.is_employee = contact_is_employee(contact, tenant_location_id)
+        contact.status = contact_status(contact, tenant_location_id)
     return render(request, "contacts/list.html", {"contacts": contacts, "query": query, "name_order": name_order, "direction": direction})
 
 @login_required
@@ -58,12 +59,12 @@ def contact_detail(request, pk):
     for item in contact.contact_addresses.all():
         item.edit_url = reverse("contacts:address-edit", args=[contact.pk, item.pk])
         item.delete_url = reverse("contacts:address-delete", args=[contact.pk, item.pk])
-    contact.status = contact_status(contact)
+    contact.status = contact_status(contact, request.session.get("tenant_location_id"))
     emails = list(contact.email_addresses.all())
     phones = list(contact.phone_numbers.all())
     contact.email_status = "danger" if not emails else ""
     contact.phone_status = "danger" if not phones else ""
-    is_employee = contact_is_employee(contact)
+    is_employee = contact_is_employee(contact, request.session.get("tenant_location_id"))
     contact.is_employee = is_employee
     contact.address_status = "warning" if is_employee and not contact.contact_addresses.exists() else ""
     return render(request, "contacts/detail.html", {"contact": contact})
