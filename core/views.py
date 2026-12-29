@@ -18,7 +18,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from django.conf import settings
 from .forms import LanguagePreferenceForm, TenantAuthenticationForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
-from .models import AuditLog, TenantMembership, TranslationSuggestion, User
+from .models import AuditLog, SystemConfiguration, TenantMembership, TranslationSuggestion, User
 from parties.models import Location
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, get_translation_review_status, status_css
@@ -180,6 +180,30 @@ def tenant_management(request):
         location.authorized_user_ids = {membership.user_id for membership in location.tenant_memberships.all() if membership.active}
     users = User.objects.filter(is_active=True).order_by("username")
     return render(request, "core/system/tenants.html", {"locations": locations, "users": users})
+
+
+@login_required
+@permission_required("parties.change_location", raise_exception=True)
+def system_configuration(request):
+    defaults = [
+        ("database", "DB_ENGINE", False), ("database", "DB_NAME", False),
+        ("database", "DB_HOST", False), ("database", "DB_PORT", False),
+        ("smtp", "EMAIL_HOST", False), ("smtp", "EMAIL_PORT", False),
+        ("smtp", "EMAIL_HOST_USER", False), ("smtp", "EMAIL_HOST_PASSWORD", True),
+        ("smtp", "EMAIL_USE_TLS", False), ("smtp", "DEFAULT_FROM_EMAIL", False),
+        ("storage", "MEDIA_ROOT", False), ("storage", "MEDIA_URL", False),
+    ]
+    for category, key, is_secret in defaults:
+        SystemConfiguration.objects.get_or_create(key=key, defaults={"category": category, "is_secret": is_secret})
+    configurations = list(SystemConfiguration.objects.all())
+    if request.method == "POST":
+        for configuration in configurations:
+            value = request.POST.get(f"config_{configuration.pk}", "")
+            if not configuration.is_secret or value:
+                configuration.value = value
+                configuration.save(update_fields=["value", "updated_at"])
+        return redirect("system-configuration")
+    return render(request, "core/system/configuration.html", {"configurations": configurations})
 
 
 def _documentation_files():

@@ -26,6 +26,21 @@ class TenantMembership(models.Model):
         return str(self.location)
 
 
+class SystemConfiguration(models.Model):
+    CATEGORY_CHOICES = [("database", "Database"), ("smtp", "SMTP"), ("storage", "File storage")]
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    key = models.CharField(max_length=100, unique=True)
+    value = models.TextField(blank=True)
+    is_secret = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["category", "key"]
+
+    def __str__(self):
+        return self.key
+
+
 class AuditLog(models.Model):
     ACTIONS = [("create", "Created"), ("update", "Updated"), ("delete", "Deleted")]
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
