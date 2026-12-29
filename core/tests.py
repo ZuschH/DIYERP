@@ -74,6 +74,17 @@ class UserManagementTests(TestCase):
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_configuration_sends_test_email_to_signed_in_user(self):
+        self.admin.email = "admin@example.test"
+        self.admin.save(update_fields=["email"])
+
+        response = self.client.post(reverse("system-configuration"), {"action": "test_email"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["admin@example.test"])
+
 
 class DocumentationRenderingTests(TestCase):
     def test_markdown_text_is_translation_mode_aware(self):
