@@ -1,7 +1,7 @@
 import re
 
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from .models import TranslationSuggestion, User
 from .models import TenantMembership
 from .validators import validate_password_policy
@@ -46,6 +46,18 @@ class TenantAuthenticationForm(AuthenticationForm):
         tenant = self.cleaned_data.get("tenant")
         if tenant and not TenantMembership.objects.filter(user=user, location=tenant.location, active=True).exists():
             raise forms.ValidationError("You are not authorized for this tenant.")
+
+
+class ContactPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        users = list(super().get_users(email))
+        if users:
+            yield from users
+            return
+        for user in User.objects.filter(is_active=True, contact__email_addresses__email__iexact=email).distinct().select_related("contact"):
+            if user.contact and user.contact.email:
+                user.email = user.contact.email
+                yield user
 
 class TranslationReviewForm(forms.ModelForm):
     class Meta:
