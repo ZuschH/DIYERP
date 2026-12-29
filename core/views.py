@@ -152,7 +152,7 @@ def system_overview(request):
 
 
 @login_required
-@permission_required("parties.change_location", raise_exception=True)
+@staff_member_required
 def tenant_management(request):
     if request.method == "POST":
         location = get_object_or_404(Location, pk=request.POST.get("location"), address_type="business")
