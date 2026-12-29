@@ -4,13 +4,14 @@ from django.test import TestCase
 from django.urls import reverse
 from parties.models import Address, Company, CompanyContact, Contact, ContactEmail, ContactPhone, ContactAddress, Location, LocationContact
 from .status import contact_status
+from .dashboard import get_dashboard_status
 
 
 class ContactVCardTests(TestCase):
     def setUp(self):
-        user = get_user_model().objects.create_user(username="tester", password="secret")
-        user.user_permissions.add(Permission.objects.get(codename="view_contact"))
-        self.client.force_login(user)
+        self.user = get_user_model().objects.create_user(username="tester", password="secret")
+        self.user.user_permissions.add(Permission.objects.get(codename="view_contact"))
+        self.client.force_login(self.user)
 
     def test_vcard_contains_all_primary_channels(self):
         contact = Contact.objects.create(first_name="Ada", last_name="Lovelace")
@@ -101,4 +102,19 @@ class ContactVCardTests(TestCase):
         ContactPhone.objects.create(contact=contact, phone="+49456")
 
         self.assertNotEqual(contact_status(contact), "warning")
+
+    def test_dashboard_address_warning_is_scoped_to_active_tenant(self):
+        first = Contact.objects.create(first_name="First", last_name="Employee")
+        second = Contact.objects.create(first_name="Second", last_name="Employee")
+        for contact in (first, second):
+            ContactEmail.objects.create(contact=contact, email=f"{contact.first_name.lower()}@example.test")
+            ContactPhone.objects.create(contact=contact, phone="+49123")
+        first_location = Location.objects.create(name="First Office", address_type="business", address=Address.objects.create(postal_code="75177"))
+        second_location = Location.objects.create(name="Second Office", address_type="business", address=Address.objects.create(postal_code="75178"))
+        LocationContact.objects.create(location=first_location, contact=first)
+        LocationContact.objects.create(location=second_location, contact=second)
+
+        status = get_dashboard_status(self.user, tenant_location_id=first_location.pk)
+
+        self.assertEqual(status.pending_count, 1)
 
