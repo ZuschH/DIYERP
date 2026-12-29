@@ -209,8 +209,11 @@ def system_configuration(request):
     if request.method == "POST":
         if request.POST.get("action") == "test_email":
             if request.user.email:
-                send_mail("ERP test email", "This is a test email from the ERP system.", settings.DEFAULT_FROM_EMAIL, [request.user.email], fail_silently=False)
-                status_message = f"Test email sent to {request.user.email}."
+                try:
+                    send_mail("ERP test email", "This is a test email from the ERP system.", settings.DEFAULT_FROM_EMAIL, [request.user.email], fail_silently=False)
+                    status_message = f"Test email sent to {request.user.email}."
+                except Exception as error:
+                    status_message = f"Test email failed: {error}"
             else:
                 status_message = "The signed-in user has no email address."
             return render(request, "core/system/configuration.html", {"configurations": configurations, "status_message": status_message})
