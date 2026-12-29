@@ -1,8 +1,8 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ProductForm
-from .models import Product
+from .forms import ArticleForm, ProductForm
+from .models import Article, Product
 from core.audit import record
 
 
@@ -51,4 +51,43 @@ def product_delete(request, pk):
         product.delete()
         return redirect("products:list")
     return render(request, "products/delete.html", {"product": product})
+
+
+@login_required
+@permission_required("products.view_article", raise_exception=True)
+def article_list(request):
+    query = request.GET.get("q", "").strip()
+    articles = Article.objects.select_related("parent")
+    if query:
+        articles = articles.filter(Q(number__icontains=query) | Q(name__icontains=query))
+    return render(request, "products/article_list.html", {"articles": articles, "query": query})
+
+
+@login_required
+@permission_required("products.add_article", raise_exception=True)
+def article_create(request):
+    form = ArticleForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        article = form.save()
+        record(request.user, "create", article, f"Article created: {article.number} – {article.name}")
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_form.html", {"form": form})
+
+
+@login_required
+@permission_required("products.view_article", raise_exception=True)
+def article_detail(request, pk):
+    return render(request, "products/article_detail.html", {"article": get_object_or_404(Article, pk=pk)})
+
+
+@login_required
+@permission_required("products.change_article", raise_exception=True)
+def article_edit(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    form = ArticleForm(request.POST or None, instance=article)
+    if request.method == "POST" and form.is_valid():
+        article = form.save()
+        record(request.user, "update", article, f"Article updated: {article.number} – {article.name}")
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_form.html", {"form": form, "article": article})
 

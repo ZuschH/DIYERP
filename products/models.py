@@ -2,6 +2,8 @@ from decimal import Decimal
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.core.exceptions import ValidationError
+from django.db import transaction
 
 
 class Product(models.Model):
@@ -56,4 +58,77 @@ class Product(models.Model):
     @property
     def formatted_minimum_stock(self):
         return self.format_quantity(self.minimum_stock)
+
+
+class ArticleNumberSequence(models.Model):
+    key = models.CharField(max_length=20, unique=True, default="article")
+    next_value = models.PositiveBigIntegerField(default=1)
+
+
+class Article(models.Model):
+    class Kind(models.TextChoices):
+        COMPONENT = "component", "Component"
+        ASSEMBLY = "assembly", "Assembly"
+
+    class ProcurementType(models.TextChoices):
+        PURCHASED = "purchased", "Purchased part"
+        PURCHASED_REWORK = "purchased_rework", "Purchased part with rework"
+        MANUFACTURED = "manufactured", "Manufactured item"
+
+    class Lifecycle(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REVIEW = "review", "Review"
+        RELEASED = "released", "Released"
+        BLOCKED = "blocked", "Blocked"
+
+    number = models.CharField(max_length=30, unique=True, editable=False)
+    name = models.CharField(max_length=200)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.COMPONENT)
+    procurement_type = models.CharField(max_length=30, choices=ProcurementType.choices, default=ProcurementType.PURCHASED)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="children")
+    description = models.TextField(blank=True)
+    standard_reference = models.CharField(max_length=200, blank=True)
+    technical_documentation = models.CharField(max_length=500, blank=True)
+    design_documentation = models.CharField(max_length=500, blank=True)
+    documentation_approved = models.BooleanField(default=False)
+    lifecycle = models.CharField(max_length=20, choices=Lifecycle.choices, default=Lifecycle.DRAFT)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["number"]
+        permissions = [("release_article", "Can release article")]
+
+    def __str__(self):
+        return f"{self.number} – {self.name}"
+
+    @property
+    def is_ready_for_use(self):
+        return self.lifecycle == self.Lifecycle.RELEASED and self.documentation_approved and bool(
+            self.standard_reference or self.technical_documentation or self.design_documentation
+        )
+
+    def clean(self):
+        super().clean()
+        if self.pk and self.parent_id == self.pk:
+            raise ValidationError({"parent": _("An article cannot be its own parent.")})
+        ancestor = self.parent
+        while ancestor:
+            if ancestor.pk == self.pk:
+                raise ValidationError({"parent": _("Article hierarchies must not contain cycles.")})
+            ancestor = ancestor.parent
+        if self.parent and self.parent.kind != self.Kind.ASSEMBLY:
+            raise ValidationError({"parent": _("Only an assembly can contain child articles.")})
+
+    def save(self, *args, **kwargs):
+        if not self.number:
+            with transaction.atomic():
+                sequence, _ = ArticleNumberSequence.objects.select_for_update().get_or_create(key="article")
+                value = sequence.next_value
+                sequence.next_value = value + 1
+                sequence.save(update_fields=["next_value"])
+                self.number = f"ART-{value:08d}"
+                return super().save(*args, **kwargs)
+        return super().save(*args, **kwargs)
 

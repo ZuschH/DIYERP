@@ -1,11 +1,12 @@
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils.translation import override
 from django.urls import reverse
 from core.models import AuditLog
-from .models import Product
+from .models import Article, Product
 
 
 class ProductViewsTests(TestCase):
@@ -46,3 +47,28 @@ class ProductViewsTests(TestCase):
             response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Error")
         self.assertContains(response, "1 active products are out of stock.")
+
+    def test_articles_receive_readable_unique_numbers(self):
+        first = Article.objects.create(name="Housing")
+        second = Article.objects.create(name="Bracket")
+        self.assertEqual(first.number, "ART-00000001")
+        self.assertEqual(second.number, "ART-00000002")
+
+    def test_only_assemblies_can_have_children(self):
+        component = Article.objects.create(name="Screw")
+        child = Article(name="Washer", parent=component)
+        with self.assertRaises(ValidationError):
+            child.full_clean()
+
+    def test_released_article_requires_approved_documentation(self):
+        article = Article.objects.create(name="Released housing", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 1234")
+        self.assertTrue(article.is_ready_for_use)
+        article.documentation_approved = False
+        self.assertFalse(article.is_ready_for_use)
+
+    def test_article_list_and_create_are_available(self):
+        response = self.client.get(reverse("products:articles"))
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(reverse("products:article-create"), {"name": "New article", "kind": "component", "procurement_type": "purchased", "lifecycle": "draft", "is_active": "on"})
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Article.objects.filter(name="New article", number="ART-00000001").exists())

@@ -2,5 +2,5 @@ from django.urls import path
 from . import views
 
 app_name = "products"
-urlpatterns = [path("", views.product_list, name="list"), path("new/", views.product_create, name="create"), path("<int:pk>/", views.product_detail, name="detail"), path("<int:pk>/edit/", views.product_edit, name="edit"), path("<int:pk>/delete/", views.product_delete, name="delete")]
+urlpatterns = [path("", views.product_list, name="list"), path("new/", views.product_create, name="create"), path("<int:pk>/", views.product_detail, name="detail"), path("<int:pk>/edit/", views.product_edit, name="edit"), path("<int:pk>/delete/", views.product_delete, name="delete"), path("articles/", views.article_list, name="articles"), path("articles/new/", views.article_create, name="article-create"), path("articles/<int:pk>/", views.article_detail, name="article-detail"), path("articles/<int:pk>/edit/", views.article_edit, name="article-edit")]
 
