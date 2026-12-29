@@ -29,7 +29,7 @@ class UserManagementTests(TestCase):
         self.assertRedirects(response, reverse("login"))
 
     def test_user_creation_is_audited(self):
-        response = self.client.post(reverse("user-create"), {"username": "newuser", "email": "new@example.test", "preferred_language": "en-us", "groups": [], "is_active": "on", "password": "secret123"})
+        response = self.client.post(reverse("user-create"), {"username": "newuser", "email": "new@example.test", "preferred_language": "en", "groups": [], "is_active": "on", "password": "StrongPassword123!"})
         self.assertRedirects(response, reverse("user-list"))
         self.assertTrue(AuditLog.objects.filter(action="create", model_name="core.User", summary__contains="newuser").exists())
 
@@ -50,7 +50,7 @@ class UserManagementTests(TestCase):
             "first_name": "Sascha",
             "last_name": "Heitmann",
             "email": "sascha@example.test",
-            "preferred_language": "en-us",
+            "preferred_language": "en",
             "groups": [],
             "is_active": "on",
             "password": "",

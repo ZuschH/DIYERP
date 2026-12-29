@@ -4,10 +4,11 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from .models import TranslationSuggestion, User
 from .models import TenantMembership
+from .validators import validate_password_policy
 
 
 class UserForm(forms.ModelForm):
-    password = forms.CharField(label="Password", widget=forms.PasswordInput, required=False)
+    password = forms.CharField(label="Password", widget=forms.PasswordInput, required=False, validators=[validate_password_policy])
 
     class Meta:
         model = User
