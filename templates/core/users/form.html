@@ -5,9 +5,6 @@
 <form method="post" class="card card-body shadow-sm">{% csrf_token %}
 <div class="mb-3"><label class="form-label">{% translate "Username" %}</label>{{ form.username }}</div>
 <div class="mb-3"><label class="form-label">{% translate "Contact" %}</label>{{ form.contact }}</div>
-<div class="mb-3"><label class="form-label">{% translate "First name" %}</label>{{ form.first_name }}</div>
-<div class="mb-3"><label class="form-label">{% translate "Last name" %}</label>{{ form.last_name }}</div>
-<div class="mb-3"><label class="form-label">{% translate "Email address" %}</label>{{ form.email }}</div>
 <div class="mb-3"><label class="form-label">{% translate "Preferred language" %}</label>{{ form.preferred_language }}</div>
 <div class="mb-3"><label class="form-label">{% translate "Groups" %}</label>{{ form.groups }}</div>
 <div class="mb-3 form-check">{{ form.is_active }}<label class="form-check-label">{% translate "Active" %}</label></div>

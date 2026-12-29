@@ -11,7 +11,7 @@ class UserForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["username", "contact", "first_name", "last_name", "email", "preferred_language", "groups", "is_active", "password"]
+        fields = ["username", "contact", "preferred_language", "groups", "is_active", "password"]
         widgets = {"groups": forms.CheckboxSelectMultiple}
 
     def __init__(self, *args, **kwargs):
