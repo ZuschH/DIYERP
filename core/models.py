@@ -10,6 +10,18 @@ class User(AbstractUser):
     preferred_language = models.CharField("Preferred language", max_length=20, choices=SUPPORTED_LANGUAGES, default="en-us")
 
 
+class TenantMembership(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tenant_memberships")
+    location = models.ForeignKey("parties.Location", on_delete=models.CASCADE, related_name="tenant_memberships")
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "location"], name="unique_user_tenant_membership")]
+        ordering = ["location__name"]
+
+
 class AuditLog(models.Model):
     ACTIONS = [("create", "Created"), ("update", "Updated"), ("delete", "Deleted")]
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
