@@ -16,6 +16,7 @@ class UserForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._existing_password = self.instance.password if self.instance.pk else ""
         if not self.instance.pk:
             self.fields["password"].required = True
             self.fields["preferred_language"].initial = "en-us"
@@ -24,6 +25,8 @@ class UserForm(forms.ModelForm):
         user = super().save(commit=False)
         if self.cleaned_data.get("password"):
             user.set_password(self.cleaned_data["password"])
+        elif self._existing_password:
+            user.password = self._existing_password
         if commit:
             user.save()
             self.save_m2m()

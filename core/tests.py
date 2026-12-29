@@ -40,6 +40,27 @@ class UserManagementTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Reset your password")
 
+    def test_editing_user_with_contact_and_blank_password_preserves_password(self):
+        contact = Contact.objects.create(first_name="Sascha", last_name="Heitmann")
+        edited = get_user_model().objects.create_user(username="sascha", password="original-secret", contact=contact)
+
+        response = self.client.post(reverse("user-edit", args=[edited.pk]), {
+            "username": edited.username,
+            "contact": contact.pk,
+            "first_name": "Sascha",
+            "last_name": "Heitmann",
+            "email": "sascha@example.test",
+            "preferred_language": "en-us",
+            "groups": [],
+            "is_active": "on",
+            "password": "",
+        })
+
+        self.assertRedirects(response, reverse("user-list"))
+        edited.refresh_from_db()
+        self.assertEqual(edited.contact_id, contact.pk)
+        self.assertTrue(edited.check_password("original-secret"))
+
     def test_language_switch_updates_user_preference(self):
         response = self.client.post(reverse("set_language"), {"language": "de", "next": reverse("dashboard")}, HTTP_REFERER=reverse("dashboard"))
         self.assertEqual(response.status_code, 302)
