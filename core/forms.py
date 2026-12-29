@@ -1,7 +1,9 @@
 import re
 
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from .models import TranslationSuggestion, User
+from .models import TenantMembership
 
 
 class UserForm(forms.ModelForm):
@@ -12,6 +14,12 @@ class UserForm(forms.ModelForm):
         fields = ["username", "first_name", "last_name", "email", "preferred_language", "groups", "is_active", "password"]
         widgets = {"groups": forms.CheckboxSelectMultiple}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk:
+            self.fields["password"].required = True
+            self.fields["preferred_language"].initial = "en-us"
+
     def save(self, commit=True):
         user = super().save(commit=False)
         if self.cleaned_data.get("password"):
@@ -21,12 +29,19 @@ class UserForm(forms.ModelForm):
             self.save_m2m()
         return user
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if not self.instance.pk:
-            self.fields["password"].required = True
-            self.fields["preferred_language"].initial = "en-us"
 
+class TenantAuthenticationForm(AuthenticationForm):
+    tenant = forms.ModelChoiceField(queryset=TenantMembership.objects.none(), required=False, label="Tenant")
+
+    def __init__(self, request=None, *args, **kwargs):
+        super().__init__(request, *args, **kwargs)
+        self.fields["tenant"].queryset = TenantMembership.objects.filter(active=True, location__is_tenant=True, location__address_type="business").select_related("location").order_by("location__name")
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        tenant = self.cleaned_data.get("tenant")
+        if tenant and not TenantMembership.objects.filter(user=user, location=tenant.location, active=True).exists():
+            raise forms.ValidationError("You are not authorized for this tenant.")
 
 class TranslationReviewForm(forms.ModelForm):
     class Meta:

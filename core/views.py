@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth import views as auth_views
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,13 +17,25 @@ from django.utils import timezone
 from django.utils import translation
 from django.utils.translation import gettext as _
 from django.conf import settings
-from .forms import LanguagePreferenceForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
+from .forms import LanguagePreferenceForm, TenantAuthenticationForm, TranslationReviewForm, TranslationSuggestionForm, UserForm
 from .models import AuditLog, TenantMembership, TranslationSuggestion, User
 from parties.models import Location
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, get_translation_review_status, status_css
 from .modules import get_registered_modules, get_search_definitions
 from .translation_catalogs import reset_translation, write_translation
+
+
+class TenantLoginView(auth_views.LoginView):
+    form_class = TenantAuthenticationForm
+    template_name = "registration/login.html"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        tenant = form.cleaned_data.get("tenant")
+        if tenant:
+            self.request.session["tenant_location_id"] = tenant.location_id
+        return response
 
 
 @login_required
