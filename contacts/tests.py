@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
-from parties.models import Address, Contact, ContactEmail, ContactPhone, ContactAddress, Location, LocationContact
+from parties.models import Address, Company, CompanyContact, Contact, ContactEmail, ContactPhone, ContactAddress, Location, LocationContact
 from .status import contact_status
 
 
@@ -91,4 +91,14 @@ class ContactVCardTests(TestCase):
 
         self.assertNotEqual(contact_status(external), "warning")
         self.assertEqual(contact_status(employee), "warning")
+
+    def test_company_only_contact_is_not_treated_as_employee(self):
+        contact = Contact.objects.create(first_name="External", last_name="Advisor")
+        company = Company.objects.create(name="Business Company")
+        Location.objects.create(name="Business Site", company=company, address_type="business", address=Address.objects.create(postal_code="75177"))
+        CompanyContact.objects.create(company=company, contact=contact)
+        ContactEmail.objects.create(contact=contact, email="advisor@example.test")
+        ContactPhone.objects.create(contact=contact, phone="+49456")
+
+        self.assertNotEqual(contact_status(contact), "warning")
 
