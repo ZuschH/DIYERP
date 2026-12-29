@@ -34,4 +34,17 @@ The `/health/` endpoint can then be used for monitoring and reverse-proxy checks
 
 Production secrets such as `DJANGO_SECRET_KEY` and `DB_PASSWORD` must be provided exclusively through the environment or a secret store.
 
+## Security warnings before go-live
+
+`manage.py check --deploy` must be run with the production environment loaded. The development defaults intentionally produce warnings. Before exposing the application through HTTPS, resolve the following items:
+
+- set `DJANGO_DEBUG=0`;
+- provide a long, unique `DJANGO_SECRET_KEY`;
+- set `DJANGO_SECURE_COOKIES=true` so session and CSRF cookies are secure;
+- enable `SECURE_SSL_REDIRECT` at Django or enforce the equivalent redirect in the reverse proxy;
+- configure HSTS only after HTTPS is confirmed to work correctly;
+- set trusted hosts and CSRF origins for the real hostnames.
+
+HSTS should be enabled deliberately. Once browsers cache an HSTS policy, an incorrect hostname or certificate configuration can make recovery difficult.
+
 Password reset and system notifications additionally require `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `DEFAULT_FROM_EMAIL`. During local development, the console backend can be used to print emails in the terminal.
