@@ -66,3 +66,5 @@ The `v1.0.0` release is created only after the complete test suite passes, no mi
 ## Architecture and AddOns
 
 Architecture and integration rules are documented in `docs/`. The [AddOn Rules](docs/ADDONS.md) are mandatory for optional extensions. Technical documentation is written in US-English.
+
+For day-to-day operation, start with the [User Guide](docs/USER_GUIDE.md). It covers sign-in, tenants, Contacts, Companies, system configuration, passwords, and translation mode.
