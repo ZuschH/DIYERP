@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth import views as auth_views
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage, get_connection
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -210,7 +210,18 @@ def system_configuration(request):
         if request.POST.get("action") == "test_email":
             if request.user.email:
                 try:
-                    send_mail("ERP test email", "This is a test email from the ERP system.", settings.DEFAULT_FROM_EMAIL, [request.user.email], fail_silently=False)
+                    config_values = {item.key: item.value for item in configurations}
+                    connection = get_connection(
+                        backend=settings.EMAIL_BACKEND,
+                        host=config_values.get("EMAIL_HOST") or settings.EMAIL_HOST,
+                        port=int(config_values.get("EMAIL_PORT") or settings.EMAIL_PORT),
+                        username=config_values.get("EMAIL_HOST_USER") or settings.EMAIL_HOST_USER,
+                        password=next((item.value for item in configurations if item.key == "EMAIL_HOST_PASSWORD"), "") or settings.EMAIL_HOST_PASSWORD,
+                        use_tls=(config_values.get("EMAIL_USE_TLS", "true").lower() == "true"),
+                        fail_silently=False,
+                    )
+                    sender = config_values.get("DEFAULT_FROM_EMAIL") or settings.DEFAULT_FROM_EMAIL
+                    EmailMessage("ERP test email", "This is a test email from the ERP system.", sender, [request.user.email], connection=connection).send()
                     status_message = f"Test email sent to {request.user.email}."
                 except Exception as error:
                     status_message = f"Test email failed: {error}"
