@@ -1,6 +1,6 @@
 # ERP Framework
 
-Release: **1.0.0**
+Release: **1.0.1**
 
 Modular Django foundation for the ERP application.
 
@@ -61,7 +61,7 @@ python manage.py collectstatic --noinput
 systemctl restart erp-framework.service
 ```
 
-The `v1.0.0` release is created only after the complete test suite passes, no migrations are pending, and the production environment has been reviewed.
+The `v1.0.1` release is created only after the complete test suite passes, no migrations are pending, and the production environment has been reviewed.
 
 ## License
 

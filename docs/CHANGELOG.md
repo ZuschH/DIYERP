@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1 — 2026-12-29
+
+Maintenance release following the 1.0.0 feature freeze.
+
+### Included
+
+- MIT license and package license metadata.
+- Debian package builder and Manjaro installation script.
+- Expanded deployment security checklist.
+- User guide and release documentation.
+- CI checks for dependencies, migrations, and static assets.
+
 ## 1.0.0 — 2026-12-29
 
 First feature-freeze release of the ERP Framework.
