@@ -3,7 +3,7 @@ from django.contrib.auth.models import Group
 from django.test import TestCase, override_settings
 from django.core import mail
 from django.urls import reverse
-from .models import AuditLog, TranslationSuggestion
+from .models import AuditLog, TenantMembership, TranslationSuggestion
 from .modules import get_registered_modules
 from .dashboard import DashboardSeverity, DashboardStatus, DashboardTask, combine_statuses, get_translation_review_status, priority_for_overdue, status_for_due
 from .views import _render_markdown
@@ -170,6 +170,73 @@ class ModuleRegistryTests(TestCase):
         urls = [item["url"] for item in items]
         self.assertIn(reverse("companies:location-detail", args=[location.pk]), urls)
         self.assertNotIn("/companies/None/", " ".join(urls))
+
+    def test_tenant_management_lists_only_business_locations(self):
+        admin = get_user_model().objects.create_superuser(username="tenant-admin", password="secret123")
+        self.client.login(username=admin.username, password="secret123")
+        company = Company.objects.create(name="Tenant Company")
+        business = Location.objects.create(
+            company=company,
+            name="Business Site",
+            address_type="business",
+            address=Address.objects.create(postal_code="75177"),
+        )
+        Location.objects.create(
+            name="Private Address",
+            address_type="private",
+            address=Address.objects.create(postal_code="12345"),
+        )
+
+        response = self.client.get(reverse("tenant-management"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, business.name)
+        self.assertNotContains(response, "Private Address")
+
+    def test_tenant_management_can_activate_tenant_and_authorize_user(self):
+        admin = get_user_model().objects.create_superuser(username="tenant-admin", password="secret123")
+        user = get_user_model().objects.create_user(username="tenant-user", password="secret123")
+        self.client.login(username=admin.username, password="secret123")
+        company = Company.objects.create(name="Tenant Company")
+        location = Location.objects.create(
+            company=company,
+            name="Business Site",
+            address_type="business",
+            address=Address.objects.create(postal_code="75177"),
+        )
+
+        response = self.client.post(reverse("tenant-management"), {
+            "action": "toggle",
+            "location": location.pk,
+        })
+        self.assertRedirects(response, reverse("tenant-management"))
+        location.refresh_from_db()
+        self.assertTrue(location.is_tenant)
+
+        response = self.client.post(reverse("tenant-management"), {
+            "action": "membership",
+            "location": location.pk,
+            "user": user.pk,
+            "enabled": "1",
+        })
+        self.assertRedirects(response, reverse("tenant-management"))
+        self.assertTrue(TenantMembership.objects.get(user=user, location=location).active)
+
+    def test_tenant_management_rejects_private_location_changes(self):
+        admin = get_user_model().objects.create_superuser(username="tenant-admin", password="secret123")
+        self.client.login(username=admin.username, password="secret123")
+        private_location = Location.objects.create(
+            name="Private Address",
+            address_type="private",
+            address=Address.objects.create(postal_code="12345"),
+        )
+
+        response = self.client.post(reverse("tenant-management"), {
+            "action": "toggle",
+            "location": private_location.pk,
+        })
+
+        self.assertEqual(response.status_code, 404)
 
 
 class DashboardTaskTests(TestCase):
