@@ -5,9 +5,10 @@ from .languages import SUPPORTED_LANGUAGES
 
 
 class User(AbstractUser):
-    """ERP user base; tenant and organization fields can be added here later."""
+    """ERP user base with an optional identity in the Contacts module."""
 
     preferred_language = models.CharField("Preferred language", max_length=20, choices=SUPPORTED_LANGUAGES, default="en-us")
+    contact = models.ForeignKey("parties.Contact", on_delete=models.SET_NULL, null=True, blank=True, related_name="user_accounts")
 
 
 class TenantMembership(models.Model):
