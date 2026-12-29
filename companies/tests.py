@@ -138,11 +138,13 @@ class CompanyDetailFilteringTests(TestCase):
         status = get_dashboard_status(self.user)
         self.assertEqual(status.severity, DashboardSeverity.ERROR)
         self.company.contact_links.create(contact=Contact.objects.create(first_name="Ada", last_name="Lovelace"), is_primary=True)
+        location.contact_links.create(contact=Contact.objects.create(first_name="Location", last_name="Contact"), is_primary=True)
         status = get_dashboard_status(self.user)
         self.assertEqual(status.severity, DashboardSeverity.WARNING)
 
     def test_location_status_is_blue_when_only_contact_data_is_missing(self):
         location = Location.objects.create(company=self.company, name="Site", legal_name="Site GmbH", tax_identifier="DE123", registration_number="HRB1", address=Address.objects.create(postal_code="75177", locality="Pforzheim", country_code="DE", address_line1="Main Street 1"))
         self.company.contact_links.create(contact=Contact.objects.create(first_name="Ada", last_name="Lovelace"), is_primary=True)
+        location.contact_links.create(contact=Contact.objects.create(first_name="Location", last_name="Contact"), is_primary=True)
         status = get_dashboard_status(self.user)
         self.assertEqual(status.severity, DashboardSeverity.INFO)
