@@ -200,6 +200,20 @@ def article_supplier_create(request, pk):
 
 
 @login_required
+@permission_required("products.change_articlesupplier", raise_exception=True)
+def article_supplier_edit(request, pk):
+    relation = get_object_or_404(ArticleSupplier.objects.select_related("article"), pk=pk)
+    form = ArticleSupplierForm(request.POST or None, instance=relation)
+    if request.method == "POST" and form.is_valid():
+        relation = form.save(commit=False)
+        relation.full_clean()
+        relation.save()
+        record(request.user, "update", relation, f"Supplier updated on {relation.article.number}: {relation.supplier.name}")
+        return redirect("products:article-detail", pk=relation.article.pk)
+    return render(request, "products/article_supplier_form.html", {"form": form, "article": relation.article, "relation": relation})
+
+
+@login_required
 @permission_required("products.delete_articlesupplier", raise_exception=True)
 def article_supplier_delete(request, pk):
     relation = get_object_or_404(ArticleSupplier.objects.select_related("article", "supplier"), pk=pk)
