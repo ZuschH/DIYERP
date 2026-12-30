@@ -2,7 +2,7 @@
 name = "erp-framework"
 version = "1.0.1"
 description = "Modular ERP foundation"
-license = {text = "MIT"}
+license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
