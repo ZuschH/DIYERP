@@ -170,7 +170,10 @@ class ArticleSupplier(models.Model):
 
     class Meta:
         ordering = ["-is_preferred", "supplier__name"]
-        constraints = [models.UniqueConstraint(fields=["article", "supplier"], name="unique_article_supplier")]
+        constraints = [
+            models.UniqueConstraint(fields=["article", "supplier"], name="unique_article_supplier"),
+            models.UniqueConstraint(fields=["article"], condition=models.Q(is_preferred=True), name="one_preferred_supplier_per_article"),
+        ]
 
     def clean(self):
         super().clean()
