@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Delete article" %} · ERP{% endblock %}
+{% block content %}<h1 class="mb-4">{% translate "Delete article" %}</h1><p>{% blocktranslate with number=article.number name=article.name %}Delete {{ number }} – {{ name }}?{% endblocktranslate %}</p><form method="post">{% csrf_token %}<button class="btn btn-danger">{% translate "Delete" %}</button> <a class="btn btn-outline-secondary" href="{% url 'products:article-detail' article.pk %}">{% translate "Cancel" %}</a></form>{% endblock %}

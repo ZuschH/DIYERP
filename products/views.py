@@ -101,6 +101,17 @@ def article_edit(request, pk):
 
 
 @login_required
+@permission_required("products.delete_article", raise_exception=True)
+def article_delete(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    if request.method == "POST":
+        record(request.user, "delete", article, f"Article deleted: {article.number} – {article.name}")
+        article.delete()
+        return redirect("products:articles")
+    return render(request, "products/article_delete.html", {"article": article})
+
+
+@login_required
 @permission_required("products.release_article", raise_exception=True)
 def article_release(request, pk):
     article = get_object_or_404(Article, pk=pk)

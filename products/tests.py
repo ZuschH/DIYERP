@@ -102,6 +102,12 @@ class ProductViewsTests(TestCase):
         article.refresh_from_db()
         self.assertEqual(article.lifecycle, Article.Lifecycle.REVIEW)
 
+    def test_article_can_be_deleted(self):
+        article = Article.objects.create(name="Disposable")
+        response = self.client.post(reverse("products:article-delete", args=[article.pk]))
+        self.assertRedirects(response, reverse("products:articles"))
+        self.assertFalse(Article.objects.filter(pk=article.pk).exists())
+
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
         component = Article.objects.create(name="Component")
