@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils.translation import override
 from django.urls import reverse
 from core.models import AuditLog
@@ -117,6 +118,15 @@ class ProductViewsTests(TestCase):
         self.assertFalse(article.documentation_complete)
         ArticleDocument.objects.create(article=article, document_type=ArticleDocument.DocumentType.TECHNICAL, file="articles/documents/spec.pdf", approved=True)
         self.assertTrue(article.documentation_complete)
+
+    def test_article_document_can_be_uploaded_through_ui(self):
+        article = Article.objects.create(name="Upload target")
+        upload = SimpleUploadedFile("spec.pdf", b"test document", content_type="application/pdf")
+        response = self.client.post(reverse("products:article-document-create", args=[article.pk]), {"document_type": "technical", "approved": "on", "file": upload})
+        self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
+        document = ArticleDocument.objects.get(article=article)
+        self.assertTrue(document.approved)
+        self.assertTrue(document.file.name.endswith("spec.pdf"))
 
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
