@@ -133,6 +133,14 @@ class ProductViewsTests(TestCase):
         self.assertRedirects(response, reverse("products:article-detail", args=[assembly.pk]))
         self.assertFalse(ArticleComponent.objects.filter(assembly=assembly).exists())
 
+    def test_article_used_in_bom_cannot_be_deleted(self):
+        assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
+        component = Article.objects.create(name="Referenced component")
+        ArticleComponent.objects.create(assembly=assembly, component=component, quantity=1)
+        response = self.client.post(reverse("products:article-delete", args=[component.pk]))
+        self.assertRedirects(response, reverse("products:article-detail", args=[component.pk]))
+        self.assertTrue(Article.objects.filter(pk=component.pk).exists())
+
     def test_approved_article_document_completes_documentation(self):
         article = Article.objects.create(name="Documented", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True)
         self.assertFalse(article.documentation_complete)
