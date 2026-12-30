@@ -43,6 +43,7 @@ class ArticleDocumentForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if not user or not user.has_perm("products.approve_articledocument"):
             self.fields.pop("approved", None)
+        self.fields["file"].widget.attrs["data-no-translate"] = "1"
 
     class Meta:
         model = ArticleDocument
