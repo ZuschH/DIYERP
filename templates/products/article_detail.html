@@ -19,6 +19,7 @@
 
 <div class="card card-body shadow-sm">
   <dl class="row mb-0">
+    <dt class="col-sm-3">{% translate "Revision" %}</dt><dd class="col-sm-9">{{ article.revision }}</dd>
     <dt class="col-sm-3">{% translate "Kind" %}</dt><dd class="col-sm-9">{{ article.get_kind_display }}</dd>
     <dt class="col-sm-3">{% translate "Procurement" %}</dt><dd class="col-sm-9">{{ article.get_procurement_type_display }}</dd>
     <dt class="col-sm-3">{% translate "Parent assembly" %}</dt><dd class="col-sm-9">{% if article.parent %}<a href="{% url 'products:article-detail' article.parent.pk %}">{{ article.parent }}</a>{% else %}—{% endif %}</dd>
