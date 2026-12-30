@@ -128,6 +128,17 @@ class ProductViewsTests(TestCase):
         self.assertTrue(document.approved)
         self.assertTrue(document.file.name.endswith(".pdf"))
 
+    def test_article_document_can_be_deleted_through_ui(self):
+        article = Article.objects.create(name="Delete target")
+        document = ArticleDocument.objects.create(
+            article=article,
+            document_type=ArticleDocument.DocumentType.TECHNICAL,
+            file="articles/documents/delete.pdf",
+        )
+        response = self.client.post(reverse("products:article-document-delete", args=[document.pk]))
+        self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
+        self.assertFalse(ArticleDocument.objects.filter(pk=document.pk).exists())
+
     def test_product_can_reference_article_basis(self):
         article = Article.objects.create(name="Product basis", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 20")
         product = Product.objects.create(sku="BASIS-1", name="Sellable item", article=article)

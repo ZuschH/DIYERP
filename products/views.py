@@ -137,6 +137,18 @@ def article_document_approve(request, pk):
 
 
 @login_required
+@permission_required("products.delete_articledocument", raise_exception=True)
+def article_document_delete(request, pk):
+    document = get_object_or_404(ArticleDocument.objects.select_related("article"), pk=pk)
+    article = document.article
+    if request.method == "POST":
+        record(request.user, "delete", document, f"Document removed from {article.number}: {document.file.name}")
+        document.delete()
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_document_delete.html", {"document": document, "article": article})
+
+
+@login_required
 @permission_required("products.release_article", raise_exception=True)
 def article_release(request, pk):
     article = get_object_or_404(Article, pk=pk)
