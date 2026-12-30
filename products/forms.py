@@ -20,6 +20,16 @@ class ArticleForm(forms.ModelForm):
         self.user = user
         self.fields["revision"].required = False
         self.fields["parent"].queryset = Article.objects.filter(kind=Article.Kind.ASSEMBLY).exclude(pk=self.instance.pk)
+        self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
+
+    def save(self, commit=True):
+        article = super().save(commit=False)
+        if self.data.get("thumbnail-clear"):
+            article.thumbnail.delete(save=False)
+            article.thumbnail = ""
+        if commit:
+            article.save()
+        return article
 
     def clean_lifecycle(self):
         lifecycle = self.cleaned_data["lifecycle"]
