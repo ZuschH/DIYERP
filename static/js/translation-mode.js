@@ -1,6 +1,6 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
-    const documentAction = event.target.closest("a[href*='article-document-edit'], a[href*='article-document-delete']");
+    const documentAction = event.target.closest("a[href*='/article-documents/'][href*='/edit/'], a[href*='/article-documents/'][href*='/delete/']");
     if (documentAction) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -17,7 +17,7 @@ document.addEventListener("click", (event) => {
         }
         return;
     }
-    if (event.target.closest("[data-no-translate], a[href*='/contacts/'], a[href*='/media/'], tr td a:not(.btn):not([href*='article-document-edit']):not([href*='article-document-delete']), .entity-header, .navbar-brand, .navbar .text-white, input:not([type='submit']), textarea")) {
+    if (event.target.closest("[data-no-translate], a[href*='/contacts/'], a[href*='/media/'], tr td a:not(.btn):not([href*='/article-documents/'][href*='/edit/']):not([href*='/article-documents/'][href*='/delete/']), .entity-header, .navbar-brand, .navbar .text-white, input:not([type='submit']), textarea")) {
         event.stopImmediatePropagation();
         return;
     }
