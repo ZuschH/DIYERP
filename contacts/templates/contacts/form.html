@@ -21,7 +21,7 @@
             <div class="thumbnail-file-name">{% translate "No current thumbnail" %}</div>
           {% endif %}
           <input type="checkbox" name="thumbnail-clear" id="id_thumbnail-clear" hidden>
-          {{ field }}
+          <div class="mt-2">{{ field }}</div>
             {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
           </div>
         </div>
