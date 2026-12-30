@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Article, ArticleComponent, ArticleNumberSequence, Product
+from .models import Article, ArticleComponent, ArticleDocument, ArticleNumberSequence, Product
 
 
 @admin.register(Product)
@@ -22,3 +22,9 @@ class ArticleNumberSequenceAdmin(admin.ModelAdmin):
 @admin.register(ArticleComponent)
 class ArticleComponentAdmin(admin.ModelAdmin):
     list_display = ("assembly", "component", "quantity", "position")
+
+
+@admin.register(ArticleDocument)
+class ArticleDocumentAdmin(admin.ModelAdmin):
+    list_display = ("article", "document_type", "approved", "created_at")
+    list_filter = ("document_type", "approved")

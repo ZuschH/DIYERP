@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.utils.translation import override
 from django.urls import reverse
 from core.models import AuditLog
-from .models import Article, ArticleComponent, Product
+from .models import Article, ArticleComponent, ArticleDocument, Product
 
 
 class ProductViewsTests(TestCase):
@@ -111,6 +111,12 @@ class ProductViewsTests(TestCase):
     def test_article_revision_defaults_to_a(self):
         article = Article.objects.create(name="Revision article")
         self.assertEqual(article.revision, "A")
+
+    def test_approved_article_document_completes_documentation(self):
+        article = Article.objects.create(name="Documented", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True)
+        self.assertFalse(article.documentation_complete)
+        ArticleDocument.objects.create(article=article, document_type=ArticleDocument.DocumentType.TECHNICAL, file="articles/documents/spec.pdf", approved=True)
+        self.assertTrue(article.documentation_complete)
 
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)

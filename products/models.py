@@ -106,9 +106,7 @@ class Article(models.Model):
 
     @property
     def documentation_complete(self):
-        return self.documentation_approved and bool(
-            self.standard_reference or self.technical_documentation or self.design_documentation
-        )
+        return self.documentation_approved and bool(self.standard_reference or self.technical_documentation or self.design_documentation or self.documents.filter(approved=True).exists())
 
     @property
     def is_ready_for_use(self):
@@ -160,4 +158,20 @@ class ArticleComponent(models.Model):
             raise ValidationError({"component": _("An assembly cannot contain itself.")})
         if self.assembly_id and self.assembly.kind != Article.Kind.ASSEMBLY:
             raise ValidationError({"assembly": _("Only an assembly can have components.")})
+
+
+class ArticleDocument(models.Model):
+    class DocumentType(models.TextChoices):
+        STANDARD = "standard", "Standard"
+        TECHNICAL = "technical", "Technical documentation"
+        DESIGN = "design", "Design documentation"
+
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="documents")
+    document_type = models.CharField(max_length=20, choices=DocumentType.choices)
+    file = models.FileField(upload_to="articles/documents/")
+    approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["document_type", "file"]
 
