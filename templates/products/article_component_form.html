@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Add component" %} · ERP{% endblock %}
+{% block content %}<h1 class="mb-4">{% translate "Add component" %}</h1><p class="lead">{{ assembly.number }} – {{ assembly.name }}</p><form method="post" class="card card-body shadow-sm">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3">{{ field.errors }}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}<div><button class="btn btn-primary">{% translate "Save" %}</button> <a class="btn btn-outline-secondary" href="{% url 'products:article-detail' assembly.pk %}">{% translate "Cancel" %}</a></div></form>{% endblock %}

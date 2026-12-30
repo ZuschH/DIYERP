@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ArticleForm, ProductForm
+from .forms import ArticleComponentForm, ArticleForm, ProductForm
 from .models import Article, Product
 from core.audit import record
 
@@ -91,4 +91,19 @@ def article_edit(request, pk):
         record(request.user, "update", article, f"Article updated: {article.number} – {article.name}")
         return redirect("products:article-detail", pk=article.pk)
     return render(request, "products/article_form.html", {"form": form, "article": article})
+
+
+@login_required
+@permission_required("products.add_articlecomponent", raise_exception=True)
+def article_component_create(request, pk):
+    assembly = get_object_or_404(Article, pk=pk, kind=Article.Kind.ASSEMBLY)
+    form = ArticleComponentForm(request.POST or None, assembly=assembly)
+    if request.method == "POST" and form.is_valid():
+        component = form.save(commit=False)
+        component.assembly = assembly
+        component.full_clean()
+        component.save()
+        record(request.user, "create", component, f"Component added to {assembly.number}: {component.component.number}")
+        return redirect("products:article-detail", pk=assembly.pk)
+    return render(request, "products/article_component_form.html", {"form": form, "assembly": assembly})
 
