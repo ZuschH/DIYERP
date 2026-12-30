@@ -27,6 +27,9 @@ class CompanyForm(forms.ModelForm):
 
     def save(self, commit=True):
         company = super().save(commit=False)
+        if self.data.get("thumbnail-clear"):
+            company.thumbnail.delete(save=False)
+            company.thumbnail = ""
         parent_unit = self.cleaned_data.get("organization_parent")
         company.parent = parent_unit.company if parent_unit and parent_unit.company_id else None
         if commit:
