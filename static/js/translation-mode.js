@@ -1,5 +1,9 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
+    if (event.target.closest("a[href*='article-document-edit'], a[href*='article-document-delete']")) {
+        event.stopImmediatePropagation();
+        return;
+    }
     if (event.target.closest("[data-no-translate], a[href*='/contacts/'], a[href*='/media/'], tr td a:not(.btn):not([href*='article-document-edit']):not([href*='article-document-delete']), .entity-header, .navbar-brand, .navbar .text-white, input:not([type='submit']), textarea")) {
         event.stopImmediatePropagation();
         return;
