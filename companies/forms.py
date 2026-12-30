@@ -18,6 +18,7 @@ class CompanyForm(forms.ModelForm):
     organization_parent = forms.ModelChoiceField(queryset=OrganizationUnit.objects.filter(unit_type="company"), required=False, label="Parent organization")
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
         self.fields["organization_parent"].queryset = OrganizationUnit.objects.filter(unit_type="company").exclude(company=self.instance) if self.instance and self.instance.pk else OrganizationUnit.objects.filter(unit_type="company")
         if self.instance and self.instance.pk and hasattr(self.instance, "organization_unit"):
             self.initial["organization_parent"] = self.instance.organization_unit.parent_id
