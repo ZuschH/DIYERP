@@ -86,7 +86,12 @@ def article_create(request):
 @permission_required("products.view_article", raise_exception=True)
 def article_detail(request, pk):
     article = get_object_or_404(Article.objects.prefetch_related("children", "bill_of_materials__component"), pk=pk)
-    return render(request, "products/article_detail.html", {"article": article})
+    tenant = None
+    tenant_id = request.session.get("tenant_location_id")
+    if tenant_id:
+        from parties.models import Location
+        tenant = Location.objects.filter(pk=tenant_id, is_tenant=True, address_type="business").first()
+    return render(request, "products/article_detail.html", {"article": article, "active_tenant": tenant, "tenant_production_status": article.tenant_production_status(tenant)})
 
 
 @login_required

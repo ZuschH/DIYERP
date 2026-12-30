@@ -155,6 +155,8 @@ class Location(models.Model):
     is_customer = models.BooleanField(_("Customer"), default=False)
     is_supplier = models.BooleanField(_("Supplier"), default=False)
     is_tenant = models.BooleanField(_("Tenant"), default=False)
+    can_manufacture = models.BooleanField(_("Can manufacture"), default=False)
+    can_rework = models.BooleanField(_("Can rework purchased parts"), default=False)
     address = models.OneToOneField(Address, on_delete=models.CASCADE, related_name="location")
     latitude = models.DecimalField(_("Latitude"), max_digits=9, decimal_places=6, null=True, blank=True, validators=[MinValueValidator(-90), MaxValueValidator(90)])
     longitude = models.DecimalField(_("Longitude"), max_digits=9, decimal_places=6, null=True, blank=True, validators=[MinValueValidator(-180), MaxValueValidator(180)])

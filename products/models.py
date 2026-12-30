@@ -149,6 +149,15 @@ class Article(models.Model):
                 return super().save(*args, **kwargs)
         return super().save(*args, **kwargs)
 
+    def tenant_production_status(self, tenant):
+        if not tenant:
+            return None
+        if self.procurement_type == self.ProcurementType.MANUFACTURED:
+            return tenant.can_manufacture
+        if self.procurement_type == self.ProcurementType.PURCHASED_REWORK:
+            return tenant.can_rework
+        return None
+
 
 class ArticleSupplier(models.Model):
     article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="suppliers")
