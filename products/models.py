@@ -174,4 +174,5 @@ class ArticleDocument(models.Model):
 
     class Meta:
         ordering = ["document_type", "file"]
+        permissions = [("approve_articledocument", "Can approve article document")]
 

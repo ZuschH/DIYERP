@@ -115,7 +115,7 @@ def article_delete(request, pk):
 @permission_required("products.add_articledocument", raise_exception=True)
 def article_document_create(request, pk):
     article = get_object_or_404(Article, pk=pk)
-    form = ArticleDocumentForm(request.POST or None, request.FILES or None)
+    form = ArticleDocumentForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         document = form.save(commit=False)
         document.article = article

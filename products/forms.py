@@ -39,6 +39,11 @@ class ArticleComponentForm(forms.ModelForm):
 
 
 class ArticleDocumentForm(forms.ModelForm):
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not user or not user.has_perm("products.approve_articledocument"):
+            self.fields.pop("approved", None)
+
     class Meta:
         model = ArticleDocument
         fields = ["document_type", "file", "approved"]
