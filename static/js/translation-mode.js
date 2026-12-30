@@ -1,7 +1,20 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
-    if (event.target.closest("a[href*='article-document-edit'], a[href*='article-document-delete']")) {
+    const documentAction = event.target.closest("a[href*='article-document-edit'], a[href*='article-document-delete']");
+    if (documentAction) {
+        event.preventDefault();
         event.stopImmediatePropagation();
+        const text = documentAction.textContent.trim();
+        const modal = document.getElementById("translationContextModal");
+        if (modal) {
+            const key = "ui.a." + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            document.getElementById("translationKey").textContent = key;
+            document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
+            document.getElementById("translationText").textContent = text;
+            const link = document.getElementById("translationSuggestLink");
+            link.href = link.href.split("?")[0] + "?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
+            bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
         return;
     }
     if (event.target.closest("[data-no-translate], a[href*='/contacts/'], a[href*='/media/'], tr td a:not(.btn):not([href*='article-document-edit']):not([href*='article-document-delete']), .entity-header, .navbar-brand, .navbar .text-white, input:not([type='submit']), textarea")) {
