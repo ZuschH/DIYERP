@@ -36,6 +36,7 @@ class ArticleComponentForm(forms.ModelForm):
     def __init__(self, *args, assembly=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["component"].queryset = Article.objects.exclude(pk=getattr(assembly, "pk", None)).order_by("number")
+        self.fields["component"].widget.attrs["data-no-translate"] = "1"
 
 
 class ArticleDocumentForm(forms.ModelForm):

@@ -90,6 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("select").forEach((select) => {
         select.addEventListener("mousedown", (event) => {
             if (!document.body.classList.contains("translation-mode")) return;
+            if (select.matches("[data-no-translate]")) return;
             event.preventDefault();
             let menu = select.nextElementSibling;
             if (!menu?.classList.contains("translation-option-menu")) {
