@@ -126,6 +126,23 @@ def article_document_create(request, pk):
 
 
 @login_required
+@permission_required("products.change_articledocument", raise_exception=True)
+def article_document_edit(request, pk):
+    document = get_object_or_404(ArticleDocument.objects.select_related("article"), pk=pk)
+    article = document.article
+    old_file = document.file.name
+    form = ArticleDocumentForm(request.POST or None, request.FILES or None, instance=document, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        document = form.save(commit=False)
+        if document.file.name != old_file:
+            document.approved = False
+        document.save()
+        record(request.user, "update", document, f"Document updated on {article.number}: {document.file.name}")
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_document_form.html", {"form": form, "article": article, "document": document})
+
+
+@login_required
 @permission_required("products.approve_articledocument", raise_exception=True)
 def article_document_approve(request, pk):
     document = get_object_or_404(ArticleDocument.objects.select_related("article"), pk=pk)
