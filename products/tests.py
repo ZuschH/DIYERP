@@ -139,6 +139,24 @@ class ProductViewsTests(TestCase):
         self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
         self.assertFalse(ArticleDocument.objects.filter(pk=document.pk).exists())
 
+    def test_editing_document_file_resets_approval(self):
+        article = Article.objects.create(name="Edit document")
+        document = ArticleDocument.objects.create(
+            article=article,
+            document_type=ArticleDocument.DocumentType.TECHNICAL,
+            file="articles/documents/old.pdf",
+            approved=True,
+        )
+        upload = SimpleUploadedFile("new.pdf", b"new document", content_type="application/pdf")
+        response = self.client.post(
+            reverse("products:article-document-edit", args=[document.pk]),
+            {"document_type": "design", "file": upload},
+        )
+        self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
+        document.refresh_from_db()
+        self.assertEqual(document.document_type, ArticleDocument.DocumentType.DESIGN)
+        self.assertFalse(document.approved)
+
     def test_product_can_reference_article_basis(self):
         article = Article.objects.create(name="Product basis", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 20")
         product = Product.objects.create(sku="BASIS-1", name="Sellable item", article=article)
