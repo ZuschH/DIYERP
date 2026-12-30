@@ -194,6 +194,9 @@ def article_release(request, pk):
 @permission_required("products.add_articlecomponent", raise_exception=True)
 def article_component_create(request, pk):
     assembly = get_object_or_404(Article, pk=pk, kind=Article.Kind.ASSEMBLY)
+    if assembly.lifecycle == Article.Lifecycle.RELEASED:
+        messages.error(request, "Released assemblies must be moved back to review before changing the bill of materials.")
+        return redirect("products:article-detail", pk=assembly.pk)
     form = ArticleComponentForm(request.POST or None, assembly=assembly)
     if request.method == "POST" and form.is_valid():
         component = form.save(commit=False)
@@ -209,6 +212,9 @@ def article_component_create(request, pk):
 @permission_required("products.change_articlecomponent", raise_exception=True)
 def article_component_edit(request, pk):
     line = get_object_or_404(ArticleComponent.objects.select_related("assembly"), pk=pk)
+    if line.assembly.lifecycle == Article.Lifecycle.RELEASED:
+        messages.error(request, "Released assemblies must be moved back to review before changing the bill of materials.")
+        return redirect("products:article-detail", pk=line.assembly.pk)
     form = ArticleComponentForm(request.POST or None, instance=line, assembly=line.assembly)
     if request.method == "POST" and form.is_valid():
         line = form.save(commit=False)
@@ -224,6 +230,9 @@ def article_component_edit(request, pk):
 def article_component_delete(request, pk):
     line = get_object_or_404(ArticleComponent.objects.select_related("assembly", "component"), pk=pk)
     assembly = line.assembly
+    if assembly.lifecycle == Article.Lifecycle.RELEASED:
+        messages.error(request, "Released assemblies must be moved back to review before changing the bill of materials.")
+        return redirect("products:article-detail", pk=assembly.pk)
     if request.method == "POST":
         record(request.user, "delete", line, f"Component removed from {assembly.number}: {line.component.number}")
         line.delete()

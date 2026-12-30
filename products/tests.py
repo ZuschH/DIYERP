@@ -126,6 +126,13 @@ class ProductViewsTests(TestCase):
         article.refresh_from_db()
         self.assertEqual(article.name, "Locked article")
 
+    def test_released_assembly_bom_cannot_be_changed(self):
+        assembly = Article.objects.create(name="Locked assembly", kind=Article.Kind.ASSEMBLY, lifecycle=Article.Lifecycle.RELEASED)
+        component = Article.objects.create(name="Component")
+        response = self.client.post(reverse("products:article-component-create", args=[assembly.pk]), {"component": component.pk, "quantity": "1"})
+        self.assertRedirects(response, reverse("products:article-detail", args=[assembly.pk]))
+        self.assertFalse(ArticleComponent.objects.filter(assembly=assembly).exists())
+
     def test_approved_article_document_completes_documentation(self):
         article = Article.objects.create(name="Documented", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True)
         self.assertFalse(article.documentation_complete)
