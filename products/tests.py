@@ -162,6 +162,13 @@ class ProductViewsTests(TestCase):
         product = Product.objects.create(sku="BASIS-1", name="Sellable item", article=article)
         self.assertEqual(product.article, article)
 
+    def test_product_list_searches_article_basis(self):
+        article = Article.objects.create(name="Precision housing")
+        Product.objects.create(sku="SELL-1", name="Finished item", article=article)
+        response = self.client.get(reverse("products:list"), {"q": article.number})
+        self.assertContains(response, "Finished item")
+        self.assertContains(response, reverse("products:article-detail", args=[article.pk]))
+
     def test_product_rejects_unreleased_article_basis(self):
         article = Article.objects.create(name="Unreleased basis")
         product = Product(sku="BASIS-2", name="Invalid item", article=article)
