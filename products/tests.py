@@ -88,6 +88,20 @@ class ProductViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Only an authorized user can release an article.")
 
+    def test_release_action_releases_complete_article(self):
+        article = Article.objects.create(name="Releasable", lifecycle=Article.Lifecycle.REVIEW, documentation_approved=True, standard_reference="ISO 10")
+        response = self.client.post(reverse("products:article-release", args=[article.pk]))
+        self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
+        article.refresh_from_db()
+        self.assertEqual(article.lifecycle, Article.Lifecycle.RELEASED)
+
+    def test_release_action_blocks_incomplete_article(self):
+        article = Article.objects.create(name="Incomplete", lifecycle=Article.Lifecycle.REVIEW)
+        response = self.client.post(reverse("products:article-release", args=[article.pk]))
+        self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
+        article.refresh_from_db()
+        self.assertEqual(article.lifecycle, Article.Lifecycle.REVIEW)
+
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
         component = Article.objects.create(name="Component")
