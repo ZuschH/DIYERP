@@ -3,6 +3,17 @@ document.addEventListener("click", (event) => {
     if (event.target.closest("input[type='file']")) {
         event.preventDefault();
         event.stopImmediatePropagation();
+        const modal = document.getElementById("translationContextModal");
+        if (modal) {
+            const text = event.target.closest("input[type='file']").getAttribute("data-translation-label") || "Choose File";
+            const key = "ui.input.choose-file";
+            document.getElementById("translationKey").textContent = key;
+            document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
+            document.getElementById("translationText").textContent = text;
+            const link = document.getElementById("translationSuggestLink");
+            link.href = link.href.split("?")[0] + "?key=" + encodeURIComponent(key) + "&text=" + encodeURIComponent(text) + "&source=en-us&target=" + encodeURIComponent(document.documentElement.lang || "en-us");
+            bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
         return;
     }
     const documentAction = event.target.closest("a[href*='/article-documents/'][href*='/edit/'], a[href*='/article-documents/'][href*='/delete/']");
