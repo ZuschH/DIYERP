@@ -132,6 +132,29 @@ def _breadcrumbs(request):
             ]
         except (User.DoesNotExist, KeyError, TypeError, ValueError):
             pass
+    if match and parts[0] == "products" and (match.url_name == "articles" or match.url_name.startswith("article-")):
+        try:
+            from products.models import Article, ArticleComponent, ArticleDocument
+            items = [{"label": _("Dashboard"), "url": f"{prefix}/"}, {"label": _("Master data"), "url": f"{prefix}/master-data/"}, {"label": _("Products"), "url": f"{prefix}/products/"}, {"label": _("Articles"), "url": f"{prefix}/products/articles/"}]
+            article = None
+            if match.url_name in {"article-detail", "article-edit", "article-delete", "article-release", "article-document-create", "article-component-create"}:
+                article = Article.objects.get(pk=match.kwargs["pk"])
+            elif match.url_name.startswith("article-document-"):
+                article = ArticleDocument.objects.select_related("article").get(pk=match.kwargs["pk"]).article
+            elif match.url_name.startswith("article-component-"):
+                article = ArticleComponent.objects.select_related("assembly").get(pk=match.kwargs["pk"]).assembly
+            if article is not None:
+                items.append({"label": str(article), "url": f"{prefix}/products/articles/{article.pk}/"})
+            if match.url_name == "articles":
+                items[-1]["current"] = True
+            elif match.url_name == "article-detail":
+                items[-1]["current"] = True
+            else:
+                action = "edit" if match.url_name.endswith("-edit") else "delete" if match.url_name.endswith("-delete") else "new" if match.url_name.endswith("-create") else "release"
+                items.append({"label": labels.get(action, action.title()), "url": request.path_info, "current": True})
+            return items
+        except (Article.DoesNotExist, ArticleDocument.DoesNotExist, ArticleComponent.DoesNotExist, KeyError, TypeError, ValueError):
+            pass
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
     master_data_categories = system_categories | {"customers", "products", "contacts", "companies"}
