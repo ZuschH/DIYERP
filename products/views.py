@@ -2,8 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ArticleComponentForm, ArticleForm, ProductForm
-from .models import Article, Product
+from .forms import ArticleComponentForm, ArticleDocumentForm, ArticleForm, ProductForm
+from .models import Article, ArticleDocument, Product
 from core.audit import record
 
 
@@ -109,6 +109,20 @@ def article_delete(request, pk):
         article.delete()
         return redirect("products:articles")
     return render(request, "products/article_delete.html", {"article": article})
+
+
+@login_required
+@permission_required("products.add_articledocument", raise_exception=True)
+def article_document_create(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    form = ArticleDocumentForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        document = form.save(commit=False)
+        document.article = article
+        document.save()
+        record(request.user, "create", document, f"Document added to {article.number}: {document.file.name}")
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_document_form.html", {"form": form, "article": article})
 
 
 @login_required

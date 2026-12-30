@@ -1,5 +1,5 @@
 from django import forms
-from .models import Article, ArticleComponent, Product
+from .models import Article, ArticleComponent, ArticleDocument, Product
 
 
 class ProductForm(forms.ModelForm):
@@ -36,4 +36,10 @@ class ArticleComponentForm(forms.ModelForm):
     def __init__(self, *args, assembly=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["component"].queryset = Article.objects.exclude(pk=getattr(assembly, "pk", None)).order_by("number")
+
+
+class ArticleDocumentForm(forms.ModelForm):
+    class Meta:
+        model = ArticleDocument
+        fields = ["document_type", "file", "approved"]
 
