@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <div class="d-flex align-items-center gap-3">{% if article.thumbnail %}<img src="{{ article.thumbnail.url }}" alt="" class="rounded" style="width:72px;height:72px;object-fit:cover" data-no-translate>{% endif %}<div><h1 data-no-translate>{{ article.number }}</h1><p class="lead mb-0" data-no-translate>{{ article.name }}</p></div></div>
+  <div class="d-flex align-items-center gap-3">{% if article.thumbnail %}<img src="{{ article.thumbnail.url }}" alt="" class="rounded" style="width:72px;height:72px;object-fit:cover" data-no-translate>{% endif %}<div><h1 class="mb-1" data-no-translate>{{ article.name }}</h1><p class="lead mb-0" data-no-translate>{{ article.number }}</p></div></div>
   <div>
     <a class="btn btn-primary" href="{% url 'products:article-edit' article.pk %}">{% translate "Edit" %}</a>
     {% if perms.products.delete_article %}<a class="btn btn-outline-danger" href="{% url 'products:article-delete' article.pk %}">{% translate "Delete" %}</a>{% endif %}
