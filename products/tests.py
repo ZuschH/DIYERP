@@ -108,6 +108,10 @@ class ProductViewsTests(TestCase):
         self.assertRedirects(response, reverse("products:articles"))
         self.assertFalse(Article.objects.filter(pk=article.pk).exists())
 
+    def test_article_revision_defaults_to_a(self):
+        article = Article.objects.create(name="Revision article")
+        self.assertEqual(article.revision, "A")
+
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
         component = Article.objects.create(name="Component")

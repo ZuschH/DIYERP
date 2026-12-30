@@ -12,12 +12,13 @@ class ProductForm(forms.ModelForm):
 class ArticleForm(forms.ModelForm):
     class Meta:
         model = Article
-        fields = ["name", "kind", "procurement_type", "parent", "description", "standard_reference", "technical_documentation", "design_documentation", "documentation_approved", "lifecycle", "is_active"]
+        fields = ["revision", "name", "kind", "procurement_type", "parent", "description", "standard_reference", "technical_documentation", "design_documentation", "documentation_approved", "lifecycle", "is_active"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        self.fields["revision"].required = False
         self.fields["parent"].queryset = Article.objects.filter(kind=Article.Kind.ASSEMBLY).exclude(pk=self.instance.pk)
 
     def clean_lifecycle(self):

@@ -82,6 +82,7 @@ class Article(models.Model):
         BLOCKED = "blocked", "Blocked"
 
     number = models.CharField(max_length=30, unique=True, editable=False)
+    revision = models.CharField(max_length=20, default="A")
     name = models.CharField(max_length=200)
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.COMPONENT)
     procurement_type = models.CharField(max_length=30, choices=ProcurementType.choices, default=ProcurementType.PURCHASED)
