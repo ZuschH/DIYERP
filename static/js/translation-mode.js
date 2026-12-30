@@ -1,5 +1,10 @@
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
+    if (event.target.closest("input[type='file']")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+    }
     const documentAction = event.target.closest("a[href*='/article-documents/'][href*='/edit/'], a[href*='/article-documents/'][href*='/delete/']");
     if (documentAction) {
         event.preventDefault();
