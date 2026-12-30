@@ -82,6 +82,12 @@ class ProductViewsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(Article.objects.filter(name="New article", number="ART-00000001").exists())
 
+    def test_release_requires_release_permission(self):
+        self.user.user_permissions.remove(Permission.objects.get(content_type__app_label="products", codename="release_article"))
+        response = self.client.post(reverse("products:article-create"), {"name": "Unreleased", "kind": "component", "procurement_type": "purchased", "lifecycle": "released", "standard_reference": "ISO 1", "documentation_approved": "on", "is_active": "on"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Only an authorized user can release an article.")
+
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
         component = Article.objects.create(name="Component")

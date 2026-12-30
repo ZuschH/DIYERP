@@ -66,7 +66,7 @@ def article_list(request):
 @login_required
 @permission_required("products.add_article", raise_exception=True)
 def article_create(request):
-    form = ArticleForm(request.POST or None)
+    form = ArticleForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         article = form.save()
         record(request.user, "create", article, f"Article created: {article.number} – {article.name}")
@@ -85,7 +85,7 @@ def article_detail(request, pk):
 @permission_required("products.change_article", raise_exception=True)
 def article_edit(request, pk):
     article = get_object_or_404(Article, pk=pk)
-    form = ArticleForm(request.POST or None, instance=article)
+    form = ArticleForm(request.POST or None, instance=article, user=request.user)
     if request.method == "POST" and form.is_valid():
         article = form.save()
         record(request.user, "update", article, f"Article updated: {article.number} – {article.name}")
