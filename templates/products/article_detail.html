@@ -8,6 +8,7 @@
   <div><h1>{{ article.number }}</h1><p class="lead mb-0">{{ article.name }}</p></div>
   <div>
     <a class="btn btn-primary" href="{% url 'products:article-edit' article.pk %}">{% translate "Edit" %}</a>
+    {% if perms.products.delete_article %}<a class="btn btn-outline-danger" href="{% url 'products:article-delete' article.pk %}">{% translate "Delete" %}</a>{% endif %}
     {% if article.lifecycle != "released" and perms.products.release_article %}
       <form method="post" action="{% url 'products:article-release' article.pk %}" class="d-inline">
         {% csrf_token %}<button class="btn btn-success">{% translate "Release" %}</button>
