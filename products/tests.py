@@ -66,6 +66,15 @@ class ProductViewsTests(TestCase):
         article.documentation_approved = False
         self.assertFalse(article.is_ready_for_use)
 
+    def test_assembly_is_not_ready_until_all_components_are_ready(self):
+        component = Article.objects.create(name="Ready component", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 1")
+        assembly = Article.objects.create(name="Ready assembly", kind=Article.Kind.ASSEMBLY, lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 2")
+        ArticleComponent.objects.create(assembly=assembly, component=component, quantity=Decimal("1"))
+        self.assertTrue(assembly.is_ready_for_use)
+        component.documentation_approved = False
+        component.save(update_fields=["documentation_approved"])
+        self.assertFalse(assembly.is_ready_for_use)
+
     def test_article_list_and_create_are_available(self):
         response = self.client.get(reverse("products:articles"))
         self.assertEqual(response.status_code, 200)

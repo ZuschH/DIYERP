@@ -105,9 +105,15 @@ class Article(models.Model):
 
     @property
     def is_ready_for_use(self):
-        return self.lifecycle == self.Lifecycle.RELEASED and self.documentation_approved and bool(
+        documented = self.lifecycle == self.Lifecycle.RELEASED and self.documentation_approved and bool(
             self.standard_reference or self.technical_documentation or self.design_documentation
         )
+        if not documented:
+            return False
+        if self.kind == self.Kind.ASSEMBLY:
+            components = self.bill_of_materials.select_related("component").all()
+            return components.exists() and all(line.component.is_ready_for_use for line in components)
+        return True
 
     def clean(self):
         super().clean()
