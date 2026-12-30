@@ -32,6 +32,7 @@ class Command(BaseCommand):
                         permission = Permission.objects.filter(content_type__app_label=app_label, codename=f"{action}_{model_name}").first()
                         if permission:
                             permissions.append(permission)
+                permissions.extend(Permission.objects.filter(content_type__app_label="products"))
             else:
                 role_apps = apps
                 for app_label, actions in role_apps.items():
@@ -41,7 +42,7 @@ class Command(BaseCommand):
                         elif app_label == "customers":
                             model_names = ["customer"]
                         elif app_label == "products":
-                            model_names = ["product"]
+                            model_names = ["product", "article", "articlecomponent"]
                         elif app_label == "parties":
                             model_names = ["contact", "company", "address", "location", "companycontact", "locationcontact"]
                         else:
