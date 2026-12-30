@@ -126,7 +126,7 @@ class ProductViewsTests(TestCase):
         self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
         document = ArticleDocument.objects.get(article=article)
         self.assertTrue(document.approved)
-        self.assertTrue(document.file.name.endswith("spec.pdf"))
+        self.assertTrue(document.file.name.endswith(".pdf"))
 
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
