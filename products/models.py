@@ -104,10 +104,14 @@ class Article(models.Model):
         return f"{self.number} – {self.name}"
 
     @property
-    def is_ready_for_use(self):
-        documented = self.lifecycle == self.Lifecycle.RELEASED and self.documentation_approved and bool(
+    def documentation_complete(self):
+        return self.documentation_approved and bool(
             self.standard_reference or self.technical_documentation or self.design_documentation
         )
+
+    @property
+    def is_ready_for_use(self):
+        documented = self.lifecycle == self.Lifecycle.RELEASED and self.documentation_complete
         if not documented:
             return False
         if self.kind == self.Kind.ASSEMBLY:

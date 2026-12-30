@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -91,6 +92,25 @@ def article_edit(request, pk):
         record(request.user, "update", article, f"Article updated: {article.number} – {article.name}")
         return redirect("products:article-detail", pk=article.pk)
     return render(request, "products/article_form.html", {"form": form, "article": article})
+
+
+@login_required
+@permission_required("products.release_article", raise_exception=True)
+def article_release(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    if request.method != "POST":
+        return redirect("products:article-detail", pk=article.pk)
+    if not article.documentation_complete:
+        messages.error(request, "The article cannot be released until its documentation is complete.")
+        return redirect("products:article-detail", pk=article.pk)
+    if article.kind == Article.Kind.ASSEMBLY and (not article.bill_of_materials.exists() or not all(line.component.is_ready_for_use for line in article.bill_of_materials.select_related("component"))):
+        messages.error(request, "The article cannot be released until all components are ready for use.")
+        return redirect("products:article-detail", pk=article.pk)
+    article.lifecycle = Article.Lifecycle.RELEASED
+    article.save(update_fields=["lifecycle", "updated_at"])
+    record(request.user, "update", article, f"Article released: {article.number}")
+    messages.success(request, "Article released.")
+    return redirect("products:article-detail", pk=article.pk)
 
 
 @login_required
