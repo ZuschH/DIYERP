@@ -94,6 +94,7 @@ class LocationForm(forms.ModelForm):
         self.fields["latitude"].widget.attrs["title"] = "Optional decimal latitude (-90 to 90)."
         self.fields["longitude"].help_text = "Optional decimal longitude (-180 to 180)."
         self.fields["longitude"].widget.attrs["title"] = "Optional decimal longitude (-180 to 180)."
+        self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
         self._load_address_initials()
 
     class Meta:
@@ -119,6 +120,9 @@ class LocationForm(forms.ModelForm):
 
     def save(self, commit=True):
         location = super().save(commit=False)
+        if self.data.get("thumbnail-clear"):
+            location.thumbnail.delete(save=False)
+            location.thumbnail = ""
         parent_unit = self.cleaned_data.get("organization_parent")
         location.parent = parent_unit.location if parent_unit and parent_unit.location_id else None
         address = location.address if location.pk else Address()
