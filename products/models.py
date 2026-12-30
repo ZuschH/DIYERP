@@ -17,6 +17,7 @@ class Product(models.Model):
         KILOGRAM = "kg", "Kilogram"
         LITER = "liter", "Liter"
     sku = models.CharField("SKU", max_length=50, unique=True)
+    article = models.ForeignKey("Article", null=True, blank=True, on_delete=models.PROTECT, related_name="products")
     name = models.CharField("Name", max_length=200)
     product_type = models.CharField("Product type", max_length=20, choices=ProductType.choices, default=ProductType.STOCK)
     unit = models.CharField("Unit", max_length=20, choices=Unit.choices, default=Unit.PIECE)

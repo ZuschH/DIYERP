@@ -128,6 +128,11 @@ class ProductViewsTests(TestCase):
         self.assertTrue(document.approved)
         self.assertTrue(document.file.name.endswith(".pdf"))
 
+    def test_product_can_reference_article_basis(self):
+        article = Article.objects.create(name="Product basis")
+        product = Product.objects.create(sku="BASIS-1", name="Sellable item", article=article)
+        self.assertEqual(product.article, article)
+
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
         component = Article.objects.create(name="Component")
