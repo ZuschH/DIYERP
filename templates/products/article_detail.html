@@ -1,3 +1,41 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
+
 {% block title %}{{ article.number }} · ERP{% endblock %}
-{% block content %}<div class="d-flex justify-content-between align-items-center mb-4"><div><h1>{{ article.number }}</h1><p class="lead mb-0">{{ article.name }}</p></div><a class="btn btn-primary" href="{% url 'products:article-edit' article.pk %}">{% translate "Edit" %}</a></div><div class="card card-body shadow-sm"><dl class="row mb-0"><dt class="col-sm-3">{% translate "Kind" %}</dt><dd class="col-sm-9">{{ article.get_kind_display }}</dd><dt class="col-sm-3">{% translate "Procurement" %}</dt><dd class="col-sm-9">{{ article.get_procurement_type_display }}</dd><dt class="col-sm-3">{% translate "Parent assembly" %}</dt><dd class="col-sm-9">{% if article.parent %}<a href="{% url 'products:article-detail' article.parent.pk %}">{{ article.parent }}</a>{% else %}—{% endif %}</dd><dt class="col-sm-3">{% translate "Lifecycle" %}</dt><dd class="col-sm-9">{{ article.get_lifecycle_display }}</dd><dt class="col-sm-3">{% translate "Ready for use" %}</dt><dd class="col-sm-9">{% if article.is_ready_for_use %}{% translate "Yes" %}{% else %}{% translate "No — documentation or approval is incomplete" %}{% endif %}</dd><dt class="col-sm-3">{% translate "Description" %}</dt><dd class="col-sm-9">{{ article.description|default:"—"|linebreaksbr }}</dd><dt class="col-sm-3">{% translate "Standard reference" %}</dt><dd class="col-sm-9">{{ article.standard_reference|default:"—" }}</dd><dt class="col-sm-3">{% translate "Technical documentation" %}</dt><dd class="col-sm-9">{{ article.technical_documentation|default:"—" }}</dd><dt class="col-sm-3">{% translate "Design documentation" %}</dt><dd class="col-sm-9">{{ article.design_documentation|default:"—" }}</dd></dl></div>{% if article.kind == "assembly" %}<div class="card card-body shadow-sm mt-4"><div class="d-flex justify-content-between align-items-center"><h2 class="h4 mb-0">{% translate "Bill of materials" %}</h2><a class="btn btn-primary btn-sm" href="{% url 'products:article-component-create' article.pk %}">{% translate "Add component" %}</a></div>{% if article.bill_of_materials.exists %}<table class="table mt-3 mb-0"><thead><tr><th>{% translate "Position" %}</th><th>{% translate "Component" %}</th><th>{% translate "Quantity" %}</th><th>{% translate "Actions" %}</th></tr></thead><tbody>{% for line in article.bill_of_materials.all %}<tr><td>{{ line.position|default:"—" }}</td><td><a href="{% url 'products:article-detail' line.component.pk %}">{{ line.component.number }} – {{ line.component.name }}</a></td><td>{{ line.quantity }}</td><td><a href="{% url 'products:article-component-edit' line.pk %}">{% translate "Edit" %}</a> <a class="text-danger" href="{% url 'products:article-component-delete' line.pk %}">{% translate "Delete" %}</a></td></tr>{% endfor %}</tbody></table>{% else %}<p class="text-muted mt-3 mb-0">{% translate "No components defined." %}</p>{% endif %}</div>{% endif %}{% if article.children.exists %}<div class="card card-body shadow-sm mt-4"><h2 class="h4">{% translate "Child articles" %}</h2><ul class="mb-0">{% for child in article.children.all %}<li><a href="{% url 'products:article-detail' child.pk %}">{{ child.number }} – {{ child.name }}</a> <span class="text-muted">({{ child.get_kind_display }})</span></li>{% endfor %}</ul></div>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1>{{ article.number }}</h1><p class="lead mb-0">{{ article.name }}</p></div>
+  <div>
+    <a class="btn btn-primary" href="{% url 'products:article-edit' article.pk %}">{% translate "Edit" %}</a>
+    {% if article.lifecycle != "released" and perms.products.release_article %}
+      <form method="post" action="{% url 'products:article-release' article.pk %}" class="d-inline">
+        {% csrf_token %}<button class="btn btn-success">{% translate "Release" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card card-body shadow-sm">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">{% translate "Kind" %}</dt><dd class="col-sm-9">{{ article.get_kind_display }}</dd>
+    <dt class="col-sm-3">{% translate "Procurement" %}</dt><dd class="col-sm-9">{{ article.get_procurement_type_display }}</dd>
+    <dt class="col-sm-3">{% translate "Parent assembly" %}</dt><dd class="col-sm-9">{% if article.parent %}<a href="{% url 'products:article-detail' article.parent.pk %}">{{ article.parent }}</a>{% else %}—{% endif %}</dd>
+    <dt class="col-sm-3">{% translate "Lifecycle" %}</dt><dd class="col-sm-9">{{ article.get_lifecycle_display }}</dd>
+    <dt class="col-sm-3">{% translate "Ready for use" %}</dt><dd class="col-sm-9">{% if article.is_ready_for_use %}{% translate "Yes" %}{% else %}{% translate "No — documentation or approval is incomplete" %}{% endif %}</dd>
+    <dt class="col-sm-3">{% translate "Description" %}</dt><dd class="col-sm-9">{{ article.description|default:"—"|linebreaksbr }}</dd>
+    <dt class="col-sm-3">{% translate "Standard reference" %}</dt><dd class="col-sm-9">{{ article.standard_reference|default:"—" }}</dd>
+    <dt class="col-sm-3">{% translate "Technical documentation" %}</dt><dd class="col-sm-9">{{ article.technical_documentation|default:"—" }}</dd>
+    <dt class="col-sm-3">{% translate "Design documentation" %}</dt><dd class="col-sm-9">{{ article.design_documentation|default:"—" }}</dd>
+  </dl>
+</div>
+
+{% if article.kind == "assembly" %}
+<div class="card card-body shadow-sm mt-4">
+  <div class="d-flex justify-content-between align-items-center"><h2 class="h4 mb-0">{% translate "Bill of materials" %}</h2><a class="btn btn-primary btn-sm" href="{% url 'products:article-component-create' article.pk %}">{% translate "Add component" %}</a></div>
+  {% if article.bill_of_materials.exists %}<table class="table mt-3 mb-0"><thead><tr><th>{% translate "Position" %}</th><th>{% translate "Component" %}</th><th>{% translate "Quantity" %}</th><th>{% translate "Actions" %}</th></tr></thead><tbody>{% for line in article.bill_of_materials.all %}<tr><td>{{ line.position|default:"—" }}</td><td><a href="{% url 'products:article-detail' line.component.pk %}">{{ line.component.number }} – {{ line.component.name }}</a></td><td>{{ line.quantity }}</td><td><a href="{% url 'products:article-component-edit' line.pk %}">{% translate "Edit" %}</a> <a class="text-danger" href="{% url 'products:article-component-delete' line.pk %}">{% translate "Delete" %}</a></td></tr>{% endfor %}</tbody></table>{% else %}<p class="text-muted mt-3 mb-0">{% translate "No components defined." %}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if article.children.exists %}<div class="card card-body shadow-sm mt-4"><h2 class="h4">{% translate "Child articles" %}</h2><ul class="mb-0">{% for child in article.children.all %}<li><a href="{% url 'products:article-detail' child.pk %}">{{ child.number }} – {{ child.name }}</a> <span class="text-muted">({{ child.get_kind_display }})</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}
