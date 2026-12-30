@@ -126,6 +126,17 @@ def article_document_create(request, pk):
 
 
 @login_required
+@permission_required("products.approve_articledocument", raise_exception=True)
+def article_document_approve(request, pk):
+    document = get_object_or_404(ArticleDocument.objects.select_related("article"), pk=pk)
+    if request.method == "POST":
+        document.approved = True
+        document.save(update_fields=["approved"])
+        record(request.user, "update", document, f"Document approved: {document.file.name}")
+    return redirect("products:article-detail", pk=document.article.pk)
+
+
+@login_required
 @permission_required("products.release_article", raise_exception=True)
 def article_release(request, pk):
     article = get_object_or_404(Article, pk=pk)
