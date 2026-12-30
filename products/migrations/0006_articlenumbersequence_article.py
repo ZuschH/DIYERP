@@ -4,6 +4,11 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+def seed_article_sequence(apps, schema_editor):
+    ArticleNumberSequence = apps.get_model("products", "ArticleNumberSequence")
+    ArticleNumberSequence.objects.get_or_create(key="article", defaults={"next_value": 1})
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -43,4 +48,5 @@ class Migration(migrations.Migration):
                 'permissions': [('release_article', 'Can release article')],
             },
         ),
+        migrations.RunPython(seed_article_sequence, migrations.RunPython.noop),
     ]
