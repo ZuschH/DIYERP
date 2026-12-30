@@ -11,9 +11,9 @@ from core.audit import record
 @permission_required("products.view_product", raise_exception=True)
 def product_list(request):
     query = request.GET.get("q", "").strip()
-    products = Product.objects.all()
+    products = Product.objects.select_related("article")
     if query:
-        products = products.filter(Q(sku__icontains=query) | Q(name__icontains=query))
+        products = products.filter(Q(sku__icontains=query) | Q(name__icontains=query) | Q(article__number__icontains=query) | Q(article__name__icontains=query))
     return render(request, "products/list.html", {"products": products, "query": query})
 
 
