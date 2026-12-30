@@ -1,1 +1,47 @@
-{% extends "base.html" %}{% load i18n static %}{% block title %}{% translate "Contact" %} · ERP{% endblock %}{% block content %}<h1>{% translate "Contact" %}</h1><form method="post" enctype="multipart/form-data" class="card p-3">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">{% translate "Save" %}</button></form><script src="{% static 'js/thumbnail-crop.js' %}?v=2"></script>{% endblock %}
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Contact" %} · ERP{% endblock %}
+{% block content %}
+<h1>{% translate "Contact" %}</h1>
+<form method="post" enctype="multipart/form-data" class="card p-3">
+  {% csrf_token %}
+  {% for field in form %}
+    {% if field.name == "thumbnail" %}
+      <div class="mb-3 thumbnail-form-row">
+        <label class="form-label">{{ field.label }}</label>
+        <div class="thumbnail-form-control">
+          {% if contact and contact.thumbnail %}
+            <div class="thumbnail-current-row">
+              <img src="{{ contact.thumbnail.url }}" alt="{% translate 'Current thumbnail' %}" class="thumbnail-preview">
+              <button type="button" class="btn btn-outline-danger btn-sm" data-clear-thumbnail>{% translate "Clear" %}</button>
+            </div>
+            <div class="thumbnail-file-name">{{ contact.thumbnail.name }}</div>
+          {% else %}
+            <div class="thumbnail-file-name">{% translate "No current thumbnail" %}</div>
+          {% endif %}
+          <input type="checkbox" name="thumbnail-clear" id="id_thumbnail-clear" hidden>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="mb-3">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  <button class="btn btn-primary">{% translate "Save" %}</button>
+</form>
+<script src="{% static 'js/thumbnail-crop.js' %}?v=3"></script>
+<script>
+  document.querySelector('[data-clear-thumbnail]')?.addEventListener('click', function () {
+    const clear = document.getElementById('id_thumbnail-clear');
+    const input = document.getElementById('id_thumbnail');
+    if (clear) clear.checked = true;
+    if (input) input.value = '';
+  });
+</script>
+{% endblock %}
