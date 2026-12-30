@@ -113,6 +113,12 @@ class ProductViewsTests(TestCase):
         article = Article.objects.create(name="Revision article")
         self.assertEqual(article.revision, "A")
 
+    def test_released_article_cannot_be_deleted(self):
+        article = Article.objects.create(name="Protected article", lifecycle=Article.Lifecycle.RELEASED)
+        response = self.client.post(reverse("products:article-delete", args=[article.pk]))
+        self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
+        self.assertTrue(Article.objects.filter(pk=article.pk).exists())
+
     def test_approved_article_document_completes_documentation(self):
         article = Article.objects.create(name="Documented", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True)
         self.assertFalse(article.documentation_complete)

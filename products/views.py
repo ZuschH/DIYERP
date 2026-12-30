@@ -104,6 +104,9 @@ def article_edit(request, pk):
 @permission_required("products.delete_article", raise_exception=True)
 def article_delete(request, pk):
     article = get_object_or_404(Article, pk=pk)
+    if article.lifecycle == Article.Lifecycle.RELEASED:
+        messages.error(request, "Released articles cannot be deleted.")
+        return redirect("products:article-detail", pk=article.pk)
     if request.method == "POST":
         record(request.user, "delete", article, f"Article deleted: {article.number} – {article.name}")
         article.delete()
