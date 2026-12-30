@@ -129,9 +129,15 @@ class ProductViewsTests(TestCase):
         self.assertTrue(document.file.name.endswith(".pdf"))
 
     def test_product_can_reference_article_basis(self):
-        article = Article.objects.create(name="Product basis")
+        article = Article.objects.create(name="Product basis", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 20")
         product = Product.objects.create(sku="BASIS-1", name="Sellable item", article=article)
         self.assertEqual(product.article, article)
+
+    def test_product_rejects_unreleased_article_basis(self):
+        article = Article.objects.create(name="Unreleased basis")
+        product = Product(sku="BASIS-2", name="Invalid item", article=article)
+        with self.assertRaises(ValidationError):
+            product.full_clean()
 
     def test_assembly_component_has_quantity_and_rejects_self_reference(self):
         assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)

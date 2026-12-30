@@ -31,6 +31,11 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def clean(self):
+        super().clean()
+        if self.article_id and not self.article.is_ready_for_use:
+            raise ValidationError({"article": _("A product must reference an article that is ready for use.")})
+
     class Meta:
         ordering = ["sku"]
         verbose_name = _("Product")
