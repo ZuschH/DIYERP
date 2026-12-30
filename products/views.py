@@ -77,7 +77,7 @@ def article_create(request):
 @login_required
 @permission_required("products.view_article", raise_exception=True)
 def article_detail(request, pk):
-    article = get_object_or_404(Article.objects.prefetch_related("children"), pk=pk)
+    article = get_object_or_404(Article.objects.prefetch_related("children", "bill_of_materials__component"), pk=pk)
     return render(request, "products/article_detail.html", {"article": article})
 
 

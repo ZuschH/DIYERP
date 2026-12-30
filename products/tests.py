@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.utils.translation import override
 from django.urls import reverse
 from core.models import AuditLog
-from .models import Article, Product
+from .models import Article, ArticleComponent, Product
 
 
 class ProductViewsTests(TestCase):
@@ -72,3 +72,12 @@ class ProductViewsTests(TestCase):
         response = self.client.post(reverse("products:article-create"), {"name": "New article", "kind": "component", "procurement_type": "purchased", "lifecycle": "draft", "is_active": "on"})
         self.assertEqual(response.status_code, 302)
         self.assertTrue(Article.objects.filter(name="New article", number="ART-00000001").exists())
+
+    def test_assembly_component_has_quantity_and_rejects_self_reference(self):
+        assembly = Article.objects.create(name="Assembly", kind=Article.Kind.ASSEMBLY)
+        component = Article.objects.create(name="Component")
+        line = ArticleComponent.objects.create(assembly=assembly, component=component, quantity=Decimal("2.5000"), position="10")
+        self.assertEqual(line.quantity, Decimal("2.5000"))
+        invalid = ArticleComponent(assembly=assembly, component=assembly, quantity="1")
+        with self.assertRaises(ValidationError):
+            invalid.full_clean()

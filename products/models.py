@@ -132,3 +132,21 @@ class Article(models.Model):
                 return super().save(*args, **kwargs)
         return super().save(*args, **kwargs)
 
+
+class ArticleComponent(models.Model):
+    assembly = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="bill_of_materials")
+    component = models.ForeignKey(Article, on_delete=models.PROTECT, related_name="used_in_assemblies")
+    quantity = models.DecimalField(max_digits=14, decimal_places=4, validators=[MinValueValidator(Decimal("0.0001"))])
+    position = models.CharField(max_length=40, blank=True)
+
+    class Meta:
+        ordering = ["position", "component__number"]
+        constraints = [models.UniqueConstraint(fields=["assembly", "component"], name="unique_article_component")]
+
+    def clean(self):
+        super().clean()
+        if self.assembly_id == self.component_id:
+            raise ValidationError({"component": _("An assembly cannot contain itself.")})
+        if self.assembly and self.assembly.kind != Article.Kind.ASSEMBLY:
+            raise ValidationError({"assembly": _("Only an assembly can have components.")})
+
