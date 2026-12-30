@@ -58,10 +58,16 @@ def product_delete(request, pk):
 @permission_required("products.view_article", raise_exception=True)
 def article_list(request):
     query = request.GET.get("q", "").strip()
+    kind = request.GET.get("kind", "").strip()
+    lifecycle = request.GET.get("lifecycle", "").strip()
     articles = Article.objects.select_related("parent")
     if query:
         articles = articles.filter(Q(number__icontains=query) | Q(name__icontains=query))
-    return render(request, "products/article_list.html", {"articles": articles, "query": query})
+    if kind:
+        articles = articles.filter(kind=kind)
+    if lifecycle:
+        articles = articles.filter(lifecycle=lifecycle)
+    return render(request, "products/article_list.html", {"articles": articles, "query": query, "kind": kind, "lifecycle": lifecycle, "kind_choices": Article.Kind.choices, "lifecycle_choices": Article.Lifecycle.choices})
 
 
 @login_required
