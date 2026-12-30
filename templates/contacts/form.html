@@ -9,9 +9,33 @@
   {% for field in form %}
     {% if field.name == "job_title" %}<h2 class="h5 mt-3">{% translate "Professional data" %}</h2>{% endif %}
     {% if field.name == "email" %}<h2 class="h5 mt-3">{% translate "Communication" %}</h2>{% endif %}
-    <div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+    {% if field.name == "thumbnail" %}
+      <div class="mb-3">
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);gap:.5rem;align-items:start">
+          <div><label class="form-label mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+          <div>
+            {% if contact and contact.thumbnail %}
+              <div class="d-flex align-items-center gap-2">
+                <img src="{{ contact.thumbnail.url }}" alt="{% translate 'Current thumbnail' %}" style="width:64px;height:64px;object-fit:cover" class="rounded">
+                <button type="button" class="btn btn-outline-danger btn-sm" data-clear-thumbnail>{% translate "Clear" %}</button>
+              </div>
+              <div class="thumbnail-file-name mt-1">{{ contact.thumbnail.url }}</div>
+            {% else %}
+              <div class="text-muted">{% translate "No current thumbnail" %}</div>
+              <div class="thumbnail-file-name mt-1">{% translate "No file chosen" %}</div>
+            {% endif %}
+            <input type="checkbox" name="thumbnail-clear" id="id_thumbnail-clear" hidden>
+            <div class="mt-2">{{ field }}</div>
+            {{ field.errors }}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+    {% endif %}
   {% endfor %}
   <button class="btn btn-primary">{% translate "Save" %}</button>
 </form>
 <script src="{% static 'js/thumbnail-crop.js' %}"></script>
+<script>document.querySelector('[data-clear-thumbnail]')?.addEventListener('click',()=>{document.querySelector('[name="thumbnail-clear"]').checked=true});</script>
 {% endblock %}
