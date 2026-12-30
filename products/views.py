@@ -94,9 +94,12 @@ def article_edit(request, pk):
     article = get_object_or_404(Article, pk=pk)
     form = ArticleForm(request.POST or None, instance=article, user=request.user)
     if request.method == "POST" and form.is_valid():
-        article = form.save()
-        record(request.user, "update", article, f"Article updated: {article.number} – {article.name}")
-        return redirect("products:article-detail", pk=article.pk)
+        if article.lifecycle == Article.Lifecycle.RELEASED and form.changed_data and form.cleaned_data.get("lifecycle") == Article.Lifecycle.RELEASED:
+            form.add_error(None, "Released articles must be moved back to review before they can be changed.")
+        else:
+            article = form.save()
+            record(request.user, "update", article, f"Article updated: {article.number} – {article.name}")
+            return redirect("products:article-detail", pk=article.pk)
     return render(request, "products/article_form.html", {"form": form, "article": article})
 
 

@@ -119,6 +119,13 @@ class ProductViewsTests(TestCase):
         self.assertRedirects(response, reverse("products:article-detail", args=[article.pk]))
         self.assertTrue(Article.objects.filter(pk=article.pk).exists())
 
+    def test_released_article_requires_review_before_editing(self):
+        article = Article.objects.create(name="Locked article", lifecycle=Article.Lifecycle.RELEASED)
+        response = self.client.post(reverse("products:article-edit", args=[article.pk]), {"name": "Changed", "kind": "component", "procurement_type": "purchased", "lifecycle": "released", "is_active": "on"})
+        self.assertContains(response, "must be moved back to review")
+        article.refresh_from_db()
+        self.assertEqual(article.name, "Locked article")
+
     def test_approved_article_document_completes_documentation(self):
         article = Article.objects.create(name="Documented", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True)
         self.assertFalse(article.documentation_complete)
