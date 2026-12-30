@@ -147,6 +147,6 @@ class ArticleComponent(models.Model):
         super().clean()
         if self.assembly_id == self.component_id:
             raise ValidationError({"component": _("An assembly cannot contain itself.")})
-        if self.assembly and self.assembly.kind != Article.Kind.ASSEMBLY:
+        if self.assembly_id and self.assembly.kind != Article.Kind.ASSEMBLY:
             raise ValidationError({"assembly": _("Only an assembly can have components.")})
 

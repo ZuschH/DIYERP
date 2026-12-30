@@ -81,3 +81,10 @@ class ProductViewsTests(TestCase):
         invalid = ArticleComponent(assembly=assembly, component=assembly, quantity="1")
         with self.assertRaises(ValidationError):
             invalid.full_clean()
+
+    def test_bill_of_materials_can_be_added_through_ui(self):
+        assembly = Article.objects.create(name="UI assembly", kind=Article.Kind.ASSEMBLY)
+        component = Article.objects.create(name="UI component")
+        response = self.client.post(reverse("products:article-component-create", args=[assembly.pk]), {"component": component.pk, "quantity": "3.0000", "position": "20"})
+        self.assertRedirects(response, reverse("products:article-detail", args=[assembly.pk]))
+        self.assertTrue(assembly.bill_of_materials.filter(component=component, quantity=Decimal("3.0000")).exists())
