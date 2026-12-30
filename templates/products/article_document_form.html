@@ -3,7 +3,7 @@
 {% block title %}{% if document %}{% translate "Edit article document" %}{% else %}{% translate "Add article document" %}{% endif %} · ERP{% endblock %}
 {% block content %}
 <h1 class="mb-4">{% if document %}{% translate "Edit article document" %}{% else %}{% translate "Add article document" %}{% endif %}</h1>
-<p class="lead">{{ article.number }} – {{ article.name }}</p>
+<p class="lead" data-no-translate>{{ article.number }} – {{ article.name }}</p>
 <form method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
   {% csrf_token %}{{ form.non_field_errors }}
   {% for field in form %}<div class="mb-3">{{ field.errors }}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
