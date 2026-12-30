@@ -3,8 +3,8 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models.deletion import ProtectedError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ArticleComponentForm, ArticleDocumentForm, ArticleForm, ProductForm
-from .models import Article, ArticleDocument, Product
+from .forms import ArticleComponentForm, ArticleDocumentForm, ArticleForm, ArticleSupplierForm, ProductForm
+from .models import Article, ArticleDocument, ArticleSupplier, Product
 from core.audit import record
 
 
@@ -177,6 +177,33 @@ def article_document_delete(request, pk):
         document.delete()
         return redirect("products:article-detail", pk=article.pk)
     return render(request, "products/article_document_delete.html", {"document": document, "article": article})
+
+
+@login_required
+@permission_required("products.add_articlesupplier", raise_exception=True)
+def article_supplier_create(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    form = ArticleSupplierForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        relation = form.save(commit=False)
+        relation.article = article
+        relation.full_clean()
+        relation.save()
+        record(request.user, "create", relation, f"Supplier added to {article.number}: {relation.supplier.name}")
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_supplier_form.html", {"form": form, "article": article})
+
+
+@login_required
+@permission_required("products.delete_articlesupplier", raise_exception=True)
+def article_supplier_delete(request, pk):
+    relation = get_object_or_404(ArticleSupplier.objects.select_related("article", "supplier"), pk=pk)
+    if request.method == "POST":
+        article = relation.article
+        record(request.user, "delete", relation, f"Supplier removed from {article.number}: {relation.supplier.name}")
+        relation.delete()
+        return redirect("products:article-detail", pk=article.pk)
+    return render(request, "products/article_supplier_delete.html", {"relation": relation})
 
 
 @login_required

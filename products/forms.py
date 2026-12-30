@@ -1,5 +1,6 @@
 from django import forms
-from .models import Article, ArticleComponent, ArticleDocument, Product
+from parties.models import Location
+from .models import Article, ArticleComponent, ArticleDocument, ArticleSupplier, Product
 
 
 class ProductForm(forms.ModelForm):
@@ -59,4 +60,12 @@ class ArticleDocumentForm(forms.ModelForm):
     class Meta:
         model = ArticleDocument
         fields = ["document_type", "file", "approved"]
+
+
+class ArticleSupplierForm(forms.ModelForm):
+    supplier = forms.ModelChoiceField(queryset=Location.objects.filter(is_supplier=True).order_by("name"), label="Supplier")
+
+    class Meta:
+        model = ArticleSupplier
+        fields = ["supplier", "supplier_article_number", "is_preferred", "is_active"]
 

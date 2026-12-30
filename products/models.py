@@ -4,6 +4,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from parties.models import Location
 
 
 class Product(models.Model):
@@ -147,6 +148,28 @@ class Article(models.Model):
                 self.number = f"ART-{value:08d}"
                 return super().save(*args, **kwargs)
         return super().save(*args, **kwargs)
+
+
+class ArticleSupplier(models.Model):
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="suppliers")
+    supplier = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="supplied_articles")
+    supplier_article_number = models.CharField(max_length=100, blank=True)
+    is_preferred = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-is_preferred", "supplier__name"]
+        constraints = [models.UniqueConstraint(fields=["article", "supplier"], name="unique_article_supplier")]
+
+    def clean(self):
+        super().clean()
+        if self.supplier_id and not self.supplier.is_supplier:
+            raise ValidationError({"supplier": _("The selected location is not marked as a supplier.")})
+
+    def __str__(self):
+        return f"{self.article.number} – {self.supplier.name}"
 
 
 class ArticleComponent(models.Model):
