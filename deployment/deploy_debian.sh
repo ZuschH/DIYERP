@@ -25,6 +25,9 @@ sudo -u "${APP_USER}" git pull --rebase origin main
 echo "Compiling translation catalogs..."
 sudo -u "${APP_USER}" "${APP_DIR}/.venv/bin/python" "${APP_DIR}/manage.py" compilemessages
 
+echo "Applying database migrations..."
+sudo -u "${APP_USER}" "${APP_DIR}/.venv/bin/python" "${APP_DIR}/manage.py" migrate --noinput
+
 echo "Collecting static files..."
 sudo -u "${APP_USER}" "${APP_DIR}/.venv/bin/python" "${APP_DIR}/manage.py" collectstatic --noinput
 
