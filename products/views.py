@@ -74,7 +74,7 @@ def article_list(request):
 @login_required
 @permission_required("products.add_article", raise_exception=True)
 def article_create(request):
-    form = ArticleForm(request.POST or None, user=request.user)
+    form = ArticleForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         article = form.save()
         record(request.user, "create", article, f"Article created: {article.number} – {article.name}")
@@ -93,7 +93,7 @@ def article_detail(request, pk):
 @permission_required("products.change_article", raise_exception=True)
 def article_edit(request, pk):
     article = get_object_or_404(Article, pk=pk)
-    form = ArticleForm(request.POST or None, instance=article, user=request.user)
+    form = ArticleForm(request.POST or None, request.FILES or None, instance=article, user=request.user)
     if request.method == "POST" and form.is_valid():
         if article.lifecycle == Article.Lifecycle.RELEASED and form.changed_data and form.cleaned_data.get("lifecycle") == Article.Lifecycle.RELEASED:
             form.add_error(None, "Released articles must be moved back to review before they can be changed.")
