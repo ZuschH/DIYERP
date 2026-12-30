@@ -107,3 +107,29 @@ def article_component_create(request, pk):
         return redirect("products:article-detail", pk=assembly.pk)
     return render(request, "products/article_component_form.html", {"form": form, "assembly": assembly})
 
+
+@login_required
+@permission_required("products.change_articlecomponent", raise_exception=True)
+def article_component_edit(request, pk):
+    line = get_object_or_404(ArticleComponent.objects.select_related("assembly"), pk=pk)
+    form = ArticleComponentForm(request.POST or None, instance=line, assembly=line.assembly)
+    if request.method == "POST" and form.is_valid():
+        line = form.save(commit=False)
+        line.full_clean()
+        line.save()
+        record(request.user, "update", line, f"Component updated in {line.assembly.number}: {line.component.number}")
+        return redirect("products:article-detail", pk=line.assembly.pk)
+    return render(request, "products/article_component_form.html", {"form": form, "assembly": line.assembly, "line": line})
+
+
+@login_required
+@permission_required("products.delete_articlecomponent", raise_exception=True)
+def article_component_delete(request, pk):
+    line = get_object_or_404(ArticleComponent.objects.select_related("assembly", "component"), pk=pk)
+    assembly = line.assembly
+    if request.method == "POST":
+        record(request.user, "delete", line, f"Component removed from {assembly.number}: {line.component.number}")
+        line.delete()
+        return redirect("products:article-detail", pk=assembly.pk)
+    return render(request, "products/article_component_delete.html", {"line": line, "assembly": assembly})
+
