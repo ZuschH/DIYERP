@@ -155,8 +155,13 @@ class Article(models.Model):
         if self.procurement_type == self.ProcurementType.MANUFACTURED:
             return tenant.can_manufacture
         if self.procurement_type == self.ProcurementType.PURCHASED_REWORK:
-            return tenant.can_rework
+            return tenant.can_rework and self.suppliers.filter(is_active=True).exists()
         return None
+
+    def tenant_supply_status(self, tenant):
+        if self.procurement_type == self.ProcurementType.PURCHASED:
+            return self.suppliers.filter(is_active=True).exists()
+        return self.tenant_production_status(tenant)
 
 
 class ArticleSupplier(models.Model):

@@ -92,7 +92,7 @@ def article_detail(request, pk):
         from core.models import TenantMembership
         membership = TenantMembership.objects.filter(user=request.user, location_id=tenant_id, active=True, location__is_tenant=True, location__address_type="business").select_related("location").first()
         tenant = membership.location if membership else None
-    return render(request, "products/article_detail.html", {"article": article, "active_tenant": tenant, "tenant_production_status": article.tenant_production_status(tenant)})
+    return render(request, "products/article_detail.html", {"article": article, "active_tenant": tenant, "tenant_supply_status": article.tenant_supply_status(tenant)})
 
 
 @login_required
