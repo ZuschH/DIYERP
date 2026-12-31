@@ -61,7 +61,7 @@ def article_list(request):
     query = request.GET.get("q", "").strip()
     kind = request.GET.get("kind", "").strip()
     lifecycle = request.GET.get("lifecycle", "").strip()
-    articles = Article.objects.select_related("parent").prefetch_related("suppliers")
+    articles = Article.objects.select_related("parent").prefetch_related("suppliers__authorized_tenants")
     if query:
         articles = articles.filter(Q(number__icontains=query) | Q(name__icontains=query))
     if kind:
@@ -90,7 +90,7 @@ def article_create(request):
 @login_required
 @permission_required("products.view_article", raise_exception=True)
 def article_detail(request, pk):
-    article = get_object_or_404(Article.objects.prefetch_related("children", "bill_of_materials__component"), pk=pk)
+    article = get_object_or_404(Article.objects.prefetch_related("children", "bill_of_materials__component", "suppliers__authorized_tenants"), pk=pk)
     tenant = None
     tenant_id = request.session.get("tenant_location_id")
     if tenant_id:
