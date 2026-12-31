@@ -54,6 +54,7 @@ class CompanyContactForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         self.company = kwargs.pop("company", None)
+        language = kwargs.pop("language", None)
         super().__init__(*args, **kwargs)
 
     def clean_contact(self):
@@ -95,6 +96,9 @@ class LocationForm(forms.ModelForm):
         self.fields["longitude"].help_text = "Optional decimal longitude (-180 to 180)."
         self.fields["longitude"].widget.attrs["title"] = "Optional decimal longitude (-180 to 180)."
         self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
+        if not (self.instance and self.instance.pk) and language:
+            country_defaults = {"de-at": "AT", "de-ch": "CH", "fr-ch": "CH", "it-ch": "CH", "en-gb": "GB", "es-cr": "CR", "fa-ir": "IR", "tr-tr": "TR", "hr-hr": "HR", "hu-hu": "HU", "sl-si": "SI"}
+            self.initial["country_code"] = country_defaults.get(language, language.split("-")[-1].upper() if "-" in language else "DE")
         self._load_address_initials()
 
     class Meta:
