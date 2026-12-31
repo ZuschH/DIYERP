@@ -90,7 +90,7 @@ def article_create(request):
 @login_required
 @permission_required("products.view_article", raise_exception=True)
 def article_detail(request, pk):
-    article = get_object_or_404(Article.objects.prefetch_related("children", "bill_of_materials__component", "suppliers__authorized_tenants"), pk=pk)
+    article = get_object_or_404(Article.objects.prefetch_related("bill_of_materials__component", "suppliers__authorized_tenants"), pk=pk)
     tenant = None
     tenant_id = request.session.get("tenant_location_id")
     if tenant_id:
