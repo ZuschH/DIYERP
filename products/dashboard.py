@@ -21,6 +21,7 @@ def get_dashboard_status(user):
         for product in out_of_stock
     ]
     incomplete_articles = list(Article.objects.filter(is_active=True).exclude(lifecycle=Article.Lifecycle.RELEASED))
+    missing_supplier_articles = list(Article.objects.filter(is_active=True, procurement_type__in=[Article.ProcurementType.PURCHASED, Article.ProcurementType.PURCHASED_REWORK]).exclude(suppliers__is_active=True).distinct())
     messages += [
         DashboardMessage(
             _("%(number)s is not released yet.") % {"number": article.number},
@@ -29,6 +30,16 @@ def get_dashboard_status(user):
             2 if article.lifecycle != Article.Lifecycle.BLOCKED else 3,
         )
         for article in incomplete_articles
+    ]
+    messages += [
+        DashboardMessage(
+            _("%(number)s has no active supplier assigned.") % {"number": article.number},
+            reverse("products:article-detail", args=[article.pk]),
+            DashboardSeverity.WARNING,
+            2,
+        )
+        for article in missing_supplier_articles
+        if article not in incomplete_articles
     ]
     messages += [
         DashboardMessage(
