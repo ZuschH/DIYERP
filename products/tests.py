@@ -1,4 +1,5 @@
 from decimal import Decimal
+from types import SimpleNamespace
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
@@ -54,6 +55,15 @@ class ProductViewsTests(TestCase):
         second = Article.objects.create(name="Bracket")
         self.assertEqual(first.number, "ART-00000001")
         self.assertEqual(second.number, "ART-00000002")
+
+    def test_manufactured_article_uses_tenant_manufacturing_capability(self):
+        article = Article.objects.create(name="Manufactured", procurement_type=Article.ProcurementType.MANUFACTURED)
+        self.assertTrue(article.tenant_production_status(SimpleNamespace(can_manufacture=True, can_rework=False)))
+        self.assertFalse(article.tenant_production_status(SimpleNamespace(can_manufacture=False, can_rework=True)))
+
+    def test_rework_article_requires_tenant_rework_capability(self):
+        article = Article.objects.create(name="Rework", procurement_type=Article.ProcurementType.PURCHASED_REWORK)
+        self.assertFalse(article.tenant_production_status(SimpleNamespace(can_manufacture=True, can_rework=True)))
 
     def test_only_assemblies_can_have_children(self):
         component = Article.objects.create(name="Screw")
