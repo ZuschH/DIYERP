@@ -53,11 +53,13 @@ def get_dashboard_status(user):
     if messages:
         severity = DashboardSeverity.ERROR if out_of_stock or any(article.lifecycle == Article.Lifecycle.BLOCKED for article in incomplete_articles) else DashboardSeverity.WARNING
         count = len(messages)
-        if incomplete_articles and not out_of_stock and not below_minimum:
+        if missing_supplier_articles and not incomplete_articles and not out_of_stock and not below_minimum:
+            summary = _("%(count)s active articles have no active supplier assigned.") % {"count": len(missing_supplier_articles)}
+        elif incomplete_articles and not out_of_stock and not below_minimum and not missing_supplier_articles:
             summary = _("%(count)s active articles require release review.") % {"count": len(incomplete_articles)}
-        elif out_of_stock and not below_minimum and not incomplete_articles:
+        elif out_of_stock and not below_minimum and not incomplete_articles and not missing_supplier_articles:
             summary = _("%(count)s active products are out of stock.") % {"count": len(out_of_stock)}
-        elif below_minimum and not out_of_stock and not incomplete_articles:
+        elif below_minimum and not out_of_stock and not incomplete_articles and not missing_supplier_articles:
             summary = _("%(count)s products are below minimum stock.") % {"count": len(below_minimum)}
         else:
             summary = _("%(out)s products are out of stock; %(below)s are below minimum stock; %(articles)s articles require release review.") % {"out": len(out_of_stock), "below": len(below_minimum), "articles": len(incomplete_articles)}
