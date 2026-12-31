@@ -65,8 +65,9 @@ class ArticleDocumentForm(forms.ModelForm):
 
 class ArticleSupplierForm(forms.ModelForm):
     supplier = forms.ModelChoiceField(queryset=Location.objects.filter(is_supplier=True).order_by("name"), label="Supplier")
+    authorized_tenants = forms.ModelMultipleChoiceField(queryset=Location.objects.filter(is_tenant=True, address_type="business").order_by("name"), required=False, label="Authorized tenants")
 
     class Meta:
         model = ArticleSupplier
-        fields = ["supplier", "supplier_article_number", "is_preferred", "is_active"]
+        fields = ["supplier", "supplier_article_number", "is_preferred", "is_active", "authorized_tenants"]
 

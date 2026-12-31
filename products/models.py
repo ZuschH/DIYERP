@@ -155,12 +155,12 @@ class Article(models.Model):
         if self.procurement_type == self.ProcurementType.MANUFACTURED:
             return tenant.can_manufacture
         if self.procurement_type == self.ProcurementType.PURCHASED_REWORK:
-            return tenant.can_rework and self.suppliers.filter(is_active=True).exists()
+            return tenant.can_rework and any(supplier.available_for_tenant(tenant) for supplier in self.suppliers.all())
         return None
 
     def tenant_supply_status(self, tenant):
         if self.procurement_type == self.ProcurementType.PURCHASED:
-            return self.suppliers.filter(is_active=True).exists()
+            return any(supplier.available_for_tenant(tenant) for supplier in self.suppliers.all())
         return self.tenant_production_status(tenant)
 
 
@@ -170,6 +170,7 @@ class ArticleSupplier(models.Model):
     supplier_article_number = models.CharField(max_length=100, blank=True)
     is_preferred = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
+    authorized_tenants = models.ManyToManyField(Location, blank=True, related_name="tenant_supplier_articles")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -187,6 +188,14 @@ class ArticleSupplier(models.Model):
 
     def __str__(self):
         return f"{self.article.number} – {self.supplier.name}"
+
+    def available_for_tenant(self, tenant):
+        if not self.is_active:
+            return False
+        if not tenant:
+            return True
+        allowed = self.authorized_tenants.all()
+        return not allowed.exists() or allowed.filter(pk=tenant.pk).exists()
 
 
 class ArticleComponent(models.Model):
