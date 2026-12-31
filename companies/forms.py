@@ -82,6 +82,7 @@ class LocationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         self.company = kwargs.pop("company", None)
+        language = kwargs.pop("language", None)
         super().__init__(*args, **kwargs)
         company = self.company or (self.instance.company if self.instance and self.instance.pk else None)
         if company:
@@ -95,6 +96,9 @@ class LocationForm(forms.ModelForm):
         self.fields["latitude"].widget.attrs["title"] = "Optional decimal latitude (-90 to 90)."
         self.fields["longitude"].help_text = "Optional decimal longitude (-180 to 180)."
         self.fields["longitude"].widget.attrs["title"] = "Optional decimal longitude (-180 to 180)."
+        if not (self.instance and self.instance.pk) and language:
+            country_defaults = {"de-at": "AT", "de-ch": "CH", "fr-ch": "CH", "it-ch": "CH", "en-gb": "GB", "es-cr": "CR", "fa-ir": "IR", "tr-tr": "TR", "hr-hr": "HR", "hu-hu": "HU", "sl-si": "SI"}
+            self.initial["country_code"] = country_defaults.get(language, language.split("-")[-1].upper() if "-" in language else "DE")
         self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
         if not (self.instance and self.instance.pk) and language:
             country_defaults = {"de-at": "AT", "de-ch": "CH", "fr-ch": "CH", "it-ch": "CH", "en-gb": "GB", "es-cr": "CR", "fa-ir": "IR", "tr-tr": "TR", "hr-hr": "HR", "hu-hu": "HU", "sl-si": "SI"}
