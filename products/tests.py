@@ -51,6 +51,12 @@ class ProductViewsTests(TestCase):
         self.assertContains(response, "Error")
         self.assertContains(response, "1 active products are out of stock.")
 
+    def test_missing_supplier_is_reported_separately_on_dashboard(self):
+        Article.objects.create(name="Unassigned purchase", lifecycle=Article.Lifecycle.RELEASED, documentation_approved=True, standard_reference="ISO 1")
+        with override("en"):
+            response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "active articles have no active supplier assigned")
+
     def test_articles_receive_readable_unique_numbers(self):
         first = Article.objects.create(name="Housing")
         second = Article.objects.create(name="Bracket")
