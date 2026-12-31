@@ -9,6 +9,7 @@ from django.utils.translation import override
 from django.urls import reverse
 from core.models import AuditLog
 from .models import Article, ArticleComponent, ArticleDocument, Product
+from parties.models import Address, Location
 
 
 class ProductViewsTests(TestCase):
@@ -64,6 +65,16 @@ class ProductViewsTests(TestCase):
     def test_rework_article_requires_tenant_rework_capability(self):
         article = Article.objects.create(name="Rework", procurement_type=Article.ProcurementType.PURCHASED_REWORK)
         self.assertFalse(article.tenant_production_status(SimpleNamespace(can_manufacture=True, can_rework=True)))
+
+    def test_article_supplier_is_unique_and_only_one_can_be_preferred(self):
+        from .models import ArticleSupplier
+        article = Article.objects.create(name="Sourced")
+        address = Address.objects.create(address_line1="Supplier street", postal_code="12345", country_code="DE")
+        supplier = Location.objects.create(name="Supplier site", address=address, is_supplier=True)
+        ArticleSupplier.objects.create(article=article, supplier=supplier, is_preferred=True)
+        duplicate = ArticleSupplier(article=article, supplier=supplier, is_preferred=False)
+        with self.assertRaises(ValidationError):
+            duplicate.full_clean()
 
     def test_only_assemblies_can_have_children(self):
         component = Article.objects.create(name="Screw")
