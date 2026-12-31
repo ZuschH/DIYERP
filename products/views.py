@@ -61,14 +61,19 @@ def article_list(request):
     query = request.GET.get("q", "").strip()
     kind = request.GET.get("kind", "").strip()
     lifecycle = request.GET.get("lifecycle", "").strip()
-    articles = Article.objects.select_related("parent")
+    articles = Article.objects.select_related("parent").prefetch_related("suppliers")
     if query:
         articles = articles.filter(Q(number__icontains=query) | Q(name__icontains=query))
     if kind:
         articles = articles.filter(kind=kind)
     if lifecycle:
         articles = articles.filter(lifecycle=lifecycle)
-    return render(request, "products/article_list.html", {"articles": articles, "query": query, "kind": kind, "lifecycle": lifecycle, "kind_choices": Article.Kind.choices, "lifecycle_choices": Article.Lifecycle.choices})
+    from core.models import TenantMembership
+    membership = TenantMembership.objects.filter(user=request.user, location_id=request.session.get("tenant_location_id"), active=True, location__is_tenant=True, location__address_type="business").select_related("location").first()
+    tenant = membership.location if membership else None
+    for article in articles:
+        article.tenant_supply_status_value = article.tenant_supply_status(tenant) if tenant else None
+    return render(request, "products/article_list.html", {"articles": articles, "query": query, "kind": kind, "lifecycle": lifecycle, "kind_choices": Article.Kind.choices, "lifecycle_choices": Article.Lifecycle.choices, "active_tenant": tenant})
 
 
 @login_required
