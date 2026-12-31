@@ -10,6 +10,10 @@ from .status import location_issues
 
 
 class OrganizationParentFormTests(TestCase):
+    def test_location_form_defaults_country_from_locale(self):
+        self.assertEqual(LocationForm(language="de-at").initial["country_code"], "AT")
+        self.assertEqual(LocationForm(language="fr-ch").initial["country_code"], "CH")
+
     def test_company_parent_is_selected_and_saved(self):
         parent = Company.objects.create(name="Holding")
         child = Company.objects.create(name="Operating company")
