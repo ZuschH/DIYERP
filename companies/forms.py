@@ -79,6 +79,7 @@ class LocationForm(forms.ModelForm):
     administrative_area = forms.CharField(max_length=100, label="Administrative area", required=False, help_text="Optional state, province, prefecture or region.", widget=forms.TextInput(attrs={"title": "State, province, prefecture or region."}))
     country_code = forms.ChoiceField(choices=COUNTRY_CODES, label="Country code", initial="DE", help_text="ISO 3166-1 alpha-2 code.", widget=forms.Select(attrs={"title": "ISO 3166-1 alpha-2 country code."}))
     tax_identifier_type = forms.ChoiceField(choices=(("", "—"),) + TAX_IDENTIFIER_TYPES, required=False, label="Tax identifier type")
+    currency_code = forms.ChoiceField(choices=Location.CURRENCY_CHOICES, required=False, initial="EUR", label="Currency")
 
     def __init__(self, *args, **kwargs):
         self.company = kwargs.pop("company", None)
@@ -107,12 +108,15 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["name", "relation_type", "address_type", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "is_tenant", "can_manufacture", "can_rework", "latitude", "longitude", "thumbnail", "organization_parent"]
+        fields = ["name", "relation_type", "address_type", "legal_name", "tax_identifier", "tax_identifier_type", "registration_number", "central_phone", "central_fax", "central_email", "website_url", "is_customer", "is_supplier", "is_tenant", "currency_code", "can_manufacture", "can_rework", "latitude", "longitude", "thumbnail", "organization_parent"]
 
     def _load_address_initials(self):
         if self.instance and self.instance.pk and self.instance.address_id:
             for field in ("address_line1", "address_line2", "postal_code", "locality", "administrative_area", "country_code"):
                 self.initial[field] = getattr(self.instance.address, field)
+
+    def clean_currency_code(self):
+        return self.cleaned_data.get("currency_code") or "EUR"
 
     def clean_organization_parent(self):
         parent_unit = self.cleaned_data.get("organization_parent")
