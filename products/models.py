@@ -2,6 +2,7 @@ from decimal import Decimal
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils.formats import number_format
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from parties.models import Location
@@ -55,8 +56,10 @@ class Product(models.Model):
 
     @staticmethod
     def format_quantity(value):
-        text = format(value, "f").rstrip("0").rstrip(".")
-        return text or "0"
+        text = format(value, "f").rstrip("0").rstrip(".") or "0"
+        decimal_value = Decimal(text)
+        decimal_places = len(text.partition(".")[2])
+        return number_format(decimal_value, decimal_pos=decimal_places, use_l10n=True, force_grouping=True)
 
     @property
     def formatted_stock_quantity(self):
