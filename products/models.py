@@ -69,6 +69,15 @@ class Product(models.Model):
     def formatted_minimum_stock(self):
         return self.format_quantity(self.minimum_stock)
 
+    @property
+    def formatted_price(self):
+        return number_format(self.price, decimal_pos=2, use_l10n=True, force_grouping=True)
+
+    @property
+    def formatted_tax_rate(self):
+        text = format(self.tax_rate, "f").rstrip("0").rstrip(".") or "0"
+        return number_format(Decimal(text), decimal_pos=len(text.partition(".")[2]), use_l10n=True, force_grouping=True)
+
 
 class ArticleNumberSequence(models.Model):
     key = models.CharField(max_length=20, unique=True, default="article")
