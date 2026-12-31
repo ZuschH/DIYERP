@@ -25,6 +25,13 @@ class ProductViewsTests(TestCase):
         self.assertEqual(product.price, Decimal("12.50"))
         self.assertTrue(AuditLog.objects.filter(action="create", object_id=str(product.pk)).exists())
 
+    def test_product_number_formatting_removes_only_trailing_zeroes(self):
+        product = Product.objects.create(sku="FMT-100", name="Formatting", stock_quantity=Decimal("1.000"), minimum_stock=Decimal("2.500"), price=Decimal("1234.50"), tax_rate=Decimal("19.00"))
+        self.assertEqual(product.formatted_stock_quantity, "1")
+        self.assertEqual(product.formatted_minimum_stock, "2.5")
+        self.assertTrue(product.formatted_price)
+        self.assertEqual(product.formatted_tax_rate, "19")
+
     def test_global_search_returns_product_detail_link(self):
         product = Product.objects.create(sku="SEARCH-100", name="Search Widget", stock_quantity=2, minimum_stock=1)
         response = self.client.get(reverse("global-search"), {"q": "SEARCH-100"})
