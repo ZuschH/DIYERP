@@ -23,7 +23,6 @@
     <dt class="col-sm-3">{% translate "Kind" %}</dt><dd class="col-sm-9">{{ article.get_kind_display }}</dd>
     <dt class="col-sm-3">{% translate "Procurement" %}</dt><dd class="col-sm-9">{{ article.get_procurement_type_display }}</dd>
     {% if active_tenant and tenant_supply_status is not None %}<dt class="col-sm-3">{% translate "Tenant capability" %}</dt><dd class="col-sm-9">{% if tenant_supply_status %}<span class="badge text-bg-success">{% translate "Available" %}</span>{% else %}<span class="badge text-bg-warning">{% translate "Not available" %}</span>{% endif %} <span class="text-muted">({{ active_tenant.name }})</span></dd>{% endif %}
-    <dt class="col-sm-3">{% translate "Parent assembly" %}</dt><dd class="col-sm-9">{% if article.parent %}<a href="{% url 'products:article-detail' article.parent.pk %}">{{ article.parent }}</a>{% else %}—{% endif %}</dd>
     <dt class="col-sm-3">{% translate "Lifecycle" %}</dt><dd class="col-sm-9">{{ article.get_lifecycle_display }}</dd>
     <dt class="col-sm-3">{% translate "Ready for use" %}</dt><dd class="col-sm-9">{% if article.is_ready_for_use %}{% translate "Yes" %}{% else %}{% translate "No — documentation or approval is incomplete" %}{% endif %}</dd>
     <dt class="col-sm-3">{% translate "Description" %}</dt><dd class="col-sm-9">{{ article.description|default:"—"|linebreaksbr }}</dd>

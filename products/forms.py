@@ -20,7 +20,7 @@ class ArticleForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.user = user
         self.fields["revision"].required = False
-        self.fields["parent"].queryset = Article.objects.filter(kind=Article.Kind.ASSEMBLY).exclude(pk=self.instance.pk)
+        self.fields.pop("parent", None)
         self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
         self.fields["procurement_type"].help_text = "Determines whether an active supplier, rework capability, or manufacturing capability is required."
 
