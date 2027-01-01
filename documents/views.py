@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required, permission_required
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .forms import ManagedDocumentForm
@@ -35,6 +36,15 @@ def document_create(request):
 def document_detail(request, pk):
     document = get_object_or_404(ManagedDocument.objects.select_related("article", "location", "approved_by"), pk=pk)
     return render(request, "documents/detail.html", {"document": document})
+
+@login_required
+@permission_required("documents.view_manageddocument", raise_exception=True)
+def document_download(request, pk):
+    document = get_object_or_404(ManagedDocument, pk=pk)
+    try:
+        return FileResponse(document.file.open("rb"), as_attachment=False, filename=document.file.name.rsplit("/", 1)[-1])
+    except (FileNotFoundError, OSError):
+        raise Http404("Document file not found")
 
 @login_required
 @permission_required("documents.change_manageddocument", raise_exception=True)
