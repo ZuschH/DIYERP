@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.utils import translation
+from django.http import HttpResponsePermanentRedirect
 
 
 class UserLanguageMiddleware:
@@ -9,6 +10,10 @@ class UserLanguageMiddleware:
 
     def __call__(self, request):
         first_segment = request.path.strip("/").split("/", 1)[0]
+
+        if first_segment == "de":
+            target = request.path[3:] or "/"
+            return HttpResponsePermanentRedirect(f"/de-de{target}")
 
         if first_segment in self.language_codes:
             translation.activate(first_segment)

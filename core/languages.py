@@ -1,7 +1,6 @@
 SUPPORTED_LANGUAGES = (
     ("en", "English (US)"),
     ("en-gb", "English (UK)"),
-    ("de", "Deutsch (Deutschland)"),
     ("de-de", "Deutsch (Deutschland)"),
     ("de-at", "Deutsch (Österreich)"),
     ("de-ch", "Deutsch (Schweiz)"),

@@ -62,10 +62,10 @@ class UserManagementTests(TestCase):
         self.assertTrue(edited.check_password("original-secret"))
 
     def test_language_switch_updates_user_preference(self):
-        response = self.client.post(reverse("set_language"), {"language": "de", "next": reverse("dashboard")}, HTTP_REFERER=reverse("dashboard"))
+        response = self.client.post(reverse("set_language"), {"language": "de-de", "next": reverse("dashboard")}, HTTP_REFERER=reverse("dashboard"))
         self.assertEqual(response.status_code, 302)
         self.admin.refresh_from_db()
-        self.assertEqual(self.admin.preferred_language, "de")
+        self.assertEqual(self.admin.preferred_language, "de-de")
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_password_reset_sends_email(self):
@@ -346,19 +346,19 @@ class LanguageRegistryTests(TestCase):
 
     def test_required_languages_are_registered(self):
         codes = {code for code, label in SUPPORTED_LANGUAGES}
-        self.assertTrue({"en", "de", "fr", "it", "pt", "es", "ja", "zh-hans", "zh-hant", "hi"}.issubset(codes))
+        self.assertTrue({"en", "de-de", "fr", "it", "pt", "es", "ja", "zh-hans", "zh-hant", "hi"}.issubset(codes))
 
     def test_user_language_preference_is_activated(self):
         user = get_user_model().objects.create_user(
             username="german",
             password="secret123",
-            preferred_language="de",
+            preferred_language="de-de",
         )
         self.client.login(username="german", password="secret123")
 
         response = self.client.get("/")
 
-        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de")
+        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de-de")
         
     def test_url_language_overrides_user_preference(self):
         user = get_user_model().objects.create_user(
@@ -367,30 +367,30 @@ class LanguageRegistryTests(TestCase):
             preferred_language="hi",
         )
         self.client.login(username="german-url", password="secret123")
-        response = self.client.get("/de/")
-        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de")
+        response = self.client.get("/de-de/")
+        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "de-de")
 
     def test_user_can_change_language_preference_in_profile(self):
         user = get_user_model().objects.create_user(
             username="profile-user",
             password="secret123",
-            preferred_language="de",
+            preferred_language="de-de",
         )
         self.client.login(username="profile-user", password="secret123")
 
         response = self.client.post(
-            "/de/profile/",
+            "/de-de/profile/",
             {"preferred_language": "fr"},
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], "/de/profile/")
+        self.assertEqual(response["Location"], "/de-de/profile/")
 
         user.refresh_from_db()
         self.assertEqual(user.preferred_language, "fr")
 
     def test_language_root_paths_are_available(self):
-        for language in ("de", "fr", "ja", "zh-hant"):
+        for language in ("de-de", "fr", "ja", "zh-hant"):
             response = self.client.get(f"/{language}/")
             self.assertEqual(response.status_code, 302)
 
