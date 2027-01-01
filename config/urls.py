@@ -11,6 +11,7 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     path("search/", core_views.global_search, name="global-search-root"),
     path("favicon.ico", core_views.favicon, name="favicon-root"),
+    path("currency-rate/", core_views.currency_rate, name="currency-rate-root"),
 ]
 
 module_urls = [

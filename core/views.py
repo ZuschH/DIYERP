@@ -26,6 +26,19 @@ from parties.models import Location
 from .audit import record
 from .dashboard import OK_STATUS, combine_statuses, get_translation_review_status, status_css
 from .modules import get_registered_modules, get_search_definitions
+from .currency import get_reference_rate
+
+
+@login_required
+def currency_rate(request):
+    tenant_id = request.session.get("tenant_location_id")
+    tenant = TenantMembership.objects.filter(user=request.user, location_id=tenant_id, active=True, location__is_tenant=True).select_related("location").first()
+    base = tenant.location.currency_code if tenant else "EUR"
+    quote = (request.GET.get("quote") or "EUR").upper()
+    try:
+        return JsonResponse(get_reference_rate(base, quote))
+    except Exception:
+        return JsonResponse({"base": base, "quote": quote, "error": "rate_unavailable"}, status=503)
 from .translation_catalogs import reset_translation, write_translation
 
 
