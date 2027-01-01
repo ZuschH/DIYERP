@@ -3,6 +3,12 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 class ManagedDocument(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", _("Draft")
+        IN_REVIEW = "in_review", _("In review")
+        APPROVED = "approved", _("Approved")
+        OBSOLETE = "obsolete", _("Obsolete")
+
     class Category(models.TextChoices):
         TECHNICAL = "technical", _("Technical document")
         OFFICE = "office", _("Office document")
@@ -20,9 +26,14 @@ class ManagedDocument(models.Model):
         DXF = "dxf", _("DXF")
 
     name = models.CharField(max_length=255)
+    version = models.CharField(max_length=40, default="A")
+    description = models.TextField(blank=True)
     file = models.FileField(upload_to="documents/library/")
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.OFFICE)
     technical_type = models.CharField(max_length=30, choices=TechnicalType.choices, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey("core.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="approved_documents")
     detected_extension = models.CharField(max_length=20, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
