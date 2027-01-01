@@ -7,7 +7,7 @@
             clock = document.createElement('span');
             clock.dataset.localClock = '';
             clock.className = 'navbar-text small text-nowrap';
-            container.appendChild(clock);
+            container.insertBefore(clock, container.lastElementChild);
         }
         const locale = document.documentElement.lang || navigator.language || 'en-US';
         const timeZone = window.erpTenantTimeZone || undefined;
@@ -38,7 +38,7 @@
         const output = document.createElement('small');
         output.className = 'navbar-text text-nowrap';
         wrapper.append(select, output);
-        container.appendChild(wrapper);
+        container.insertBefore(wrapper, container.lastElementChild);
         async function refresh() {
             localStorage.setItem('erp-target-currency', select.value);
             try {
