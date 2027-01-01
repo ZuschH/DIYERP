@@ -5,10 +5,10 @@ from core.modules import get_registered_modules
 
 ROLE_PERMISSIONS = {
     "Administrator": {"customers": "view add change delete", "products": "view add change delete", "parties": "view add change delete"},
-    "Administration": {"customers": "view add change", "products": "view add change", "parties": "view add change"},
-    "Sales": {"customers": "view add change", "products": "view", "parties": "view"},
-    "Warehouse": {"customers": "view", "products": "view add change", "parties": "view"},
-    "Reader": {"customers": "view", "products": "view", "parties": "view"},
+    "Administration": {"customers": "view add change", "products": "view add change", "parties": "view add change", "documents": "view add change delete"},
+    "Sales": {"customers": "view add change", "products": "view", "parties": "view", "documents": "view"},
+    "Warehouse": {"customers": "view", "products": "view add change", "parties": "view", "documents": "view"},
+    "Reader": {"customers": "view", "products": "view", "parties": "view", "documents": "view"},
     "Translation Editing": {"core": "view add change"},
 }
 
@@ -45,6 +45,8 @@ class Command(BaseCommand):
                             model_names = ["product", "article", "articlecomponent"]
                         elif app_label == "parties":
                             model_names = ["contact", "company", "address", "location", "companycontact", "locationcontact"]
+                        elif app_label == "documents":
+                            model_names = ["manageddocument"]
                         else:
                             model_names = []
                         for model_name in model_names:
