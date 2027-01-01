@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required, permission_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .forms import ManagedDocumentForm
 from .models import ManagedDocument
@@ -27,6 +27,12 @@ def document_create(request):
         form.save()
         return redirect("documents:list")
     return render(request, "documents/form.html", {"form": form})
+
+@login_required
+@permission_required("documents.view_manageddocument", raise_exception=True)
+def document_detail(request, pk):
+    document = get_object_or_404(ManagedDocument.objects.select_related("article", "location", "approved_by"), pk=pk)
+    return render(request, "documents/detail.html", {"document": document})
 
 @login_required
 @permission_required("documents.change_manageddocument", raise_exception=True)
