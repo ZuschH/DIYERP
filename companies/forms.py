@@ -85,6 +85,7 @@ class LocationForm(forms.ModelForm):
         self.company = kwargs.pop("company", None)
         language = kwargs.pop("language", None)
         super().__init__(*args, **kwargs)
+        self.initial.setdefault("currency_code", "EUR")
         company = self.company or (self.instance.company if self.instance and self.instance.pk else None)
         if company:
             parent_units = OrganizationUnit.objects.filter(Q(company=company) | Q(location__company=company))

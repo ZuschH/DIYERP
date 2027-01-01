@@ -14,6 +14,10 @@ class OrganizationParentFormTests(TestCase):
         self.assertEqual(LocationForm(language="de-at").initial["country_code"], "AT")
         self.assertEqual(LocationForm(language="fr-ch").initial["country_code"], "CH")
 
+    def test_location_form_defaults_currency_to_eur(self):
+        form = LocationForm()
+        self.assertEqual(form.initial["currency_code"], "EUR")
+
     def test_company_parent_is_selected_and_saved(self):
         parent = Company.objects.create(name="Holding")
         child = Company.objects.create(name="Operating company")
