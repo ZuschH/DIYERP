@@ -1,0 +1,42 @@
+from pathlib import Path
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+class ManagedDocument(models.Model):
+    class Category(models.TextChoices):
+        TECHNICAL = "technical", _("Technical document")
+        OFFICE = "office", _("Office document")
+
+    class TechnicalType(models.TextChoices):
+        INVENTOR_PART = "inventor_part", _("Autodesk Inventor part")
+        INVENTOR_ASSEMBLY = "inventor_assembly", _("Autodesk Inventor assembly")
+        INVENTOR_DRAWING = "inventor_drawing", _("Autodesk Inventor drawing")
+        SOLIDWORKS_PART = "solidworks_part", _("SolidWorks part")
+        SOLIDWORKS_ASSEMBLY = "solidworks_assembly", _("SolidWorks assembly")
+        SOLIDWORKS_DRAWING = "solidworks_drawing", _("SolidWorks drawing")
+        EPLAN = "eplan", _("EPLAN file")
+        AUTOCAD_DWG = "autocad_dwg", _("AutoCAD DWG")
+        STEP = "step", _("STEP")
+        DXF = "dxf", _("DXF")
+
+    name = models.CharField(max_length=255)
+    file = models.FileField(upload_to="documents/library/")
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.OFFICE)
+    technical_type = models.CharField(max_length=30, choices=TechnicalType.choices, blank=True)
+    detected_extension = models.CharField(max_length=20, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "name"]
+
+    def detect_type(self):
+        extension = Path(self.file.name or "").suffix.lower().lstrip(".")
+        self.detected_extension = extension
+        mapping = {"dwg": self.TechnicalType.AUTOCAD_DWG, "dxf": self.TechnicalType.DXF, "step": self.TechnicalType.STEP, "stp": self.TechnicalType.STEP, "eplan": self.TechnicalType.EPLAN, "ipt": self.TechnicalType.INVENTOR_PART, "iam": self.TechnicalType.INVENTOR_ASSEMBLY, "idw": self.TechnicalType.INVENTOR_DRAWING, "sldprt": self.TechnicalType.SOLIDWORKS_PART, "sldasm": self.TechnicalType.SOLIDWORKS_ASSEMBLY, "slddrw": self.TechnicalType.SOLIDWORKS_DRAWING}
+        self.technical_type = mapping.get(extension, "")
+        self.category = self.Category.TECHNICAL if self.technical_type else self.Category.OFFICE
+
+    def save(self, *args, **kwargs):
+        self.detect_type()
+        super().save(*args, **kwargs)
