@@ -2,6 +2,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 import hashlib
 from .models import ManagedDocument
+from .forms import ManagedDocumentForm
 from core.models import AuditLog
 
 class ManagedDocumentTests(TestCase):
@@ -39,3 +40,8 @@ class ManagedDocumentTests(TestCase):
         document = ManagedDocument.objects.create(name="audited", file="documents/library/audited.pdf")
         AuditLog.objects.create(action="create", model_name="ManagedDocument", object_id=str(document.pk), summary="Document created")
         self.assertTrue(AuditLog.objects.filter(model_name="ManagedDocument", object_id=str(document.pk)).exists())
+
+    def test_technical_form_requires_a_technical_type(self):
+        form = ManagedDocumentForm(data={"name": "drawing", "version": "A", "category": "technical", "technical_type": "", "status": "draft", "article": "", "location": ""})
+        self.assertFalse(form.is_valid())
+        self.assertIn("technical_type", form.errors)
