@@ -36,6 +36,25 @@ def document_detail(request, pk):
 
 @login_required
 @permission_required("documents.change_manageddocument", raise_exception=True)
+def document_edit(request, pk):
+    document = get_object_or_404(ManagedDocument, pk=pk)
+    form = ManagedDocumentForm(request.POST or None, request.FILES or None, instance=document)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("documents:detail", pk=document.pk)
+    return render(request, "documents/form.html", {"form": form, "document": document})
+
+@login_required
+@permission_required("documents.delete_manageddocument", raise_exception=True)
+def document_delete(request, pk):
+    document = get_object_or_404(ManagedDocument, pk=pk)
+    if request.method == "POST":
+        document.delete()
+        return redirect("documents:list")
+    return render(request, "documents/delete.html", {"document": document})
+
+@login_required
+@permission_required("documents.change_manageddocument", raise_exception=True)
 def document_approve(request, pk):
     document = ManagedDocument.objects.get(pk=pk)
     if request.method == "POST":
