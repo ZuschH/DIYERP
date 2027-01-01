@@ -7,7 +7,7 @@ from .models import ManagedDocument
 @login_required
 @permission_required("documents.view_manageddocument", raise_exception=True)
 def document_list(request):
-    documents = ManagedDocument.objects.all()
+    documents = ManagedDocument.objects.select_related("article", "location").all()
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "")
     status = request.GET.get("status", "")
