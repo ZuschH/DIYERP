@@ -10,9 +10,11 @@
             container.appendChild(clock);
         }
         const locale = document.documentElement.lang || navigator.language || 'en-US';
+        const timeZone = window.erpTenantTimeZone || undefined;
         clock.textContent = new Intl.DateTimeFormat(locale, {
             dateStyle: 'medium',
             timeStyle: 'medium',
+            timeZone,
         }).format(new Date());
     }
     updateClock();
@@ -42,6 +44,10 @@
             try {
                 const response = await fetch('/currency-rate/?quote=' + encodeURIComponent(select.value));
                 const data = await response.json();
+                if (data.timezone && data.timezone !== window.erpTenantTimeZone) {
+                    window.erpTenantTimeZone = data.timezone;
+                    updateClock();
+                }
                 output.textContent = data.error ? '—' : `1 ${data.base} = ${data.rate} ${data.quote}`;
                 output.title = data.date ? `Reference rate: ${data.date}` : '';
             } catch (_) { output.textContent = '—'; }

@@ -36,7 +36,9 @@ def currency_rate(request):
     base = tenant.location.currency_code if tenant else "EUR"
     quote = (request.GET.get("quote") or "EUR").upper()
     try:
-        return JsonResponse(get_reference_rate(base, quote))
+        result = get_reference_rate(base, quote)
+        result["timezone"] = tenant.location.timezone if tenant else settings.TIME_ZONE
+        return JsonResponse(result)
     except Exception:
         return JsonResponse({"base": base, "quote": quote, "error": "rate_unavailable"}, status=503)
 from .translation_catalogs import reset_translation, write_translation

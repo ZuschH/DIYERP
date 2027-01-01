@@ -136,6 +136,7 @@ class Company(models.Model):
         super().save(*args, **kwargs)
 
 class Location(models.Model):
+    TIMEZONE_CHOICES = [(zone, zone) for zone in ("Europe/Berlin", "Europe/London", "Europe/Zurich", "Europe/Vienna", "Europe/Zagreb", "Europe/Budapest", "Europe/Istanbul", "Asia/Tehran", "America/Costa_Rica", "America/New_York", "America/Los_Angeles", "Asia/Tokyo", "Asia/Shanghai")]
     CURRENCY_CHOICES = [("EUR", "EUR — Euro"), ("CHF", "CHF — Swiss franc"), ("GBP", "GBP — Pound sterling"), ("USD", "USD — US dollar"), ("CAD", "CAD — Canadian dollar"), ("JPY", "JPY — Yen"), ("CNY", "CNY — Yuan"), ("TRY", "TRY — Turkish lira"), ("IRR", "IRR — Iranian rial")]
     RELATION_TYPES = [("branch", _("Branch")), ("site", _("Site")), ("office", _("Office")), ("other", _("Other"))]
     ADDRESS_TYPES = [("business", _("Business")), ("private", _("Private"))]
@@ -157,6 +158,7 @@ class Location(models.Model):
     is_supplier = models.BooleanField(_("Supplier"), default=False)
     is_tenant = models.BooleanField(_("Tenant"), default=False)
     currency_code = models.CharField(_("Currency"), max_length=3, choices=CURRENCY_CHOICES, default="EUR")
+    timezone = models.CharField(_("Time zone"), max_length=64, choices=TIMEZONE_CHOICES, default="Europe/Berlin")
 
     @property
     def currency_symbol(self):

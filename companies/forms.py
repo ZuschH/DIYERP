@@ -70,6 +70,7 @@ class LocationContactForm(forms.ModelForm):
         fields = ["contact", "role", "is_primary"]
 
 class LocationForm(forms.ModelForm):
+    timezone = forms.ChoiceField(choices=Location.TIMEZONE_CHOICES, required=False, initial="Europe/Berlin", label="Time zone")
     organization_parent = forms.ModelChoiceField(queryset=OrganizationUnit.objects.none(), required=False, label="Parent organization")
     address_type = forms.ChoiceField(choices=Location.ADDRESS_TYPES, required=False, initial="business", label="Address type")
     address_line1 = forms.CharField(max_length=200, label="Address line 1", help_text="Primary address line; use the local format.", widget=forms.TextInput(attrs={"title": "Primary address line; use the local format."}))
