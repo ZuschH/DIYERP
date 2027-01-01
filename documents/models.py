@@ -47,8 +47,11 @@ class ManagedDocument(models.Model):
         extension = Path(self.file.name or "").suffix.lower().lstrip(".")
         self.detected_extension = extension
         mapping = {"dwg": self.TechnicalType.AUTOCAD_DWG, "dxf": self.TechnicalType.DXF, "step": self.TechnicalType.STEP, "stp": self.TechnicalType.STEP, "eplan": self.TechnicalType.EPLAN, "ipt": self.TechnicalType.INVENTOR_PART, "iam": self.TechnicalType.INVENTOR_ASSEMBLY, "idw": self.TechnicalType.INVENTOR_DRAWING, "sldprt": self.TechnicalType.SOLIDWORKS_PART, "sldasm": self.TechnicalType.SOLIDWORKS_ASSEMBLY, "slddrw": self.TechnicalType.SOLIDWORKS_DRAWING}
-        self.technical_type = mapping.get(extension, "")
-        self.category = self.Category.TECHNICAL if self.technical_type else self.Category.OFFICE
+        detected_type = mapping.get(extension, "")
+        if not self.pk and not self.technical_type and detected_type:
+            self.technical_type = detected_type
+        if not self.pk and self.category == self.Category.OFFICE and detected_type:
+            self.category = self.Category.TECHNICAL
 
     def save(self, *args, **kwargs):
         self.detect_type()

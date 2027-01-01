@@ -14,3 +14,12 @@ class ManagedDocumentTests(TestCase):
         document.save()
         self.assertEqual(document.category, ManagedDocument.Category.OFFICE)
         self.assertEqual(document.technical_type, "")
+
+    def test_manual_classification_is_not_overwritten(self):
+        document = ManagedDocument(name="office", file="documents/library/example.dwg", category=ManagedDocument.Category.OFFICE, technical_type="")
+        document.save()
+        self.assertEqual(document.category, ManagedDocument.Category.TECHNICAL)
+        document.category = ManagedDocument.Category.OFFICE
+        document.technical_type = ""
+        document.save()
+        self.assertEqual(document.category, ManagedDocument.Category.OFFICE)
