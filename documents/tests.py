@@ -2,6 +2,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 import hashlib
 from .models import ManagedDocument
+from core.models import AuditLog
 
 class ManagedDocumentTests(TestCase):
     def test_technical_extensions_are_detected(self):
@@ -33,3 +34,8 @@ class ManagedDocumentTests(TestCase):
         self.assertEqual(document.mime_type, "application/dxf")
         self.assertEqual(document.file_size, len(content))
         self.assertEqual(document.checksum, hashlib.sha256(content).hexdigest())
+
+    def test_document_audit_entries_can_be_recorded(self):
+        document = ManagedDocument.objects.create(name="audited", file="documents/library/audited.pdf")
+        AuditLog.objects.create(action="create", model_name="ManagedDocument", object_id=str(document.pk), summary="Document created")
+        self.assertTrue(AuditLog.objects.filter(model_name="ManagedDocument", object_id=str(document.pk)).exists())
