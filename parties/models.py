@@ -157,6 +157,10 @@ class Location(models.Model):
     is_supplier = models.BooleanField(_("Supplier"), default=False)
     is_tenant = models.BooleanField(_("Tenant"), default=False)
     currency_code = models.CharField(_("Currency"), max_length=3, choices=CURRENCY_CHOICES, default="EUR")
+
+    @property
+    def currency_symbol(self):
+        return {"EUR": "€", "CHF": "CHF", "GBP": "£", "USD": "$", "CAD": "CA$", "JPY": "¥", "CNY": "¥", "TRY": "₺", "IRR": "﷼"}.get(self.currency_code, self.currency_code)
     can_manufacture = models.BooleanField(_("Can manufacture"), default=False)
     can_rework = models.BooleanField(_("Can rework purchased parts"), default=False)
     address = models.OneToOneField(Address, on_delete=models.CASCADE, related_name="location")
