@@ -7,7 +7,17 @@ from .models import ManagedDocument
 @login_required
 @permission_required("documents.view_manageddocument", raise_exception=True)
 def document_list(request):
-    return render(request, "documents/list.html", {"documents": ManagedDocument.objects.all()})
+    documents = ManagedDocument.objects.all()
+    query = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "")
+    status = request.GET.get("status", "")
+    if query:
+        documents = documents.filter(name__icontains=query)
+    if category:
+        documents = documents.filter(category=category)
+    if status:
+        documents = documents.filter(status=status)
+    return render(request, "documents/list.html", {"documents": documents, "query": query, "category": category, "status": status, "categories": ManagedDocument.Category.choices, "statuses": ManagedDocument.Status.choices})
 
 @login_required
 @permission_required("documents.add_manageddocument", raise_exception=True)
