@@ -1,4 +1,5 @@
 from pathlib import Path
+import hashlib
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -31,6 +32,9 @@ class ManagedDocument(models.Model):
     version = models.CharField(max_length=40, default="A")
     description = models.TextField(blank=True)
     file = models.FileField(upload_to="documents/library/")
+    mime_type = models.CharField(max_length=100, blank=True)
+    file_size = models.PositiveBigIntegerField(default=0)
+    checksum = models.CharField(max_length=64, blank=True)
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.OFFICE)
     technical_type = models.CharField(max_length=30, choices=TechnicalType.choices, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
@@ -55,4 +59,15 @@ class ManagedDocument(models.Model):
 
     def save(self, *args, **kwargs):
         self.detect_type()
+        if self.file:
+            try:
+                self.file_size = getattr(self.file, "size", self.file_size or 0)
+                self.mime_type = getattr(self.file, "content_type", self.mime_type)
+                if hasattr(self.file, "open") and not getattr(self.file, "_committed", True):
+                    digest = hashlib.sha256()
+                    for chunk in self.file.chunks():
+                        digest.update(chunk)
+                    self.checksum = digest.hexdigest()
+            except (OSError, IOError, FileNotFoundError):
+                pass
         super().save(*args, **kwargs)
