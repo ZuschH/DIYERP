@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .forms import ManagedDocumentForm
 from .models import ManagedDocument
+from core.audit import record
 
 @login_required
 @permission_required("documents.view_manageddocument", raise_exception=True)
@@ -24,7 +25,8 @@ def document_list(request):
 def document_create(request):
     form = ManagedDocumentForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        document = form.save()
+        record(request.user, "create", document, f"Document created: {document.name}")
         return redirect("documents:list")
     return render(request, "documents/form.html", {"form": form})
 
@@ -41,6 +43,7 @@ def document_edit(request, pk):
     form = ManagedDocumentForm(request.POST or None, request.FILES or None, instance=document)
     if request.method == "POST" and form.is_valid():
         form.save()
+        record(request.user, "update", document, f"Document updated: {document.name}")
         return redirect("documents:detail", pk=document.pk)
     return render(request, "documents/form.html", {"form": form, "document": document})
 
@@ -49,6 +52,7 @@ def document_edit(request, pk):
 def document_delete(request, pk):
     document = get_object_or_404(ManagedDocument, pk=pk)
     if request.method == "POST":
+        record(request.user, "delete", document, f"Document deleted: {document.name}")
         document.delete()
         return redirect("documents:list")
     return render(request, "documents/delete.html", {"document": document})
@@ -62,4 +66,5 @@ def document_approve(request, pk):
         document.approved_at = timezone.now()
         document.approved_by = request.user
         document.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
+        record(request.user, "update", document, f"Document approved: {document.name}")
     return redirect("documents:list")
