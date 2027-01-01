@@ -1,4 +1,6 @@
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+import hashlib
 from .models import ManagedDocument
 
 class ManagedDocumentTests(TestCase):
@@ -23,3 +25,11 @@ class ManagedDocumentTests(TestCase):
         document.technical_type = ""
         document.save()
         self.assertEqual(document.category, ManagedDocument.Category.OFFICE)
+
+    def test_uploaded_file_metadata_is_recorded(self):
+        content = b"technical document"
+        document = ManagedDocument(name="upload", file=SimpleUploadedFile("drawing.dxf", content, content_type="application/dxf"))
+        document.save()
+        self.assertEqual(document.mime_type, "application/dxf")
+        self.assertEqual(document.file_size, len(content))
+        self.assertEqual(document.checksum, hashlib.sha256(content).hexdigest())

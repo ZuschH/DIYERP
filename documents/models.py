@@ -61,8 +61,9 @@ class ManagedDocument(models.Model):
         self.detect_type()
         if self.file:
             try:
+                uploaded_content_type = getattr(getattr(self.file, "_file", None), "content_type", "")
                 self.file_size = getattr(self.file, "size", self.file_size or 0)
-                self.mime_type = getattr(self.file, "content_type", self.mime_type)
+                self.mime_type = uploaded_content_type or getattr(self.file, "content_type", self.mime_type)
                 if hasattr(self.file, "open") and not getattr(self.file, "_committed", True):
                     digest = hashlib.sha256()
                     for chunk in self.file.chunks():
