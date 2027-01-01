@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from .forms import ManagedDocumentForm
 from .models import ManagedDocument
 
@@ -16,3 +17,14 @@ def document_create(request):
         form.save()
         return redirect("documents:list")
     return render(request, "documents/form.html", {"form": form})
+
+@login_required
+@permission_required("documents.change_manageddocument", raise_exception=True)
+def document_approve(request, pk):
+    document = ManagedDocument.objects.get(pk=pk)
+    if request.method == "POST":
+        document.status = ManagedDocument.Status.APPROVED
+        document.approved_at = timezone.now()
+        document.approved_by = request.user
+        document.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
+    return redirect("documents:list")
