@@ -157,7 +157,7 @@ def _breadcrumbs(request):
             pass
     items = [{"label": _("Dashboard"), "url": f"{prefix}/"}]
     system_categories = {"system", "users", "audit", "translations", "profile", "password-reset"}
-    master_data_categories = system_categories | {"customers", "products", "contacts", "companies"}
+    master_data_categories = system_categories | {"customers", "products", "contacts", "companies", "documents"}
     if parts and parts[0] in master_data_categories:
         items.append({"label": _("Master data"), "url": f"{prefix}/master-data/"})
     if parts and parts[0] in system_categories:
