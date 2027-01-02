@@ -26,7 +26,7 @@ def product_create(request):
         product = form.save()
         record(request.user, "create", product, f"Product created: {product.sku} – {product.name}")
         return redirect("products:list")
-    return render(request, "products/form.html", {"form": form})
+    return render(request, "products/form.html", {"form": form, "article_presets": {str(article.pk): {"name": article.name, "category": article.sales_category, "unit": article.sales_unit, "price": str(article.sales_price), "tax_rate": str(article.sales_tax_rate)} for article in Article.objects.filter(is_active=True)}})
 
 @login_required
 @permission_required("products.view_product", raise_exception=True)
@@ -42,7 +42,7 @@ def product_edit(request, pk):
         product = form.save()
         record(request.user, "update", product, f"Product updated: {product.sku} – {product.name}")
         return redirect("products:detail", pk=product.pk)
-    return render(request, "products/form.html", {"form": form, "product": product})
+    return render(request, "products/form.html", {"form": form, "product": product, "article_presets": {str(article.pk): {"name": article.name, "category": article.sales_category, "unit": article.sales_unit, "price": str(article.sales_price), "tax_rate": str(article.sales_tax_rate)} for article in Article.objects.filter(is_active=True)}})
 
 @login_required
 @permission_required("products.delete_product", raise_exception=True)
