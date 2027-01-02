@@ -9,6 +9,17 @@ class ProductForm(forms.ModelForm):
         fields = ["sku", "article", "name", "product_type", "unit", "category", "description", "price", "stock_quantity", "minimum_stock", "tax_rate", "is_active"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.is_bound or not self.instance.article_id:
+            return
+        article = self.instance.article
+        self.initial.setdefault("name", article.name)
+        self.initial.setdefault("category", article.sales_category)
+        self.initial.setdefault("unit", article.sales_unit)
+        self.initial.setdefault("price", article.sales_price)
+        self.initial.setdefault("tax_rate", article.sales_tax_rate)
+
 
 class ArticleForm(forms.ModelForm):
     class Meta:
