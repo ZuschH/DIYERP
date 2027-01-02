@@ -149,6 +149,7 @@ class ModuleRegistryTests(TestCase):
 
         self.assertEqual(labels[:3], ["Dashboard", "Master data", "Articles"])
 
+
     def test_setup_roles_grants_admin_module_permissions(self):
         call_command("setup_roles", verbosity=0)
         admin = get_user_model().objects.create_user(username="role-admin")
