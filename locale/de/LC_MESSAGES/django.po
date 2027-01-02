@@ -69,7 +69,7 @@ msgstr "Kunden"
 #: .\products\models.py:34 .\products\module.py:5
 #: .\templates\products\list.html:2 .\templates\products\list.html:3
 msgid "Products"
-msgstr "Artikel"
+msgstr "Produkte"
 
 #: .\core\context_processors.py:39
 msgid "Password reset"
