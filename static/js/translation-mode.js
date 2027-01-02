@@ -1,3 +1,20 @@
+const translationSlug = (text) => {
+    const canonical = {
+        "artikel": "articles",
+        "produkt": "product",
+        "produkte": "products",
+        "stammdaten": "master-data",
+        "übersicht": "dashboard",
+        "benutzer": "users",
+        "speichern": "save",
+        "bearbeiten": "edit",
+        "löschen": "delete"
+    };
+    const normalized = text.trim().toLowerCase();
+    return (canonical[normalized] || normalized)
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+};
+
 document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("translation-mode")) return;
     if (event.target.closest("input[type='file']")) {
@@ -23,7 +40,7 @@ document.addEventListener("click", (event) => {
         const text = documentAction.textContent.trim();
         const modal = document.getElementById("translationContextModal");
         if (modal) {
-            const key = "ui.a." + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            const key = "ui.a." + translationSlug(text);
             document.getElementById("translationKey").textContent = key;
             document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
             document.getElementById("translationText").textContent = text;
@@ -71,7 +88,7 @@ document.addEventListener("click", (event) => {
     }
     const sourceElement = event.target.closest("h1,h2,h3,h4,h5,h6,p,dt,label,th,button,a,select,option,.alert,.badge");
     if (sourceElement?.dataset.i18nSource && !sourceElement.dataset.i18nKey) {
-        const slug = sourceElement.dataset.i18nSource.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+        const slug = translationSlug(sourceElement.dataset.i18nSource);
         sourceElement.dataset.i18nKey = `ui.${sourceElement.tagName.toLowerCase()}.${slug}`;
     }
     const source = event.target.closest("[data-i18n-source]");
@@ -87,6 +104,15 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
+    // Breadcrumb labels are rendered after locale translation. Keep their
+    // technical source text explicit so keys never inherit German labels.
+    document.querySelectorAll(".erp-breadcrumb .breadcrumb-item").forEach((item) => {
+        const text = item.textContent.trim();
+        if (text === "Artikel" || text === "Articles") item.dataset.i18nSource = "Articles";
+    });
+    document.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach((heading) => {
+        if (heading.textContent.trim() === "Artikel") heading.dataset.i18nSource = "Articles";
+    });
     document.querySelectorAll("select").forEach((select) => {
         select.addEventListener("mousedown", (event) => {
             if (!document.body.classList.contains("translation-mode")) return;
@@ -128,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
             setTimeout(() => delete select.dataset.translationHandled, 250);
             const modal = document.getElementById("translationContextModal");
             if (!modal || !text) return;
-            const key = "ui.option." + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            const key = "ui.option." + translationSlug(text);
             document.getElementById("translationKey").textContent = key;
             document.getElementById("translationTarget").textContent = document.documentElement.lang || "en-us";
             document.getElementById("translationText").textContent = text;
