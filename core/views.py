@@ -77,7 +77,7 @@ def dashboard(request):
             continue
         status = module.status_provider(request.user, tenant_location_id=request.session.get("tenant_location_id")) if module.key == "contacts" and module.status_provider else (module.status_provider(request.user) if module.status_provider else OK_STATUS)
         card = {"module": module, "status": status, "status_css": status_css(status), "animate": status.severity == 3}
-        if module.key in {"core", "products", "contacts", "companies"}:
+        if module.key in {"core", "products", "contacts", "companies", "documents"}:
             master_data_modules.append(card)
         else:
             module_cards.append(card)
@@ -103,7 +103,7 @@ def root_redirect(request):
 def master_data(request):
     cards = []
     for module in get_registered_modules():
-        if module.key not in {"core", "products", "contacts", "companies"}:
+        if module.key not in {"core", "products", "contacts", "companies", "documents"}:
             continue
         if module.permission and not request.user.has_perm(module.permission) and not (module.key == "core" and request.user.is_staff):
             continue
