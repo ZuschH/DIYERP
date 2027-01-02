@@ -136,6 +136,18 @@ class ModuleRegistryTests(TestCase):
         self.assertEqual(labels[:2], ["Dashboard", "Products"])
         self.assertNotIn("Master data", labels)
 
+    def test_articles_breadcrumb_has_no_legacy_products_step(self):
+        from products.models import Article
+
+        admin = get_user_model().objects.create_superuser(username="article-breadcrumb-admin", password="secret123")
+        article = Article.objects.create(name="Technical article")
+        self.client.login(username=admin.username, password="secret123")
+
+        response = self.client.get(reverse("products:article-detail", args=[article.pk]))
+        labels = [str(item["label"]) for item in response.context["breadcrumb_items"]]
+
+        self.assertEqual(labels[:3], ["Dashboard", "Master data", "Articles"])
+
     def test_setup_roles_grants_admin_module_permissions(self):
         call_command("setup_roles", verbosity=0)
         admin = get_user_model().objects.create_user(username="role-admin")

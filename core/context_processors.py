@@ -139,7 +139,7 @@ def _breadcrumbs(request):
     if match and parts[0] == "products" and (match.url_name == "articles" or match.url_name.startswith("article-")):
         try:
             from products.models import Article, ArticleComponent, ArticleDocument
-            items = [{"label": _("Dashboard"), "url": f"{prefix}/"}, {"label": _("Master data"), "url": f"{prefix}/master-data/"}, {"label": _("Products"), "url": f"{prefix}/products/"}, {"label": _("Articles"), "url": f"{prefix}/products/articles/"}]
+            items = [{"label": _("Dashboard"), "url": f"{prefix}/"}, {"label": _("Master data"), "url": f"{prefix}/master-data/"}, {"label": _("Articles"), "url": f"{prefix}/products/articles/"}]
             article = None
             if match.url_name in {"article-detail", "article-edit", "article-delete", "article-release", "article-document-create", "article-component-create"}:
                 article = Article.objects.get(pk=match.kwargs["pk"])
