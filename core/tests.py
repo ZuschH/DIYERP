@@ -113,6 +113,16 @@ class ModuleRegistryTests(TestCase):
         self.assertEqual(str(modules["products"].label), "Articles")
         self.assertEqual(str(modules["sales"].label), "Products")
 
+    def test_sales_entry_point_is_selected_for_products_but_not_articles(self):
+        admin = get_user_model().objects.create_superuser(username="sales-nav-admin", password="secret123")
+        self.client.login(username=admin.username, password="secret123")
+
+        sales_response = self.client.get(reverse("products:list"))
+        articles_response = self.client.get(reverse("products:articles"))
+
+        self.assertEqual(str(sales_response.context["selected_navigation_label"]), "Products")
+        self.assertEqual(str(articles_response.context["selected_navigation_label"]), "Articles")
+
     def test_setup_roles_grants_admin_module_permissions(self):
         call_command("setup_roles", verbosity=0)
         admin = get_user_model().objects.create_user(username="role-admin")

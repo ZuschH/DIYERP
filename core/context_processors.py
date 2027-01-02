@@ -21,7 +21,7 @@ def navigation(request):
             if module.url_prefix and module.url_prefix.rstrip("/") == path[0]:
                 selected = module.label
                 break
-        if path[0] == "products" and len(path) > 1 and path[1] != "articles":
+        if path[0] == "products" and (len(path) == 1 or path[1] != "articles"):
             sales_module = next((module for module in modules if module.key == "sales"), None)
             if sales_module:
                 selected = sales_module.label
