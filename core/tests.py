@@ -112,6 +112,7 @@ class ModuleRegistryTests(TestCase):
         self.assertIsNone(modules["sales"].url_prefix)
         self.assertEqual(str(modules["products"].label), "Articles")
         self.assertEqual(str(modules["sales"].label), "Products")
+        self.assertEqual(modules["sales"].source_label, "Products")
 
     def test_sales_entry_point_is_selected_for_products_but_not_articles(self):
         admin = get_user_model().objects.create_superuser(username="sales-nav-admin", password="secret123")
