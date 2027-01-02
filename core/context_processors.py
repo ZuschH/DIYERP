@@ -21,6 +21,10 @@ def navigation(request):
             if module.url_prefix and module.url_prefix.rstrip("/") == path[0]:
                 selected = module.label
                 break
+        if path[0] == "products" and len(path) > 1 and path[1] != "articles":
+            sales_module = next((module for module in modules if module.key == "sales"), None)
+            if sales_module:
+                selected = sales_module.label
         if path[0] in {"system", "users", "audit", "translations", "profile", "password-reset"}:
             selected = _("System")
     active_tenant = None

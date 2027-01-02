@@ -108,6 +108,8 @@ class ModuleRegistryTests(TestCase):
         self.assertIn("products", modules)
         self.assertEqual(modules["customers"].url_prefix, "customers/")
         self.assertEqual(modules["products"].url_prefix, "products/")
+        self.assertIn("sales", modules)
+        self.assertIsNone(modules["sales"].url_prefix)
 
     def test_setup_roles_grants_admin_module_permissions(self):
         call_command("setup_roles", verbosity=0)
