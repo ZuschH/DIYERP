@@ -13,13 +13,15 @@ class ProductForm(forms.ModelForm):
 class ArticleForm(forms.ModelForm):
     class Meta:
         model = Article
-        fields = ["revision", "name", "thumbnail", "kind", "procurement_type", "parent", "description", "standard_reference", "technical_documentation", "design_documentation", "documentation_approved", "lifecycle", "is_active"]
+        fields = ["revision", "name", "thumbnail", "kind", "procurement_type", "parent", "description", "sales_category", "sales_unit", "sales_price", "sales_tax_rate", "standard_reference", "technical_documentation", "design_documentation", "documentation_approved", "lifecycle", "is_active"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
         self.fields["revision"].required = False
+        for field_name in ("sales_category", "sales_unit", "sales_price", "sales_tax_rate"):
+            self.fields[field_name].required = False
         self.fields.pop("parent", None)
         self.fields["thumbnail"].widget = forms.FileInput(attrs={"accept": "image/*"})
         self.fields["procurement_type"].help_text = "Determines whether an active supplier, rework capability, or manufacturing capability is required."
