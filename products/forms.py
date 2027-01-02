@@ -14,11 +14,16 @@ class ProductForm(forms.ModelForm):
         if self.is_bound or not self.instance.article_id:
             return
         article = self.instance.article
-        self.initial.setdefault("name", article.name)
-        self.initial.setdefault("category", article.sales_category)
-        self.initial.setdefault("unit", article.sales_unit)
-        self.initial.setdefault("price", article.sales_price)
-        self.initial.setdefault("tax_rate", article.sales_tax_rate)
+        if not self.initial.get("name"):
+            self.initial["name"] = article.name
+        if not self.initial.get("category"):
+            self.initial["category"] = article.sales_category
+        if not self.initial.get("unit"):
+            self.initial["unit"] = article.sales_unit
+        if not self.initial.get("price"):
+            self.initial["price"] = article.sales_price
+        if not self.initial.get("tax_rate"):
+            self.initial["tax_rate"] = article.sales_tax_rate
 
 
 class ArticleForm(forms.ModelForm):

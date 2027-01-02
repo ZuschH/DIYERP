@@ -9,6 +9,7 @@ from django.utils.translation import override
 from django.urls import reverse
 from core.models import AuditLog
 from .models import Article, ArticleComponent, ArticleDocument, Product
+from .forms import ProductForm
 from parties.models import Address, Location
 
 
@@ -31,6 +32,14 @@ class ProductViewsTests(TestCase):
         self.assertEqual(product.formatted_minimum_stock, "2.5")
         self.assertTrue(product.formatted_price)
         self.assertEqual(product.formatted_tax_rate, "19")
+
+    def test_product_form_prefills_article_commercial_data(self):
+        article = Article.objects.create(name="Basisartikel", sales_category="Controls", sales_unit="piece", sales_price=Decimal("42.50"), sales_tax_rate=Decimal("7.00"))
+        product = Product(article=article, sku="PREFILL-100")
+        form = ProductForm(instance=product)
+        self.assertEqual(form.initial["name"], "Basisartikel")
+        self.assertEqual(form.initial["category"], "Controls")
+        self.assertEqual(form.initial["price"], Decimal("42.50"))
 
     def test_global_search_returns_product_detail_link(self):
         product = Product.objects.create(sku="SEARCH-100", name="Search Widget", stock_quantity=2, minimum_stock=1)
