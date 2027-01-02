@@ -123,6 +123,19 @@ class ModuleRegistryTests(TestCase):
         self.assertEqual(str(sales_response.context["selected_navigation_label"]), "Products")
         self.assertEqual(str(articles_response.context["selected_navigation_label"]), "Articles")
 
+    def test_sales_breadcrumb_does_not_claim_master_data(self):
+        from products.models import Product
+
+        admin = get_user_model().objects.create_superuser(username="sales-breadcrumb-admin", password="secret123")
+        product = Product.objects.create(name="Commercial product", sku="SALE-001")
+        self.client.login(username=admin.username, password="secret123")
+
+        response = self.client.get(reverse("products:detail", args=[product.pk]))
+        labels = [str(item["label"]) for item in response.context["breadcrumb_items"]]
+
+        self.assertEqual(labels[:2], ["Dashboard", "Products"])
+        self.assertNotIn("Master data", labels)
+
     def test_setup_roles_grants_admin_module_permissions(self):
         call_command("setup_roles", verbosity=0)
         admin = get_user_model().objects.create_user(username="role-admin")
