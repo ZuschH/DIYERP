@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (text === "Artikel" || text === "Articles") item.dataset.i18nSource = "Articles";
     });
     document.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach((heading) => {
-        if (heading.textContent.trim() === "Artikel") heading.dataset.i18nSource = "Articles";
+        if (!heading.dataset.i18nSource && heading.textContent.trim() === "Artikel") heading.dataset.i18nSource = "Articles";
     });
     document.querySelectorAll("select").forEach((select) => {
         select.addEventListener("mousedown", (event) => {
